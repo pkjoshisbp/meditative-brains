@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\HasApiTokens;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements PasskeyUser
 {
@@ -102,6 +102,16 @@ class User extends Authenticatable implements PasskeyUser
     public function downloads()
     {
         return $this->hasMany(UserDownload::class);
+    }
+
+    public function soundscapeProfiles()
+    {
+        return $this->hasMany(SoundscapeProfile::class);
+    }
+
+    public function mentalFitnessPlaylists()
+    {
+        return $this->hasMany(MentalFitnessPlaylist::class);
     }
 
     public function studentReviewer()
@@ -198,10 +208,23 @@ class User extends Authenticatable implements PasskeyUser
 
     public function withinDeviceLimit($deviceUuid = null)
     {
-        $limit = $this->device_limit ?? 2;
+        $limit = $this->effectiveDeviceLimit();
         $count = $this->devices()->count();
-        if ($deviceUuid && $this->devices()->where('device_uuid',$deviceUuid)->exists()) return true; // already registered
+        if ($deviceUuid && $this->devices()->where('device_uuid', $deviceUuid)->exists()) {
+            return true;
+        } // already registered
+
         return $count < $limit;
+    }
+
+    public function effectiveDeviceLimit(): int
+    {
+        return max((int) config('devices.default_limit', 3), (int) ($this->device_limit ?? 0));
+    }
+
+    public static function deviceTokenName(string $deviceUuid): string
+    {
+        return 'mobile-device:'.hash('sha256', $deviceUuid);
     }
 
     /**
@@ -248,7 +271,7 @@ class User extends Authenticatable implements PasskeyUser
             ->flatten(1);
 
         $productIds = collect($orderItems)->pluck('product_id')->unique();
-        
+
         return Product::whereIn('id', $productIds)->get();
     }
 
@@ -389,7 +412,7 @@ class User extends Authenticatable implements PasskeyUser
             'has_full_access' => $this->hasMusicLibraryAccess(),
             'purchased_products' => [],
             'subscription_access' => false,
-            'access_expires_at' => null
+            'access_expires_at' => null,
         ];
 
         // Check subscription
@@ -406,8 +429,8 @@ class User extends Authenticatable implements PasskeyUser
         $musicProducts = $this->getPurchasedProducts()
             ->filter(function ($product) {
                 return in_array($product->audio_type, [
-                    'sleep_aid', 'meditation', 'binaural_beats', 
-                    'nature_sounds', 'solfeggio'
+                    'sleep_aid', 'meditation', 'binaural_beats',
+                    'nature_sounds', 'solfeggio',
                 ]);
             });
 
@@ -452,13 +475,13 @@ class User extends Authenticatable implements PasskeyUser
             return [
                 'has_access' => true,
                 'access_type' => 'subscription',
-                'source' => 'subscription_or_trial'
+                'source' => 'subscription_or_trial',
             ];
         }
 
         // Check individual product purchases in this category
         $hasPurchasedProduct = $this->completedTtsProductPurchases()
-            ->whereHas('product', function($query) use ($categoryName) {
+            ->whereHas('product', function ($query) use ($categoryName) {
                 $query->where('category', $categoryName);
             })
             ->exists();
@@ -467,14 +490,14 @@ class User extends Authenticatable implements PasskeyUser
             return [
                 'has_access' => true,
                 'access_type' => 'product_purchase',
-                'source' => 'individual_product'
+                'source' => 'individual_product',
             ];
         }
 
         return [
             'has_access' => false,
             'access_type' => 'none',
-            'source' => 'no_access'
+            'source' => 'no_access',
         ];
     }
 
@@ -490,7 +513,7 @@ class User extends Authenticatable implements PasskeyUser
             'trial_access' => $this->ttsCategoryAccess()
                 ->where('access_type', 'trial')
                 ->active()
-                ->exists()
+                ->exists(),
         ];
     }
 }

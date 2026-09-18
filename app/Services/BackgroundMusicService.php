@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 class BackgroundMusicService
 {
     private const ORIGINAL_DIRECTORY = 'bg-music/original';
+    private const METADATA_PATH = 'bg-music/metadata.json';
     private const DEFAULT_EXPIRES_MINUTES = 60 * 24;
 
     public function __construct(private AudioSecurityService $audioSecurityService)
@@ -74,14 +75,64 @@ class BackgroundMusicService
         return [
             'id' => $stem,
             'name' => Str::headline(str_replace(['-', '_'], ' ', $stem)),
+            'description' => $this->descriptionFor($stem),
             'filename' => $filename,
             'extension' => strtolower(pathinfo($filename, PATHINFO_EXTENSION)),
-            'mime_type' => Storage::disk('local')->mimeType($path) ?: 'audio/aac',
+            'mime_type' => Storage::disk('local')->mimeType($path) ?: 'audio/mp4',
             'size_bytes' => Storage::disk('local')->size($path),
             'stream_url' => $this->audioSecurityService->generateSignedUrl($encryptedPath, null, $expiresInMinutes),
             'expires_in_minutes' => $expiresInMinutes,
             'loop' => true,
         ];
+    }
+
+    public function descriptionFor(string $track): string
+    {
+        $metadata = $this->metadata();
+        $stem = pathinfo(trim($track), PATHINFO_FILENAME);
+
+        return (string) ($metadata[$stem]['description'] ?? '');
+    }
+
+    public function updateDescription(string $track, ?string $description): void
+    {
+        $stem = pathinfo(trim($track), PATHINFO_FILENAME);
+        if ($stem === '') {
+            return;
+        }
+
+        $metadata = $this->metadata();
+        $description = trim((string) $description);
+
+        if ($description === '') {
+            unset($metadata[$stem]['description']);
+            if (($metadata[$stem] ?? []) === []) {
+                unset($metadata[$stem]);
+            }
+        } else {
+            $metadata[$stem]['description'] = $description;
+        }
+
+        Storage::disk('local')->put(
+            self::METADATA_PATH,
+            json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL
+        );
+    }
+
+    public function deleteMetadata(string $track): void
+    {
+        $stem = pathinfo(trim($track), PATHINFO_FILENAME);
+        if ($stem === '') {
+            return;
+        }
+
+        $metadata = $this->metadata();
+        unset($metadata[$stem]);
+
+        Storage::disk('local')->put(
+            self::METADATA_PATH,
+            json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL
+        );
     }
 
     private function isSupportedAudioFile(string $path): bool
@@ -116,5 +167,16 @@ class BackgroundMusicService
         }
 
         return $paths;
+    }
+
+    private function metadata(): array
+    {
+        if (!Storage::disk('local')->exists(self::METADATA_PATH)) {
+            return [];
+        }
+
+        $decoded = json_decode(Storage::disk('local')->get(self::METADATA_PATH), true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

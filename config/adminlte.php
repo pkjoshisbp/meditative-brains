@@ -363,9 +363,29 @@ return [
             'icon' => 'fas fa-fw fa-microphone-alt',
         ],
         [
+            'text' => 'Attention Guides',
+            'url' => 'admin/tts/attention-guides',
+            'icon' => 'fas fa-fw fa-bell',
+        ],
+        [
             'text' => 'BG Music Manager',
             'url' => 'admin/bg-music',
             'icon' => 'fas fa-fw fa-music',
+        ],
+        [
+            'text' => 'Sound Layer Library',
+            'url' => 'admin/soundscape-layers',
+            'icon' => 'fas fa-fw fa-wave-square',
+        ],
+        [
+            'text' => 'Dynamic Presets',
+            'url' => 'admin/soundscape-presets',
+            'icon' => 'fas fa-fw fa-sliders-h',
+        ],
+        [
+            'text' => 'Daily Nudge Playlists',
+            'url' => 'admin/daily-nudge-playlists',
+            'icon' => 'fas fa-fw fa-list-alt',
         ],
         ['header' => 'STORE MANAGEMENT'],
         [

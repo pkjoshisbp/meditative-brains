@@ -16,3 +16,18 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
+
+Broadcast::channel('remote-player.user.{userId}', function ($user, $userId) {
+    return (int) $user->id === (int) $userId;
+});
+
+Broadcast::channel('remote-player.device.{userId}.{deviceUuid}', function ($user, $userId, $deviceUuid) {
+    if ((int) $user->id !== (int) $userId) {
+        return false;
+    }
+
+    return \App\Models\RemotePlayerDevice::query()
+        ->where('user_id', $user->id)
+        ->where('device_uuid', $deviceUuid)
+        ->exists();
+});

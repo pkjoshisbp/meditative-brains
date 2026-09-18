@@ -31,7 +31,7 @@
         </div>
         <div class="card-body">
             <p class="text-muted">
-                Uploaded tracks are normalized to original <code>.aac</code> files in <code>storage/app/bg-music/original/</code>,
+                Uploaded tracks are normalized to AAC-in-M4A <code>.m4a</code> files in <code>storage/app/bg-music/original/</code>,
                 <code>public/bg-music/</code> (for home-screen playback), and automatically
                 AES-256 encrypted to <code>storage/app/bg-music/encrypted/</code> for
                 secure Flutter streaming.
@@ -47,7 +47,7 @@
                                    placeholder="e.g. Positive Attitude"
                                    value="{{ old('track_name') }}" required>
                             <small class="form-text text-muted">
-                                Will be converted to slug and stored as AAC. E.g. "Positive Attitude" → <code>positive-attitude.aac</code>
+                                Will be converted to slug and stored as M4A. E.g. "Positive Attitude" → <code>positive-attitude.m4a</code>
                             </small>
                             @error('track_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
@@ -61,7 +61,7 @@
                                        accept=".mp3,.aac,.m4a,.wav,.ogg" required>
                                 <label class="custom-file-label" for="audio_file">Choose file…</label>
                             </div>
-                            <small class="form-text text-muted">MP3, AAC, M4A, WAV or OGG input accepted; stored output is AAC — max 30 MB</small>
+                            <small class="form-text text-muted">MP3, AAC, M4A, WAV or OGG input accepted; stored output is M4A — max 30 MB</small>
                             @error('audio_file')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -72,6 +72,16 @@
                             </button>
                         </div>
                     </div>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="description">Description</label>
+                    <textarea id="description"
+                              name="description"
+                              class="form-control @error('description') is-invalid @enderror"
+                              rows="2"
+                              maxlength="1000"
+                              placeholder="Short note shown in the app when this background music is offered.">{{ old('description') }}</textarea>
+                    @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
             </form>
         </div>
@@ -97,6 +107,7 @@
                         <tr>
                             <th>Filename</th>
                             <th>Slug</th>
+                            <th>Description</th>
                             <th class="text-right">Size</th>
                             <th class="text-center">Original</th>
                             <th class="text-center">Public</th>
@@ -112,6 +123,20 @@
                                 <code>{{ $track['filename'] }}</code>
                             </td>
                             <td><span class="badge badge-light">{{ $track['slug'] }}</span></td>
+                            <td style="min-width:260px;">
+                                <form action="{{ route('admin.bg-music.update') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="filename" value="{{ $track['filename'] }}">
+                                    <textarea name="description"
+                                              class="form-control form-control-sm"
+                                              rows="2"
+                                              maxlength="1000"
+                                              placeholder="Description for API/app">{{ $track['description'] ?? '' }}</textarea>
+                                    <button type="submit" class="btn btn-xs btn-outline-primary mt-1">
+                                        <i class="fas fa-save"></i> Save
+                                    </button>
+                                </form>
+                            </td>
                             <td class="text-right text-muted">{{ $track['size_kb'] }} KB</td>
                             <td class="text-center">
                                 <i class="fas fa-check-circle text-success" title="Stored in storage/app/bg-music/original/"></i>

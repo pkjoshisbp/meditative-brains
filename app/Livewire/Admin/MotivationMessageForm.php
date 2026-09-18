@@ -14,6 +14,7 @@ use App\Services\AudioSecurityService;
 class MotivationMessageForm extends Component
 {
     public $categoryId = '';
+    public $trackName = '';
     public $messages = '';
     public $engine = 'azure';
     public $language = 'en-IN';  // Changed from en-US to en-IN as default
@@ -30,6 +31,8 @@ class MotivationMessageForm extends Component
     public $testInput = '';
 
     public $categories = [];
+    public $categorySourceIds = [];
+    public $categoryParentIds = [];
     public $languages = [];
     public $speakers = [];
     public $availableStyles = [];
@@ -71,11 +74,7 @@ class MotivationMessageForm extends Component
             $requestedCategoryName = request()->query('category_name');
             
             // Load categories from MySQL
-            $this->categories = TtsSourceCategory::orderBy('category')
-                ->get()
-                ->map(fn($c) => ['_id' => (string) $c->id, 'category' => $c->category])
-                ->values()
-                ->all();
+            $this->loadCategoryOptions();
             \Log::info('Categories loaded from MySQL', ['count' => count($this->categories)]);
             
             // Load existing records from MySQL
@@ -116,9 +115,8 @@ class MotivationMessageForm extends Component
                         }
                     }
                 }
-                $this->categoryId = $mysqlCategoryId;
-                $this->fetchMessagesForCategory($mysqlCategoryId);
-                $this->autoLoadExistingRecordForCategory();
+                $this->categoryId = $this->categoryParentIds[(string) $mysqlCategoryId] ?? $mysqlCategoryId;
+                $this->fetchMessagesForCategory($this->categoryId);
             }
             
             \Log::info('Mount method completed successfully', [
@@ -207,52 +205,67 @@ class MotivationMessageForm extends Component
 
     private function fetchMessagesForCategory($categoryId)
     {
-        $this->existingRecords = $this->loadRecordsFromMysql((int) $categoryId);
+        $sourceIds = $this->categorySourceIds[(string) $categoryId] ?? [(int) $categoryId];
+        $this->existingRecords = $this->loadRecordsFromMysql($sourceIds);
         \Log::info('Fetched messages for category from MySQL', [
             'category_id'   => $categoryId,
             'records_count' => count($this->existingRecords),
         ]);
 
-        $this->autoLoadExistingRecordForCategory();
     }
 
-    private function autoLoadExistingRecordForCategory(): void
+    /**
+     * Present legacy "Category - Track" source rows as tracks of their parent
+     * category. The source IDs remain available behind the scenes so existing
+     * products and generated audio links continue to work.
+     */
+    private function loadCategoryOptions(): void
     {
-        if (!$this->categoryId || $this->editingRecordId || empty($this->existingRecords)) {
-            return;
+        $rows = TtsSourceCategory::orderBy('category')->get(['id', 'category']);
+        $idsByName = $rows->mapWithKeys(fn ($row) => [$row->category => (string) $row->id]);
+        $visible = [];
+        $sourceIds = [];
+        $parentIds = [];
+
+        foreach ($rows as $row) {
+            $rowId = (string) $row->id;
+            $parts = preg_split('/\s+[\-\x{2013}\x{2014}]\s+/u', $row->category, 2);
+            $parentId = count($parts) === 2 ? $idsByName->get($parts[0]) : null;
+
+            if ($parentId && $parentId !== $rowId) {
+                $sourceIds[$parentId][] = (int) $row->id;
+                $parentIds[$rowId] = $parentId;
+                continue;
+            }
+
+            $visible[] = ['_id' => $rowId, 'category' => $row->category];
+            $sourceIds[$rowId][] = (int) $row->id;
+            $parentIds[$rowId] = $rowId;
         }
 
-        $records = collect($this->existingRecords)->filter(function ($record) {
-            $recordCategoryId = is_array($record['categoryId'] ?? null)
-                ? ($record['categoryId']['_id'] ?? null)
-                : ($record['categoryId'] ?? null);
+        $this->categories = $visible;
+        $this->categorySourceIds = array_map(
+            fn ($ids) => array_values(array_unique($ids)),
+            $sourceIds
+        );
+        $this->categoryParentIds = $parentIds;
+    }
 
-            return (string) $recordCategoryId === (string) $this->categoryId;
-        })->values();
-
-        if ($records->isEmpty()) {
-            return;
-        }
-
-        $matchedRecord = $records->first(function ($record) {
-            return ($record['language'] ?? null) === $this->language
-                && ($record['speaker'] ?? null) === $this->speaker;
-        }) ?? $records->first();
-
-        if (!empty($matchedRecord['_id'])) {
-            \Log::info('Auto-loading existing record for selected category', [
-                'category_id' => $this->categoryId,
-                'record_id' => $matchedRecord['_id'],
-                'language' => $matchedRecord['language'] ?? null,
-                'speaker' => $matchedRecord['speaker'] ?? null,
-            ]);
-
-            $this->editRecord($matchedRecord['_id']);
-        }
+    public function startNewTrack(): void
+    {
+        $this->editingRecordId = null;
+        $this->trackName = '';
+        $this->messages = '';
+        $this->ssmlMessages = '';
     }
 
     public function fetchAdminMessages()
     {
+        if ($this->categoryId) {
+            $this->fetchMessagesForCategory($this->categoryId);
+            return;
+        }
+
         $this->existingRecords = $this->loadRecordsFromMysql();
         \Log::info('fetchAdminMessages from MySQL', ['count' => count($this->existingRecords)]);
     }
@@ -324,6 +337,7 @@ class MotivationMessageForm extends Component
     {
         if ($this->categoryId) {
             $this->editingRecordId = null;
+            $this->trackName = '';
             $this->messages = '';
             $this->ssmlMessages = '';
             $this->fetchMessagesForCategory($this->categoryId);
@@ -453,6 +467,13 @@ class MotivationMessageForm extends Component
             return;
         }
 
+        if (trim($this->trackName) === '') {
+            session()->flash('error', 'Track name is required');
+            return;
+        }
+
+        $this->messages = self::sanitizePlainTextMarkup($this->messages);
+
         // Validate messages
         if (empty($this->messages) || strlen($this->messages) < 10) {
             session()->flash('error', 'Messages field is required and must be at least 10 characters');
@@ -468,6 +489,7 @@ class MotivationMessageForm extends Component
             // Step 1: Save to MySQL
             $record = TtsMotivationMessage::create([
                 'source_category_id' => (int) $this->categoryId,
+                'track_name'         => trim($this->trackName),
                 'messages'           => $messagesArray,
                 'ssml_messages'      => $ssmlArray,
                 'engine'             => $this->engine,
@@ -533,7 +555,9 @@ class MotivationMessageForm extends Component
             \Log::info('Record found', ['record' => $record]);
 
             $this->editingRecordId = $recordId;
-            $this->categoryId = is_array($record['categoryId']) ? $record['categoryId']['_id'] : $record['categoryId'];
+            $recordCategoryId = is_array($record['categoryId']) ? $record['categoryId']['_id'] : $record['categoryId'];
+            $this->categoryId = $this->categoryParentIds[(string) $recordCategoryId] ?? $recordCategoryId;
+            $this->trackName = $record['trackName'] ?? '';
             $this->engine = $record['engine'] ?? 'azure';
             $this->language = $record['language'] ?? 'en-US';
             $this->speaker = $record['speaker'] ?? 'en-US-AriaNeural';
@@ -648,7 +672,14 @@ class MotivationMessageForm extends Component
             session()->flash('error', 'Category is required');
             return;
         }
+
+        if (trim($this->trackName) === '') {
+            session()->flash('error', 'Track name is required');
+            return;
+        }
         
+        $this->messages = self::sanitizePlainTextMarkup($this->messages);
+
         if (empty($this->messages) || strlen($this->messages) < 10) {
             session()->flash('error', 'Messages field is required and must be at least 10 characters');
             return;
@@ -668,6 +699,7 @@ class MotivationMessageForm extends Component
 
             $record->update([
                 'source_category_id' => (int) $this->categoryId,
+                'track_name'         => trim($this->trackName),
                 'messages'           => $messagesArray,
                 'ssml_messages'      => $ssmlArray,
                 'engine'             => $this->engine,
@@ -690,7 +722,7 @@ class MotivationMessageForm extends Component
 
     public function cancelEdit()
     {
-        $this->reset(['editingRecordId', 'messages', 'ssmlMessages', 'categoryId', 'engine', 'language', 'speaker', 'speakerStyle', 'speakerPersonality', 'prosodyRate', 'prosodyPitch', 'prosodyVolume', 'expressionStyle']);
+        $this->reset(['editingRecordId', 'trackName', 'messages', 'ssmlMessages', 'categoryId', 'engine', 'language', 'speaker', 'speakerStyle', 'speakerPersonality', 'prosodyRate', 'prosodyPitch', 'prosodyVolume', 'expressionStyle']);
         $this->language = $this->languages[0] ?? '';
         $this->prosodyRate = 'medium';
         $this->prosodyPitch = 'medium';
@@ -997,7 +1029,14 @@ class MotivationMessageForm extends Component
             session()->flash('error', 'Category is required');
             return;
         }
+
+        if (trim($this->trackName) === '') {
+            session()->flash('error', 'Track name is required');
+            return;
+        }
         
+        $this->messages = self::sanitizePlainTextMarkup($this->messages);
+
         if (empty($this->messages) || strlen($this->messages) < 10) {
             session()->flash('error', 'Messages field is required and must be at least 10 characters');
             return;
@@ -1016,6 +1055,7 @@ class MotivationMessageForm extends Component
 
             $record = TtsMotivationMessage::create([
                 'source_category_id' => (int) $this->categoryId,
+                'track_name'         => trim($this->trackName),
                 'messages'           => $messagesArray,
                 'ssml_messages'      => $ssmlArray,
                 'engine'             => $this->engine,
@@ -1035,6 +1075,30 @@ class MotivationMessageForm extends Component
         } catch (\Exception $e) {
             session()->flash('error', 'Error saving new record: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Remove the markup supported by the SSML editor while retaining its
+     * readable content. This is also applied at save time as a fallback for
+     * clients that do not run the paste handler.
+     */
+    public static function sanitizePlainTextMarkup(string $text): string
+    {
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = strip_tags($text);
+        $text = preg_replace('/\[(?:pause|silence)\s*:\s*[^\]]+\]/iu', '', $text);
+        $text = preg_replace(
+            '/\[\/?(?:style|personality|rate|pitch|volume|prosody|emphasis)(?:\s*:[^\]]*|\s+[^\]]*)?\]/iu',
+            '',
+            $text
+        );
+        $text = preg_replace('/!\[([^\]]*)\]\([^)]*\)/u', '$1', $text);
+        $text = preg_replace('/\[([^\]]+)\]\([^)]*\)/u', '$1', $text);
+        $text = str_replace(['*', '__', '~~', '`', "\u{00A0}"], ['', '', '', '', ' '], $text);
+        $text = preg_replace('/[ \t]+/u', ' ', $text);
+        $text = preg_replace('/ *\R */u', "\n", $text);
+
+        return trim($text);
     }
 
     // Translate and fill method
@@ -1110,22 +1174,32 @@ class MotivationMessageForm extends Component
      * Load all (or category-filtered) records from MySQL and return them
      * in the array shape that the existing blade template expects.
      */
-    private function loadRecordsFromMysql(?int $categoryId = null): array
+    private function loadRecordsFromMysql(int|array|null $categoryIds = null): array
     {
-        $query = TtsMotivationMessage::with('sourceCategory')
-            ->orderBy('id', 'desc');
+        $query = TtsMotivationMessage::with('sourceCategory');
 
-        if ($categoryId) {
-            $query->where('source_category_id', $categoryId);
+        if ($categoryIds) {
+            $query->whereIn('source_category_id', (array) $categoryIds)
+                ->orderBy('track_name')
+                ->orderBy('language');
+        } else {
+            $query->orderBy('id', 'desc');
         }
 
-        return $query->get()->map(function (TtsMotivationMessage $r) {
+        $categoryNames = collect($this->categories)->pluck('category', '_id')->all();
+
+        return $query->get()->map(function (TtsMotivationMessage $r) use ($categoryNames) {
+            $displayCategoryId = $this->categoryParentIds[(string) $r->source_category_id]
+                ?? (string) $r->source_category_id;
+
             return [
                 '_id'              => (string) $r->id,
+                'trackName'        => $r->track_name ?: ($r->sourceCategory?->category ?? 'Track '.$r->id),
                 'categoryId'       => [
-                    '_id'      => (string) $r->source_category_id,
-                    'category' => $r->sourceCategory?->category ?? '',
+                    '_id'      => $displayCategoryId,
+                    'category' => $categoryNames[$displayCategoryId] ?? ($r->sourceCategory?->category ?? ''),
                 ],
+                'sourceCategoryId' => (string) $r->source_category_id,
                 'engine'           => $r->engine             ?? 'azure',
                 'language'         => $r->language           ?? '',
                 'speaker'          => $r->speaker            ?? '',

@@ -217,7 +217,7 @@ class Product extends Model implements HasMedia
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
 
         $this->addMediaCollection('audio')
-            ->acceptsMimeTypes(['audio/mpeg', 'audio/wav', 'audio/ogg']);
+            ->acceptsMimeTypes(['audio/mp4', 'audio/aac', 'audio/mpeg', 'audio/wav', 'audio/ogg']);
 
         $this->addMediaCollection('preview')
             ->acceptsMimeTypes(['audio/mpeg', 'audio/wav', 'audio/ogg'])

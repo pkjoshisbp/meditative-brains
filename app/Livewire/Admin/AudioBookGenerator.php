@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use App\Models\TtsAudiobook;
 use App\Models\TtsAudiobookChapter;
 use App\Services\AudiobookChapterChunkService;
@@ -80,6 +81,7 @@ class AudioBookGenerator extends Component
     public string $resolvedPreviewUrl     = '';
     public string $resolvedPreviewLabel   = '';
     public string $previewStatus          = '';
+    public string $bgMusicRefreshStatus   = '';
     public bool $hasBackgroundMusic       = false;
     public string $backgroundMusicTrack   = '';
     public float $backgroundMusicVolume   = 0.25;
@@ -241,8 +243,23 @@ class AudioBookGenerator extends Component
 
     public function refreshBgMusicFiles(): void
     {
-        $this->loadBgMusicFiles();
-        $this->previewStatus = 'success:Background music track list refreshed.';
+        $this->bgMusicRefreshStatus = '';
+
+        try {
+            $this->bgMusicFiles = app(BackgroundMusicService::class)->availableTrackNames();
+
+            if ($this->backgroundMusicTrack === '' || !in_array($this->backgroundMusicTrack, $this->bgMusicFiles, true)) {
+                $this->backgroundMusicTrack = $this->bgMusicFiles[0] ?? '';
+            }
+
+            $count = count($this->bgMusicFiles);
+            $this->bgMusicRefreshStatus = "success:Tracks refreshed — {$count} track" . ($count === 1 ? '' : 's') . ' found.';
+        } catch (\Throwable $e) {
+            $this->bgMusicFiles = [];
+            $this->backgroundMusicTrack = '';
+            $this->bgMusicRefreshStatus = 'error:Unable to refresh background music tracks.';
+            \Log::warning('Failed refreshing audiobook background music tracks', ['error' => $e->getMessage()]);
+        }
     }
 
     private function loadBgMusicFiles(): void
@@ -373,6 +390,251 @@ class AudioBookGenerator extends Component
         $this->importStatus = "success:{$count} chapters imported from practicing-happiness/tts/";
     }
 
+    /**
+     * Synchronise the canonical English TTS manuscript into every saved English
+     * voice/accent variant without touching voice settings or regenerating audio.
+     * Unchanged chapters keep their compiled audio. Changed chapters become
+     * pending; the chunk service preserves unchanged section audio where possible.
+     */
+    public function syncEnglishContentFromFiles(): void
+    {
+        try {
+            $canonical = $this->canonicalTtsChapters();
+            $books = TtsAudiobook::where('book_title', trim($this->bookTitle))
+                ->where('language', 'like', 'en-%')
+                ->get();
+
+            if ($books->isEmpty()) {
+                $this->importStatus = 'error:No saved English audiobook variants found for this title.';
+                return;
+            }
+
+            $chunkService = app(AudiobookChapterChunkService::class);
+            $currentBookId = $this->savedBookId ? (int) $this->savedBookId : null;
+            $changedByBook = [];
+            $generationQueue = [];
+
+            foreach ($books as $book) {
+                $result = DB::transaction(function () use ($book, $canonical, $chunkService) {
+                    $existing = TtsAudiobookChapter::where('audiobook_id', $book->id)
+                        ->orderBy('chapter_number')
+                        ->get();
+                    $byTitle = $existing->keyBy(fn ($chapter) => $this->normaliseChapterKey($chapter->title));
+                    $canonicalKeys = collect($canonical)->pluck('key')->all();
+                    $unexpected = $existing->filter(fn ($chapter) => !in_array(
+                        $this->normaliseChapterKey($chapter->title), $canonicalKeys, true
+                    ));
+                    if ($unexpected->isNotEmpty()) {
+                        throw new \RuntimeException(
+                            'Unexpected chapter(s) in ' . $book->variantLabel() . ': ' . $unexpected->pluck('title')->join(', ')
+                        );
+                    }
+
+                    if ($byTitle->count() !== $existing->count()) {
+                        throw new \RuntimeException('Duplicate chapter titles found in ' . $book->variantLabel() . '.');
+                    }
+
+                    TtsAudiobookChapter::where('audiobook_id', $book->id)
+                        ->update(['chapter_number' => DB::raw('chapter_number + 1000')]);
+
+                    $changed = [];
+                    foreach ($canonical as $index => $source) {
+                        $chapter = $byTitle->get($source['key']);
+                        $isNew = !$chapter;
+                        if ($isNew) {
+                            $chapter = new TtsAudiobookChapter();
+                            $chapter->audiobook_id = $book->id;
+                            $chapter->status = 'pending';
+                        }
+
+                        $contentChanged = $isNew
+                            || (string) ($chapter->plain_content ?? '') !== $source['plain_content']
+                            || (string) ($chapter->ssml_content ?? '') !== $source['ssml_content'];
+                        $chapter->chapter_number = $index + 1;
+                        $chapter->title = $source['title'];
+                        $chapter->plain_content = $source['plain_content'];
+                        $chapter->ssml_content = $source['ssml_content'];
+                        $chapter->save();
+
+                        $sync = null;
+                        if ($contentChanged) {
+                            // Build the new manifest without clearing the currently playable
+                            // compiled chapter. The old audio remains a fallback until the
+                            // replacement chunks are successfully generated and assembled.
+                            $sync = $chunkService->synchroniseChapter($chapter, false);
+                            $chapter->chunk_manifest = $sync['manifest'];
+                        }
+
+                        $manifest = $sync['manifest'] ?? (is_array($chapter->chunk_manifest) ? $chapter->chunk_manifest : []);
+                        $pendingChunks = $this->pendingAudiobookChunkCountFromManifest($manifest);
+                        $totalChunks = count($manifest);
+                        $compiledAudioCurrent = $this->compiledAudioMatchesManifest($chapter, $manifest);
+                        $needsAudioRefresh = $isNew || $contentChanged || $pendingChunks > 0 || !$compiledAudioCurrent;
+
+                        if ($needsAudioRefresh) {
+                            // Mark stale/pending, but deliberately preserve audio_path/audio_url.
+                            // generateChapterAudio() replaces them only after a successful rebuild.
+                            $chapter->status = 'pending';
+                            $chapter->save();
+                            $changed[] = [
+                                'id' => $chapter->id,
+                                'title' => $chapter->title,
+                                'pending_chunks' => $pendingChunks,
+                                'total_chunks' => $totalChunks,
+                                'content_changed' => $contentChanged,
+                            ];
+                        } elseif ($sync !== null) {
+                            $chapter->save();
+                        }
+                    }
+
+                    $finalNumbers = TtsAudiobookChapter::where('audiobook_id', $book->id)
+                        ->orderBy('chapter_number')
+                        ->pluck('chapter_number')
+                        ->all();
+                    $expectedNumbers = range(1, count($canonical));
+                    if ($finalNumbers !== $expectedNumbers) {
+                        throw new \RuntimeException('Chapter numbering validation failed for ' . $book->variantLabel() . '.');
+                    }
+
+                    $book->touch();
+                    TtsWebSocketServer::touchCatalogVersion($book->language, 'audiobook.content.synced');
+                    return $changed;
+                });
+
+                $changedByBook[$book->id] = $result;
+                if ($currentBookId === (int) $book->id) {
+                    $generationQueue = $result;
+                }
+            }
+
+            $generatedChapters = 0;
+            $generatedChunks = 0;
+            $reusedChunks = array_sum(array_map(
+                fn (array $item) => max(0, (int) ($item['total_chunks'] ?? 0) - (int) ($item['pending_chunks'] ?? 0)),
+                $generationQueue
+            ));
+            $generationErrors = [];
+
+            if ($currentBookId && $generationQueue !== []) {
+                $book = TtsAudiobook::find($currentBookId);
+                if ($book) {
+                    foreach ($generationQueue as $item) {
+                        try {
+                            $chapter = TtsAudiobookChapter::find($item['id']);
+                            if (!$chapter || (int) $chapter->audiobook_id !== $currentBookId) {
+                                continue;
+                            }                            $generated = $chunkService->generateChapterAudio(
+                                $book,
+                                $chapter,
+                                $this->currentAudioGenerationOptions()
+                            );
+                            $generatedChapters++;
+                            $generatedChunks += count($generated['generatedChunkNumbers'] ?? []);
+                        } catch (\Throwable $e) {
+                            $generationErrors[] = $item['title'] . ': ' . $e->getMessage();
+                            \Log::error('Audiobook incremental sync generation failed', [
+                                'book_id' => $currentBookId,
+                                'chapter' => $item['title'],
+                                'error' => $e->getMessage(),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            $variantCount = count($changedByBook);
+            $affectedChapters = array_sum(array_map('count', $changedByBook));
+            $this->loadSavedBooksList();
+            if ($currentBookId) {
+                $this->loadBook($currentBookId);
+            }
+            $message = "Canonical English synced to {$variantCount} variants; {$affectedChapters} variant-chapters needed audio refresh. Current voice regenerated {$generatedChunks} changed/missing chunks, reused {$reusedChunks} existing chunks, across {$generatedChapters} chapters.";
+            if ($generationErrors !== []) {
+                $message .= ' Some chapters remain pending: ' . implode(' | ', $generationErrors);
+            }
+            $this->importStatus = 'success:' . $message;
+        } catch (\Throwable $e) {
+            $this->importStatus = 'error:Content sync failed: ' . $e->getMessage();
+            \Log::error('Audiobook canonical content sync failed', ['error' => $e->getMessage()]);
+        }
+    }
+
+    private function compiledAudioMatchesManifest(TtsAudiobookChapter $chapter, array $manifest): bool
+    {
+        $audioPath = trim((string) ($chapter->audio_path ?? ''));
+        if ($audioPath === '' || $manifest === [] || !Storage::disk('local')->exists($audioPath)) {
+            return false;
+        }
+
+        $hashes = array_values(array_filter(array_map(
+            fn (array $entry) => (string) ($entry['hash'] ?? ''),
+            $manifest
+        )));
+        if (count($hashes) !== count($manifest)) {
+            return false;
+        }
+
+        $fingerprint = substr(sha1(implode('|', $hashes)), 0, 12);
+        return str_ends_with(pathinfo($audioPath, PATHINFO_FILENAME), '-' . $fingerprint);
+    }
+
+    private function pendingAudiobookChunkCount(TtsAudiobookChapter $chapter): int
+    {
+        $manifest = is_array($chapter->chunk_manifest) ? $chapter->chunk_manifest : [];
+        return $this->pendingAudiobookChunkCountFromManifest($manifest);
+    }
+
+    private function pendingAudiobookChunkCountFromManifest(array $manifest): int
+    {
+        if ($manifest === []) {
+            return 0;
+        }
+
+        return collect($manifest)->filter(function ($entry) {
+            if (!is_array($entry)) {
+                return true;
+            }
+            $audioPath = trim((string) ($entry['audio_path'] ?? ''));
+            return $audioPath === ''
+                || ($entry['status'] ?? 'pending') !== 'done'
+                || !Storage::disk('local')->exists($audioPath);
+        })->count();
+    }
+
+    private function canonicalTtsChapters(): array
+    {
+        $ttsDir = base_path('practicing-happiness/tts');
+        if (!is_dir($ttsDir)) {
+            throw new \RuntimeException('TTS directory not found at practicing-happiness/tts/');
+        }
+
+        $files = collect(scandir($ttsDir))
+            ->filter(fn ($file) => str_ends_with($file, '.txt'))
+            ->sort()
+            ->values();
+        if ($files->isEmpty()) {
+            throw new \RuntimeException('No canonical TTS .txt files found.');
+        }
+
+        return $files->map(function ($file) use ($ttsDir) {
+            $content = file_get_contents("{$ttsDir}/{$file}");
+            $slug = preg_replace('/^\\d+-/', '', pathinfo($file, PATHINFO_FILENAME));
+            $title = ucwords(str_replace('-', ' ', $slug));
+            return [
+                'key' => $this->normaliseChapterKey($title),
+                'title' => $title,
+                'plain_content' => $this->stripMarkup($content),
+                'ssml_content' => $content,
+            ];
+        })->all();
+    }
+
+    private function normaliseChapterKey(string $title): string
+    {
+        return Str::of($title)->lower()->replaceMatches('/[^a-z0-9]+/', '')->toString();
+    }
+
     private function stripMarkup(string $text): string
     {
         $s = preg_replace('/\[pause:\d+\]|\[silence:\d+\]/i', '', $text);
@@ -426,7 +688,7 @@ class AudioBookGenerator extends Component
             set_time_limit(300); // Allow up to 5 min for large chapters
 
             // Auto-save the book to MySQL so we have a real book ID
-            $this->_persistBook();
+            $this->_persistBook(false);
 
             $book = TtsAudiobook::find($this->savedBookId);
             $chapterRecord = TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
@@ -600,7 +862,7 @@ class AudioBookGenerator extends Component
     }
 
     /**
-     * Accept a browser voice recording (webm/ogg), convert to AAC via FFmpeg,
+     * Accept a browser voice recording (webm/ogg), convert to M4A via FFmpeg,
      * encrypt it, and store it as the chapter's audio — without any TTS call.
      */
     public function saveRecordedAudio(int $id): void
@@ -623,15 +885,15 @@ class AudioBookGenerator extends Component
             $slug = Str::slug($ch['title'] ?: 'chapter-' . ($index + 1));
             $hash = substr(md5($ch['title'] . ($index + 1)), 0, 8);
 
-            $relative = $this->language . '/' . $bookSlug . '/voice-recording/' . $slug . '-' . $hash . '-voice.aac';
+            $relative = $this->language . '/' . $bookSlug . '/voice-recording/' . $slug . '-' . $hash . '-voice.m4a';
             $absolute = storage_path('app/audiobook/' . $relative);
 
             if (!is_dir(dirname($absolute))) {
                 mkdir(dirname($absolute), 0775, true);
             }
 
-            // Convert the uploaded audio (webm/ogg) to AAC via FFmpeg
-            $tts->convertAudioToAac($this->recordedAudio->getRealPath(), $absolute);
+            // Convert the uploaded audio to AAC in an M4A container via FFmpeg.
+            $tts->convertAudioToM4a($this->recordedAudio->getRealPath(), $absolute);
 
             // Encrypt and sign
             $storageKey  = 'audiobook/' . $relative;
@@ -718,14 +980,14 @@ class AudioBookGenerator extends Component
             $security = app(AudioSecurityService::class);
             $tts = app(TtsAudioGeneratorService::class);
             $bookSlug = Str::slug($this->bookTitle);
-            $relative = $this->language . '/' . $bookSlug . '/custom-preview-' . substr(md5($this->bookTitle . microtime(true)), 0, 10) . '.aac';
+            $relative = $this->language . '/' . $bookSlug . '/custom-preview-' . substr(md5($this->bookTitle . microtime(true)), 0, 10) . '.m4a';
             $absolute = storage_path('app/audiobook-preview/' . $relative);
 
             if (!is_dir(dirname($absolute))) {
                 mkdir(dirname($absolute), 0775, true);
             }
 
-            $tts->convertAudioToAac($this->previewAudioUpload->getRealPath(), $absolute);
+            $tts->convertAudioToM4a($this->previewAudioUpload->getRealPath(), $absolute);
 
             $storageKey = 'audiobook-preview/' . $relative;
             $signedUrl = $security->encryptRawAudioAndSign($absolute, $storageKey);
@@ -760,7 +1022,7 @@ class AudioBookGenerator extends Component
     }
 
     /** Upsert the book + chapters into MySQL. Sets $this->savedBookId. */
-    private function _persistBook(): void
+    private function _persistBook(bool $synchroniseChapters = true): void
     {
         $variantLookup = TtsAudiobook::variantLookup([
             'book_title' => $this->bookTitle,
@@ -823,7 +1085,9 @@ class AudioBookGenerator extends Component
             }
 
             $chapterRecord->save();
-            $chunkService->synchroniseChapter($chapterRecord);
+            if ($synchroniseChapters) {
+                $chunkService->synchroniseChapter($chapterRecord);
+            }
 
             $this->chapters[$i]['status'] = $chapterRecord->status;
             $freshAudioUrl = $this->freshChapterAudioUrl($chapterRecord);

@@ -1,13 +1,51 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AudioStreamController;
-use App\Http\Controllers\ProductPreviewController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\DynamicSoundscapePresetController;
+use App\Http\Controllers\Admin\SoundscapeLayerController;
+use App\Http\Controllers\AudioStreamController;
 use App\Http\Controllers\Auth\OtpLoginController;
 use App\Http\Controllers\Auth\PasskeyLoginOptionsController;
+use App\Http\Controllers\BgMusicStreamController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProductPreviewController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SubscriptionController;
+use App\Livewire\Admin\AffiliateManager;
+use App\Livewire\Admin\AttentionGuideManager;
+use App\Livewire\Admin\AudioBookChapterSections;
+use App\Livewire\Admin\AudioBookGenerator;
+use App\Livewire\Admin\AudioGenerator;
+use App\Livewire\Admin\CategoryManagement;
+use App\Livewire\Admin\CategoryManager;
+use App\Livewire\Admin\CustomerManager;
+use App\Livewire\Admin\DailyNudgePlaylistManager;
+use App\Livewire\Admin\MotivationMessageForm;
+use App\Livewire\Admin\MotivationMessageFormWorking;
+use App\Livewire\Admin\OrderManager;
+use App\Livewire\Admin\ProductManager;
+use App\Livewire\Admin\ProductManagerSimple;
+use App\Livewire\Admin\PromoCodeManager;
+use App\Livewire\Admin\StudentVerificationManager;
+use App\Livewire\Admin\SubscriptionManager;
+use App\Livewire\Admin\SubscriptionPlanManager;
+use App\Livewire\Admin\TestComponent;
+use App\Livewire\Admin\TestComponentFixed;
+use App\Livewire\Admin\TtsProductManager;
+use App\Livewire\Admin\TtsTest;
+use App\Livewire\Admin\VoiceTrainingManager;
+use App\Livewire\AudioExperienceCatalog;
+use App\Livewire\AudioExperienceDetail;
+use App\Livewire\Homepage;
+use App\Livewire\ProductCatalog;
+use App\Livewire\ProductDetail;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Laravel\Passkeys\Http\Controllers\PasskeyConfirmationController;
 use Laravel\Passkeys\Http\Controllers\PasskeyLoginController;
 use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
@@ -24,9 +62,9 @@ use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
 */
 
 // Frontend Routes
-Route::get('/', App\Livewire\Homepage::class)->name('home');
-Route::get('/products', App\Livewire\ProductCatalog::class)->name('products');
-Route::get('/products/{slug}', App\Livewire\ProductDetail::class)->name('products.show');
+Route::get('/', Homepage::class)->name('home');
+Route::get('/products', ProductCatalog::class)->name('products');
+Route::get('/products/{slug}', ProductDetail::class)->name('products.show');
 // Ebook assets are gated to admins. Book content is served to buyers/subscribers
 // only through the authenticated /api/library/.../html-content endpoints; this
 // public route is intentionally NOT open to avoid leaking the full book text.
@@ -35,10 +73,10 @@ Route::middleware(['auth', 'role:admin'])->get('/ebook/{assetPath?}', function (
     abort_unless($ebookRoot, 404);
 
     $assetPath = trim((string) $assetPath, '/');
-    $candidate = $ebookRoot . ($assetPath !== '' ? DIRECTORY_SEPARATOR . $assetPath : '');
+    $candidate = $ebookRoot.($assetPath !== '' ? DIRECTORY_SEPARATOR.$assetPath : '');
 
     if (is_dir($candidate)) {
-        $candidate .= DIRECTORY_SEPARATOR . 'index.html';
+        $candidate .= DIRECTORY_SEPARATOR.'index.html';
     }
 
     $path = realpath($candidate);
@@ -46,7 +84,7 @@ Route::middleware(['auth', 'role:admin'])->get('/ebook/{assetPath?}', function (
     abort_unless(
         $path
         && is_file($path)
-        && (str_starts_with($path, $ebookRoot . DIRECTORY_SEPARATOR) || $path === $ebookRoot),
+        && (str_starts_with($path, $ebookRoot.DIRECTORY_SEPARATOR) || $path === $ebookRoot),
         404
     );
 
@@ -60,14 +98,19 @@ Route::get('/simple-test', function () {
 Route::get('/audio/stream', [AudioStreamController::class, 'stream'])->name('audio.stream');
 Route::get('/audio/signed-stream', [AudioStreamController::class, 'signedStream'])
     ->name('audio.signed-stream')
-    ->middleware('signed');
+    ->middleware('signed')
+    ->withoutMiddleware([
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ]);
 
 // Public Audio Experiences (Meditative Minds Audio) - avoid /audio directory conflict
-Route::get('/mind-audio', App\Livewire\AudioExperienceCatalog::class)->name('audio.catalog');
-Route::get('/mind-audio/{slug}', App\Livewire\AudioExperienceDetail::class)->name('audio.detail');
+Route::get('/mind-audio', AudioExperienceCatalog::class)->name('audio.catalog');
+Route::get('/mind-audio/{slug}', AudioExperienceDetail::class)->name('audio.detail');
 
 // Background music secure issue endpoint (admin only for now)
-Route::middleware(['auth', 'role:admin'])->get('/bg-music/issue', [App\Http\Controllers\BgMusicStreamController::class, 'issue'])
+Route::middleware(['auth', 'role:admin'])->get('/bg-music/issue', [BgMusicStreamController::class, 'issue'])
     ->name('bg-music.issue');
 
 // Product preview URLs
@@ -77,51 +120,74 @@ Route::post('/audio/preview-url', [ProductPreviewController::class, 'getPreviewU
 // Admin Routes (protected by auth middleware)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
+        $azureUsage = app(\App\Services\AzureTtsUsageService::class)->currentMonthSummary();
+
+        return view('admin.dashboard', compact('azureUsage'));
     })->name('dashboard');
-    
-    Route::get('/categories', App\Livewire\Admin\CategoryManager::class)->name('categories');
-    Route::get('/products', App\Livewire\Admin\ProductManager::class)->name('products');
-    Route::get('/products-simple', App\Livewire\Admin\ProductManagerSimple::class)->name('products.simple');
-    Route::get('/test', App\Livewire\Admin\TestComponent::class)->name('test');
-    Route::get('/test-fixed', App\Livewire\Admin\TestComponentFixed::class)->name('test-fixed');
-    
+
+    Route::get('/categories', CategoryManager::class)->name('categories');
+    Route::get('/products', ProductManager::class)->name('products');
+    Route::get('/products-simple', ProductManagerSimple::class)->name('products.simple');
+    Route::get('/test', TestComponent::class)->name('test');
+    Route::get('/test-fixed', TestComponentFixed::class)->name('test-fixed');
+
     // TTS Integration Routes
-    Route::get('/tts/messages', App\Livewire\Admin\MotivationMessageForm::class)->name('tts.messages');
-    Route::get('/tts/messages-working', App\Livewire\Admin\MotivationMessageFormWorking::class)->name('tts.messages-working');
-    Route::get('/tts/categories', App\Livewire\Admin\CategoryManagement::class)->name('tts.categories');
-    Route::get('/tts/generator', App\Livewire\Admin\AudioGenerator::class)->name('tts.generator');
-    Route::get('/tts/test', App\Livewire\Admin\TtsTest::class)->name('tts.test');
-    
-    // TTS Products Management Routes  
-    Route::get('/tts/products', App\Livewire\Admin\TtsProductManager::class)->name('tts.products');
+    Route::get('/tts/messages', MotivationMessageForm::class)->name('tts.messages');
+    Route::get('/tts/messages-working', MotivationMessageFormWorking::class)->name('tts.messages-working');
+    Route::get('/tts/categories', CategoryManagement::class)->name('tts.categories');
+    Route::get('/tts/generator', AudioGenerator::class)->name('tts.generator');
+    Route::get('/tts/test', TtsTest::class)->name('tts.test');
+
+    // TTS Products Management Routes
+    Route::get('/tts/products', TtsProductManager::class)->name('tts.products');
 
     // Audiobook Generator
-    Route::get('/tts/audiobook', App\Livewire\Admin\AudioBookGenerator::class)->name('tts.audiobook');
-    Route::get('/tts/audiobook/{bookId}/chapters/{chapterNumber}/sections', App\Livewire\Admin\AudioBookChapterSections::class)
+    Route::get('/tts/audiobook', AudioBookGenerator::class)->name('tts.audiobook');
+    Route::get('/tts/audiobook/{bookId}/chapters/{chapterNumber}/sections', AudioBookChapterSections::class)
         ->name('tts.audiobook.sections');
 
     // XTTS Voice Training (vast.ai)
-    Route::get('/tts/voice-training', App\Livewire\Admin\VoiceTrainingManager::class)->name('tts.voice-training');
+    Route::get('/tts/voice-training', VoiceTrainingManager::class)->name('tts.voice-training');
 
     // Attention Guide Manager
-    Route::get('/tts/attention-guides', App\Livewire\Admin\AttentionGuideManager::class)->name('tts.attention-guides');
+    Route::get('/tts/attention-guides', AttentionGuideManager::class)->name('tts.attention-guides');
+
+    // Ready-to-use Mental Fitness playlists exposed to Daily Nudges in the app.
+    Route::get('/daily-nudge-playlists', DailyNudgePlaylistManager::class)
+        ->name('daily-nudge-playlists');
 
     // BG Music Manager
-    Route::get('/bg-music', [App\Http\Controllers\BgMusicStreamController::class, 'adminIndex'])->name('bg-music');
-    Route::post('/bg-music/upload', [App\Http\Controllers\BgMusicStreamController::class, 'adminUpload'])->name('bg-music.upload');
-    Route::post('/bg-music/delete', [App\Http\Controllers\BgMusicStreamController::class, 'adminDelete'])->name('bg-music.delete');
+    Route::get('/bg-music', [BgMusicStreamController::class, 'adminIndex'])->name('bg-music');
+    Route::post('/bg-music/upload', [BgMusicStreamController::class, 'adminUpload'])->name('bg-music.upload');
+    Route::post('/bg-music/update', [BgMusicStreamController::class, 'adminUpdate'])->name('bg-music.update');
+    Route::post('/bg-music/delete', [BgMusicStreamController::class, 'adminDelete'])->name('bg-music.delete');
+
+    // Sound layers downloaded by Flutter and mixed locally on the device.
+    Route::get('/soundscape-layers', [SoundscapeLayerController::class, 'index'])->name('soundscape-layers.index');
+    Route::post('/soundscape-layers/generate', [SoundscapeLayerController::class, 'generate'])->name('soundscape-layers.generate');
+    Route::post('/soundscape-layers/upload', [SoundscapeLayerController::class, 'upload'])->name('soundscape-layers.upload');
+    Route::post('/soundscape-layers/generate-common', [SoundscapeLayerController::class, 'generateCommon'])->name('soundscape-layers.generate-common');
+    Route::post('/soundscape-layers/{track}', [SoundscapeLayerController::class, 'update'])->name('soundscape-layers.update');
+    Route::post('/soundscape-layers/{track}/delete', [SoundscapeLayerController::class, 'destroy'])->name('soundscape-layers.delete');
+    Route::get('/soundscape-layers/{track}/preview', [SoundscapeLayerController::class, 'preview'])->name('soundscape-layers.preview');
+
+    // Dynamic soundscape presets (backend-driven configurations for Flutter synthesis).
+    Route::resource('soundscape-presets', DynamicSoundscapePresetController::class)
+        ->parameters(['soundscape-presets' => 'preset']);
+    Route::post('/soundscape-presets/{preset}/toggle-active', [DynamicSoundscapePresetController::class, 'toggleActive'])->name('soundscape-presets.toggle-active');
+    Route::post('/soundscape-presets/{preset}/toggle-featured', [DynamicSoundscapePresetController::class, 'toggleFeatured'])->name('soundscape-presets.toggle-featured');
+    Route::post('/soundscape-presets/reorder', [DynamicSoundscapePresetController::class, 'reorder'])->name('soundscape-presets.reorder');
 
     // Store Management
-    Route::get('/orders', App\Livewire\Admin\OrderManager::class)->name('orders');
-    Route::get('/customers', App\Livewire\Admin\CustomerManager::class)->name('customers');
-    Route::get('/affiliates', App\Livewire\Admin\AffiliateManager::class)->name('affiliates');
+    Route::get('/orders', OrderManager::class)->name('orders');
+    Route::get('/customers', CustomerManager::class)->name('customers');
+    Route::get('/affiliates', AffiliateManager::class)->name('affiliates');
 
     // Subscription Management
-    Route::get('/subscriptions', App\Livewire\Admin\SubscriptionManager::class)->name('subscriptions');
-    Route::get('/subscriptions/plans', App\Livewire\Admin\SubscriptionPlanManager::class)->name('subscriptions.plans');
-    Route::get('/subscriptions/promo-codes', App\Livewire\Admin\PromoCodeManager::class)->name('subscriptions.promo-codes');
-    Route::get('/students', App\Livewire\Admin\StudentVerificationManager::class)->name('students');
+    Route::get('/subscriptions', SubscriptionManager::class)->name('subscriptions');
+    Route::get('/subscriptions/plans', SubscriptionPlanManager::class)->name('subscriptions.plans');
+    Route::get('/subscriptions/promo-codes', PromoCodeManager::class)->name('subscriptions.promo-codes');
+    Route::get('/students', StudentVerificationManager::class)->name('students');
 
     // Payment Settings
     Route::get('/settings/sms-gateway', function () {
@@ -135,19 +201,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         return view('admin.settings.payments');
     })->name('settings.payments');
 
-    Route::post('/settings/payments', function (\Illuminate\Http\Request $request) {
+    Route::post('/settings/payments', function (Request $request) {
         $request->validate([
             'ccavenue_merchant_id' => 'nullable|string',
             'ccavenue_access_code' => 'nullable|string',
             'ccavenue_working_key' => 'nullable|string',
             'ccavenue_mode' => 'required|in:test,live',
-            'razorpay_key_id'      => 'nullable|string',
-            'razorpay_key_secret'  => 'nullable|string',
+            'razorpay_key_id' => 'nullable|string',
+            'razorpay_key_secret' => 'nullable|string',
             'razorpay_webhook_secret' => 'nullable|string',
-            'paypal_client_id'     => 'nullable|string',
+            'paypal_client_id' => 'nullable|string',
             'paypal_client_secret' => 'nullable|string',
-            'paypal_mode'          => 'required|in:sandbox,live',
-            'paypal_webhook_id'    => 'nullable|string',
+            'paypal_mode' => 'required|in:sandbox,live',
+            'paypal_webhook_id' => 'nullable|string',
         ]);
 
         $envPath = base_path('.env');
@@ -158,13 +224,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
             'CCAVENUE_ACCESS_CODE' => $request->ccavenue_access_code,
             'CCAVENUE_WORKING_KEY' => $request->ccavenue_working_key,
             'CCAVENUE_MODE' => $request->ccavenue_mode,
-            'RAZORPAY_KEY_ID'         => $request->razorpay_key_id,
-            'RAZORPAY_KEY_SECRET'     => $request->razorpay_key_secret,
+            'RAZORPAY_KEY_ID' => $request->razorpay_key_id,
+            'RAZORPAY_KEY_SECRET' => $request->razorpay_key_secret,
             'RAZORPAY_WEBHOOK_SECRET' => $request->razorpay_webhook_secret,
-            'PAYPAL_CLIENT_ID'        => $request->paypal_client_id,
-            'PAYPAL_CLIENT_SECRET'    => $request->paypal_client_secret,
-            'PAYPAL_MODE'             => $request->paypal_mode,
-            'PAYPAL_WEBHOOK_ID'       => $request->paypal_webhook_id,
+            'PAYPAL_CLIENT_ID' => $request->paypal_client_id,
+            'PAYPAL_CLIENT_SECRET' => $request->paypal_client_secret,
+            'PAYPAL_MODE' => $request->paypal_mode,
+            'PAYPAL_WEBHOOK_ID' => $request->paypal_webhook_id,
         ];
 
         foreach ($updates as $key => $value) {
@@ -178,7 +244,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
         file_put_contents($envPath, $env);
 
-        \Artisan::call('config:clear');
+        Artisan::call('config:clear');
 
         return redirect()->route('admin.settings.payments')
             ->with('success', 'Payment settings saved. Config cache cleared.');
@@ -244,8 +310,8 @@ Auth::routes();
 
 // Customer Account Panel
 Route::middleware(['auth'])->prefix('my-account')->name('account.')->group(function () {
-    Route::get('/',           [AccountController::class, 'dashboard'])->name('dashboard');
-    Route::get('/library',    [AccountController::class, 'library'])->name('library');
+    Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
+    Route::get('/library', [AccountController::class, 'library'])->name('library');
     Route::get('/library/products/{product}/pdf', [AccountController::class, 'downloadProductPdf'])->name('library.products.pdf');
     Route::get('/library/products/{product}/read/{assetPath?}', [AccountController::class, 'readProductHtml'])
         ->where('assetPath', '.*')
@@ -254,13 +320,13 @@ Route::middleware(['auth'])->prefix('my-account')->name('account.')->group(funct
     Route::get('/library/tts-products/{product}/read/{assetPath?}', [AccountController::class, 'readTtsProductHtml'])
         ->where('assetPath', '.*')
         ->name('library.tts-products.read');
-    Route::get('/orders',     [AccountController::class, 'orders'])->name('orders');
-    Route::get('/profile',    [AccountController::class, 'profile'])->name('profile');
-    Route::get('/affiliate',  [AccountController::class, 'affiliate'])->name('affiliate');
-    Route::post('/profile',   [AccountController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
+    Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
+    Route::get('/affiliate', [AccountController::class, 'affiliate'])->name('affiliate');
+    Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
     Route::post('/profile/student-verification', [AccountController::class, 'submitStudentVerification'])->name('profile.student-verification');
     Route::post('/affiliate', [AccountController::class, 'applyAffiliate'])->name('affiliate.apply');
-    Route::post('/password',  [AccountController::class, 'updatePassword'])->name('password.update');
+    Route::post('/password', [AccountController::class, 'updatePassword'])->name('password.update');
 });
 
 // Payment Routes
@@ -277,16 +343,24 @@ Route::post('/payment/ccavenue/response', [PaymentController::class, 'ccavenueRe
 Route::post('/webhooks/razorpay', [PaymentController::class, 'razorpayWebhook'])->name('webhooks.razorpay');
 
 // Legal Pages
-Route::get('/terms', function () { return view('legal.terms'); })->name('legal.terms');
-Route::get('/privacy', function () { return view('legal.privacy'); })->name('legal.privacy');
-Route::get('/refund-policy', function () { return view('legal.refund'); })->name('legal.refund');
-Route::get('/delete-account', function () { return view('legal.delete-account'); })->name('legal.delete-account');
-Route::post('/delete-account', function (\Illuminate\Http\Request $request) {
+Route::get('/terms', function () {
+    return view('legal.terms');
+})->name('legal.terms');
+Route::get('/privacy', function () {
+    return view('legal.privacy');
+})->name('legal.privacy');
+Route::get('/refund-policy', function () {
+    return view('legal.refund');
+})->name('legal.refund');
+Route::get('/delete-account', function () {
+    return view('legal.delete-account');
+})->name('legal.delete-account');
+Route::post('/delete-account', function (Request $request) {
     $request->validate([
-        'name'        => 'required|string|max:100',
-        'email'       => 'required|email|max:150',
-        'message'     => 'nullable|string|max:2000',
-        'website'     => 'max:0',
+        'name' => 'required|string|max:100',
+        'email' => 'required|email|max:150',
+        'message' => 'nullable|string|max:2000',
+        'website' => 'max:0',
         'math_answer' => ['required', 'numeric', function ($attribute, $value, $fail) {
             if ((int) $value !== (int) session('delete_account_math_ans')) {
                 $fail('Incorrect answer. Please solve the math problem correctly.');
@@ -294,30 +368,32 @@ Route::post('/delete-account', function (\Illuminate\Http\Request $request) {
             session()->forget('delete_account_math_ans');
         }],
     ], [
-        'website.max'         => 'Spam detected.',
+        'website.max' => 'Spam detected.',
         'math_answer.required' => 'Please answer the spam check question.',
     ]);
 
-    \Illuminate\Support\Facades\Mail::raw(
-        "Account deletion request\n\nName: {$request->name}\nEmail: {$request->email}\n\nAdditional details:\n" . ($request->message ?: 'None provided.'),
+    Mail::raw(
+        "Account deletion request\n\nName: {$request->name}\nEmail: {$request->email}\n\nAdditional details:\n".($request->message ?: 'None provided.'),
         function ($m) use ($request) {
             $m->to('privacy@mentalfitness.store')
-              ->cc('support@mentalfitness.store')
-              ->replyTo($request->email, $request->name)
-              ->subject("Account Deletion Request: {$request->email}");
+                ->cc('support@mentalfitness.store')
+                ->replyTo($request->email, $request->name)
+                ->subject("Account Deletion Request: {$request->email}");
         }
     );
 
     return redirect()->route('legal.delete-account')->with('delete_account_success', true);
 })->name('legal.delete-account.send');
-Route::get('/contact', function () { return view('pages.contact'); })->name('contact');
-Route::post('/contact', function (\Illuminate\Http\Request $request) {
+Route::get('/contact', function () {
+    return view('pages.contact');
+})->name('contact');
+Route::post('/contact', function (Request $request) {
     $request->validate([
-        'name'        => 'required|string|max:100',
-        'email'       => 'required|email|max:150',
-        'subject'     => 'required|string|max:150',
-        'message'     => 'required|string|max:2000',
-        'website'     => 'max:0',
+        'name' => 'required|string|max:100',
+        'email' => 'required|email|max:150',
+        'subject' => 'required|string|max:150',
+        'message' => 'required|string|max:2000',
+        'website' => 'max:0',
         'math_answer' => ['required', 'numeric', function ($attribute, $value, $fail) {
             if ((int) $value !== (int) session('contact_math_ans')) {
                 $fail('Incorrect answer. Please solve the math problem correctly.');
@@ -325,17 +401,18 @@ Route::post('/contact', function (\Illuminate\Http\Request $request) {
             session()->forget('contact_math_ans');
         }],
     ], [
-        'website.max'         => 'Spam detected.',
+        'website.max' => 'Spam detected.',
         'math_answer.required' => 'Please answer the spam check question.',
     ]);
-    \Illuminate\Support\Facades\Mail::raw(
+    Mail::raw(
         "Name: {$request->name}\nEmail: {$request->email}\nSubject: {$request->subject}\n\n{$request->message}",
         function ($m) use ($request) {
             $m->to('info@mentalfitness.store')
-              ->replyTo($request->email, $request->name)
-              ->subject("Contact Form: {$request->subject}");
+                ->replyTo($request->email, $request->name)
+                ->subject("Contact Form: {$request->subject}");
         }
     );
+
     return redirect()->route('contact')->with('contact_success', true);
 })->name('contact.send');
 Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription');
@@ -351,33 +428,39 @@ Route::middleware(['auth'])->group(function () {
 Route::post('/subscription/checkout/ccavenue/response', [SubscriptionController::class, 'handleCcavenueResponse'])->name('subscription.checkout.ccavenue.response');
 
 // About & Blog
-Route::get('/about', function () { return view('pages.about'); })->name('about');
+Route::get('/about', function () {
+    return view('pages.about');
+})->name('about');
 Route::get('/blog', function () {
     $posts = require resource_path('views/pages/blog/posts.php');
+
     return view('pages.blog.index', compact('posts'));
 })->name('blog');
 Route::get('/blog/{slug}', function ($slug) {
     $posts = require resource_path('views/pages/blog/posts.php');
-    $post  = collect($posts)->firstWhere('slug', $slug);
-    if (!$post) abort(404);
+    $post = collect($posts)->firstWhere('slug', $slug);
+    if (! $post) {
+        abort(404);
+    }
     $related = collect($posts)->where('slug', '!=', $slug)->take(3)->values();
+
     return view('pages.blog.show', compact('slug', 'post', 'related'));
 })->name('blog.show');
 
 // Cart
-Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart');
-Route::post('/cart/add', [App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
-Route::post('/cart/remove', [App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
-Route::post('/cart/clear', [App\Http\Controllers\CartController::class, 'clear'])->name('cart.clear');
+Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::middleware(['auth'])->group(function () {
-    Route::post('/cart/checkout', [App\Http\Controllers\CartController::class, 'checkout'])->name('cart.checkout');
-    Route::post('/cart/checkout/ccavenue/start', [App\Http\Controllers\CartController::class, 'startCcavenueCheckout'])->name('cart.checkout.ccavenue.start');
-    Route::post('/cart/checkout/razorpay/create-order', [App\Http\Controllers\CartController::class, 'createRazorpayOrder'])->name('cart.checkout.razorpay.create');
-    Route::post('/cart/checkout/razorpay/verify', [App\Http\Controllers\CartController::class, 'verifyRazorpayPayment'])->name('cart.checkout.razorpay.verify');
-    Route::get('/cart/checkout/success', [App\Http\Controllers\CartController::class, 'checkoutSuccess'])->name('cart.checkout.success');
-    Route::get('/cart/checkout/cancel', [App\Http\Controllers\CartController::class, 'checkoutCancel'])->name('cart.checkout.cancel');
+    Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+    Route::post('/cart/checkout/ccavenue/start', [CartController::class, 'startCcavenueCheckout'])->name('cart.checkout.ccavenue.start');
+    Route::post('/cart/checkout/razorpay/create-order', [CartController::class, 'createRazorpayOrder'])->name('cart.checkout.razorpay.create');
+    Route::post('/cart/checkout/razorpay/verify', [CartController::class, 'verifyRazorpayPayment'])->name('cart.checkout.razorpay.verify');
+    Route::get('/cart/checkout/success', [CartController::class, 'checkoutSuccess'])->name('cart.checkout.success');
+    Route::get('/cart/checkout/cancel', [CartController::class, 'checkoutCancel'])->name('cart.checkout.cancel');
 });
-Route::post('/cart/checkout/ccavenue/response', [App\Http\Controllers\CartController::class, 'handleCcavenueResponse'])->name('cart.checkout.ccavenue.response');
+Route::post('/cart/checkout/ccavenue/response', [CartController::class, 'handleCcavenueResponse'])->name('cart.checkout.ccavenue.response');
 
 // Sitemap
-Route::get('/sitemap.xml', App\Http\Controllers\SitemapController::class)->name('sitemap');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

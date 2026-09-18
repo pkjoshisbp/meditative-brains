@@ -11,13 +11,13 @@ And the reason for that is one of the most important practical truths about the 
 
 [silence:400]
 
-[personality:Warm]Here is a story about Rohan.[/personality] [pause:600]
+[personality:Warm]Here is a story about Marcus.[/personality] [pause:600]
 
-Rohan had done everything right. [pause:400]
+Marcus had done everything right. [pause:400]
 By every visible measure, his life was a success story. [pause:500]
-At forty-three, he led a technology services company, owned a flat and a family home, and had the kind of family and income that colleagues described in the kind of tone people reserve for things they privately aspire to. [pause:800]
+At forty-three, he led a technology company, owned two homes, and had the kind of family and income that colleagues described in the kind of tone people reserve for things they privately aspire to. [pause:800]
 Inside, it was different. [pause:400]
-Not dramatically different. Rohan wasn't depressed. He wasn't ungrateful. [pause:500]
+Not dramatically different. Marcus wasn't depressed. He wasn't ungrateful. [pause:500]
 But at some fundamental level he felt perpetually one step behind a feeling he could never quite catch. [pause:700]
 Every target met was immediately replaced by a new one. [pause:500]
 Every success arrived with a quiet anticlimax. [pause:500]
@@ -37,7 +37,7 @@ But they were never going to be the source." [pause:900]
 
 [silence:500]
 
-What Rohan was experiencing is what psychologists call **hedonic adaptation**. [pause:700]
+What Marcus was experiencing is what psychologists call **hedonic adaptation**. [pause:700]
 The human nervous system is extraordinarily good at returning to its baseline emotional state after any significant change — positive or negative. [pause:700]
 A raise, a promotion, a new home, a major achievement — each produces genuine pleasure. [pause:600]
 And then, within weeks or months, the nervous system recalibrates. [pause:500]

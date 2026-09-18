@@ -49,8 +49,8 @@
                 </div>
                 @endif
             </div>
-            <div class="col-md-3 text-right">
-                <button class="btn btn-sm btn-info mr-1" wire:click="importFromFiles"
+            <div class="col-md-3 audiobook-toolbar-actions">
+                <button class="btn btn-sm btn-info" wire:click="importFromFiles"
                         wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="importFromFiles">
                         <i class="fas fa-file-import"></i> Import
@@ -59,7 +59,16 @@
                         <i class="fas fa-spinner fa-spin"></i> Importing…
                     </span>
                 </button>
-                <button class="btn btn-sm btn-warning mr-1" wire:click="saveBook"
+                <button class="btn btn-sm btn-primary" wire:click="syncEnglishContentFromFiles"
+                        wire:loading.attr="disabled" wire:confirm="Sync canonical English into all saved en-IN/en-US variants? Unchanged audio is preserved. For the currently loaded voice, only changed/missing chunks are generated automatically; other voices are updated and left pending.">
+                    <span wire:loading.remove wire:target="syncEnglishContentFromFiles">
+                        <i class="fas fa-sync-alt"></i> Sync English
+                    </span>
+                    <span wire:loading wire:target="syncEnglishContentFromFiles">
+                        <i class="fas fa-spinner fa-spin"></i> Syncing…
+                    </span>
+                </button>
+                <button class="btn btn-sm btn-warning" wire:click="saveBook"
                         wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="saveBook">
                         <i class="fas fa-save"></i> Save
@@ -77,7 +86,7 @@
                         <i class="fas fa-spinner fa-spin"></i> Generating…
                     </span>
                 </button>
-                <button class="btn btn-sm btn-warning ml-1" wire:click="generateAllForce"
+                <button class="btn btn-sm btn-warning" wire:click="generateAllForce"
                         wire:loading.attr="disabled" wire:confirm="Regenerate ALL chapters (including already-done)? This OVERWRITES existing audio. Continue?">
                     <span wire:loading.remove wire:target="generateAllForce">
                         <i class="fas fa-redo"></i> Regenerate All
@@ -169,11 +178,25 @@
             <div class="col-md-2">
                 <button type="button"
                         wire:click="refreshBgMusicFiles"
+                        wire:loading.attr="disabled"
+                        wire:target="refreshBgMusicFiles"
                         class="btn btn-sm btn-outline-secondary btn-block">
-                    <i class="fas fa-sync"></i> Refresh Tracks
+                    <span wire:loading.remove wire:target="refreshBgMusicFiles">
+                        <i class="fas fa-sync"></i> Refresh Tracks
+                    </span>
+                    <span wire:loading wire:target="refreshBgMusicFiles">
+                        <i class="fas fa-spinner fa-spin"></i> Refreshing…
+                    </span>
                 </button>
             </div>
         </div>
+
+        @if (!empty($bgMusicRefreshStatus))
+            @php [$refreshType, $refreshMessage] = explode(':', $bgMusicRefreshStatus, 2); @endphp
+            <div class="alert alert-{{ $refreshType === 'success' ? 'success' : 'danger' }} py-1 mt-2 mb-0">
+                {{ $refreshMessage }}
+            </div>
+        @endif
 
         {{-- Import status feedback --}}
         @if (!empty($importStatus))
@@ -438,7 +461,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                             <p class="text-muted small mt-3 mb-0">
                                 <i class="fas fa-info-circle"></i>
                                 Your browser will request microphone access when you click
-                                <em>Start Recording</em>. The audio is converted to AAC on the server
+                                <em>Start Recording</em>. The audio is converted to M4A on the server
                                 and stored as encrypted audio — same pipeline as TTS-generated chapters.
                             </p>
                         </div>
@@ -493,7 +516,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                         <div class="d-flex align-items-center">
                             <i class="fas fa-headphones text-success mr-2"></i>
                             <strong class="mr-2 text-success">Generated audio:</strong>
-                            <audio controls class="flex-grow-1" style="height:32px;"
+                            <audio controls preload="none" class="flex-grow-1" style="height:32px;"
                                    src="{{ $ch['audio_url'] }}">
                                 Your browser does not support audio.
                             </audio>
@@ -550,7 +573,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                     @if ($resolvedPreviewUrl)
                         <div class="mt-3 border rounded p-2 bg-light">
                             <div class="small text-muted mb-1">{{ $resolvedPreviewLabel ?: 'Audiobook preview' }}</div>
-                            <audio controls class="w-100" style="height:32px;" src="{{ $resolvedPreviewUrl }}"></audio>
+                            <audio controls preload="none" class="w-100" style="height:32px;" src="{{ $resolvedPreviewUrl }}"></audio>
                         </div>
                     @elseif ($resolvedPreviewLabel)
                         <div class="small text-muted mt-2">{{ $resolvedPreviewLabel }}</div>
@@ -725,34 +748,31 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                     </div>
                 </div>
                 <div class="card-footer py-2">
-                    @if ($isCurrentAudioVariant && $ch['status'] === 'done')
-                        <button wire:click="generateChapterForce({{ $ch['id'] }})"
-                                wire:loading.attr="disabled"
-                                wire:target="generateChapterForce"
-                                wire:confirm="This chapter already has audio. Regenerate and OVERWRITE?"
-                                class="btn btn-warning mr-2">
-                            <span wire:loading.remove wire:target="generateChapterForce">
-                                <i class="fas fa-redo"></i> Regenerate (Overwrite)
-                            </span>
-                            <span wire:loading wire:target="generateChapterForce">
-                                <i class="fas fa-spinner fa-spin"></i> Generating…
-                            </span>
-                        </button>
-                    @else
-                        <button wire:click="generateChapter({{ $ch['id'] }})"
-                                wire:loading.attr="disabled"
-                                wire:target="generateChapter"
-                                class="btn btn-primary mr-2">
-                            <span wire:loading.remove wire:target="generateChapter">
-                                <i class="fas fa-play"></i> Generate This Chapter
-                            </span>
-                            <span wire:loading wire:target="generateChapter">
-                                <i class="fas fa-spinner fa-spin"></i> Generating…
-                            </span>
-                        </button>
-                    @endif
+                    <button wire:click="generateChapter({{ $ch['id'] }})"
+                            wire:loading.attr="disabled"
+                            wire:target="generateChapter,generateChapterForce"
+                            class="btn btn-primary mr-2">
+                        <span wire:loading.remove wire:target="generateChapter">
+                            <i class="fas fa-sync-alt"></i> Regenerate Modified Sections
+                        </span>
+                        <span wire:loading wire:target="generateChapter">
+                            <i class="fas fa-spinner fa-spin"></i> Generating…
+                        </span>
+                    </button>
+                    <button wire:click="generateChapterForce({{ $ch['id'] }})"
+                            wire:loading.attr="disabled"
+                            wire:target="generateChapter,generateChapterForce"
+                            wire:confirm="Regenerate EVERY section in this chapter using the TTS engine and overwrite the existing chapter audio?"
+                            class="btn btn-warning mr-2">
+                        <span wire:loading.remove wire:target="generateChapterForce">
+                            <i class="fas fa-redo"></i> Full Regenerate (Overwrite)
+                        </span>
+                        <span wire:loading wire:target="generateChapterForce">
+                            <i class="fas fa-spinner fa-spin"></i> Regenerating…
+                        </span>
+                    </button>
                     <small class="text-muted">
-                        Settings apply to all chapters. Unchanged sections are reused, and only edited sections need new Azure audio.
+                        Modified regeneration reuses unchanged section audio. Full regeneration synthesizes every section again.
                     </small>
                 </div>
             </div>
@@ -799,7 +819,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                                     <td>{{ $done['title'] }}</td>
                                     <td>
                                         @if ($done['audio_url'])
-                                            <audio controls style="height:28px; max-width:300px;"
+                                            <audio controls preload="none" style="height:28px; max-width:300px;"
                                                    src="{{ $done['audio_url'] }}"></audio>
                                         @else
                                             <span class="text-muted small">No URL</span>
@@ -927,4 +947,19 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
     };
 }());
 </script>
+<style>
+    .audiobook-toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .4rem;
+    }
+
+    @media (max-width: 767.98px) {
+        .audiobook-toolbar-actions {
+            justify-content: flex-start;
+            margin-top: .75rem;
+        }
+    }
+</style>
 </div>

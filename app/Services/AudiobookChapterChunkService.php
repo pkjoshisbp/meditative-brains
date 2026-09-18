@@ -122,7 +122,8 @@ class AudiobookChapterChunkService
 
         foreach ($manifest as $index => $entry) {
             $chunkNumber = $index + 1;
-            $needsGeneration = in_array($chunkNumber, $forceChunkNumbers, true)
+            $forceRegenerate = in_array($chunkNumber, $forceChunkNumbers, true);
+            $needsGeneration = $forceRegenerate
                 || empty($entry['audio_path'])
                 || ($entry['status'] ?? 'pending') !== 'done';
 
@@ -130,6 +131,7 @@ class AudiobookChapterChunkService
                 $result = $this->tts->generateForMessage($entry['text'], array_merge($voiceOptions, [
                     'storageType' => 'audiobook',
                     'category' => $chunkCategory,
+                    'forceRegenerate' => $forceRegenerate,
                 ]));
 
                 $entry['audio_path'] = $result['relativePath'];
@@ -251,7 +253,7 @@ class AudiobookChapterChunkService
             Str::slug((string) $book->speaker) ?: 'voice',
             'compiled',
             sprintf(
-                'chapter-%02d-%s-%s-%s.aac',
+                'chapter-%02d-%s-%s-%s.m4a',
                 $chapter->chapter_number,
                 Str::slug((string) $chapter->title) ?: 'chapter',
                 $settingsFingerprint,

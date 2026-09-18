@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\AudioSecurityService;
+use App\Services\TtsAudioGeneratorService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,9 +15,12 @@ class ImportBgMusic extends Command
         {--encrypt : Encrypt imported files immediately}
         {--dry-run : Show what would be copied without writing files}';
 
-    protected $description = 'Copy background music into storage/app/bg-music/original and optionally encrypt it';
+    protected $description = 'Normalize background music to M4A and optionally encrypt it';
 
-    public function handle(AudioSecurityService $audioSecurityService): int
+    public function handle(
+        AudioSecurityService $audioSecurityService,
+        TtsAudioGeneratorService $ttsAudioGeneratorService,
+    ): int
     {
         $source = (string) $this->argument('source');
         $dryRun = (bool) $this->option('dry-run');
@@ -43,11 +47,11 @@ class ImportBgMusic extends Command
             }
 
             $baseName = Str::slug(pathinfo($file, PATHINFO_FILENAME));
-            $targetRelative = $baseName . '.' . $extension;
+            $targetRelative = $baseName . '.m4a';
             $targetPath = 'bg-music/original/' . $targetRelative;
 
             if ($dryRun) {
-                $this->line('[dry-run] copy ' . $file . ' -> ' . $targetPath);
+                $this->line('[dry-run] convert ' . $file . ' -> ' . $targetPath);
                 if ($encrypt) {
                     $this->line('[dry-run] encrypt bg-music/original/' . $targetRelative);
                 }
@@ -55,7 +59,15 @@ class ImportBgMusic extends Command
                 continue;
             }
 
-            Storage::disk('local')->put($targetPath, file_get_contents($file));
+            $targetAbsolute = Storage::disk('local')->path($targetPath);
+            if (!is_dir(dirname($targetAbsolute))) {
+                mkdir(dirname($targetAbsolute), 0775, true);
+            }
+            $ttsAudioGeneratorService->convertAudioToM4a(
+                $file,
+                $targetAbsolute,
+                ['bitrate' => '128k', 'channels' => 2, 'sample_rate' => 44100],
+            );
             if ($encrypt) {
                 $audioSecurityService->encryptBgMusicFile($targetRelative);
             }

@@ -387,7 +387,7 @@ class AudioSecurityService
      *
      * Used by MotivationMessageForm when generating per-message audio.
      *
-     * @param string $absoluteAudioPath  Full path to the source MP3/AAC file
+     * @param string $absoluteAudioPath  Full path to the source audio file (normally M4A)
      * @param string $relativeStoragePath  Relative key used to avoid collisions, e.g. "en-IN/category-slug/speaker/slug-hash"
      * @param bool   $forceReEncrypt  Delete existing .enc and re-encrypt
      * @return string  Signed stream URL

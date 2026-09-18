@@ -8,6 +8,7 @@ use App\Models\TtsLanguage;
 use App\Models\TtsAudiobook;
 use App\Models\TtsAudiobookChapter;
 use App\Events\MentalFitnessCatalogUpdated;
+use App\Models\Product;
 use App\Models\TtsAudioProduct;
 use App\Services\TtsAudioGeneratorService;
 use App\Services\AudioSecurityService;
@@ -715,15 +716,53 @@ class TtsWebSocketServer implements MessageComponentInterface
 
     private function handleAudiobookList(ConnectionInterface $conn): void
     {
-        $books = TtsAudiobook::with('chapters:id,audiobook_id,chapter_number,title,plain_content,status,audio_path,audio_url,updated_at')->get();
+        $user = $this->clients[$conn]['user'];
+        $books = TtsAudiobook::with('chapters:id,audiobook_id,chapter_number,title,plain_content,status,audio_path,audio_url,updated_at')
+            ->get()
+            ->filter(fn (TtsAudiobook $book) => $this->userCanAccessAudiobook($user, $book));
         $data  = $books->map(fn($b) => $this->audiobookWithFreshUrls($b->toArray()))->values()->toArray();
         $this->send($conn, ['event' => 'audiobook.list', 'data' => $data]);
     }
 
     private function handleAudiobookGet(ConnectionInterface $conn, array $payload): void
     {
+        $user = $this->clients[$conn]['user'];
         $book = TtsAudiobook::with('chapters')->findOrFail($payload['id']);
+        if (!$this->userCanAccessAudiobook($user, $book)) {
+            $this->send($conn, [
+                'event' => 'error',
+                'code' => 'access_denied',
+                'status_code' => 403,
+                'access_denied' => true,
+                'message' => 'A valid audiobook purchase or subscription is required.',
+            ]);
+            return;
+        }
         $this->send($conn, ['event' => 'audiobook.get', 'data' => $this->audiobookWithFreshUrls($book->toArray())]);
+    }
+
+    private function userCanAccessAudiobook($user, TtsAudiobook $book): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        $hasRegularProduct = Product::where('linked_audiobook_id', $book->id)
+            ->where('is_active', true)
+            ->get()
+            ->contains(fn (Product $product) => $user->hasMusicProductAccess($product->id));
+        if ($hasRegularProduct) {
+            return true;
+        }
+
+        return TtsAudioProduct::active()
+            ->where('linked_audiobook_id', $book->id)
+            ->get()
+            ->contains(function (TtsAudioProduct $product) use ($user) {
+                $categoryAccess = $user->hasTtsCategoryAccessExtended($product->category);
+                return $user->hasTtsProductAccess($product->id)
+                    || ($categoryAccess['has_access'] ?? false);
+            });
     }
 
     /** Re-sign chapter audio URLs so Flutter always gets unexpired links. */
@@ -871,7 +910,7 @@ class TtsWebSocketServer implements MessageComponentInterface
                 ]
             );
 
-            // Encrypt the plain AAC and generate a signed streaming URL
+            // Encrypt the plain M4A and generate a signed streaming URL.
             $signedUrl   = $this->security->encryptRawAudioAndSign(
                 $result['absolutePath'],
                 $result['relativePath']

@@ -1013,6 +1013,14 @@ class TtsBackendController extends Controller
             ->where('mongo_id', $product->backend_category_id)
             ->first();
 
+        // Laravel-created products reference the numeric source category ID;
+        // imported products still reference the legacy Mongo ID.
+        if (!$sourceCategory && ctype_digit((string) $product->backend_category_id)) {
+            $sourceCategory = \DB::table('tts_source_categories')
+                ->where('id', (int) $product->backend_category_id)
+                ->first();
+        }
+
         if (!$sourceCategory) {
             return [];
         }

@@ -21,6 +21,7 @@ class AuthController extends Controller
         $request->validate([
             'identifier' => 'required|string',
             'password'   => 'required|string',
+            'device_uuid' => 'nullable|string|max:100',
         ]);
 
         $user = $this->otpLoginService->findUser(trim($request->input('identifier')));
@@ -29,8 +30,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        $user->tokens()->where('name', 'mobile')->delete();
-        $token = $user->createToken('mobile')->plainTextToken;
+        $token = $this->createMobileToken($user, $request->input('device_uuid'));
 
         return response()->json([
             'token'  => $token,
@@ -48,6 +48,7 @@ class AuthController extends Controller
             'email'    => 'nullable|email|max:255',
             'mobile'   => 'nullable|string|max:20',
             'password' => 'required|string|min:8|confirmed',
+            'device_uuid' => 'nullable|string|max:100',
         ]);
 
         if ($v->fails()) {
@@ -75,7 +76,7 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        $token = $user->createToken('mobile')->plainTextToken;
+        $token = $this->createMobileToken($user, $request->input('device_uuid'));
 
         return response()->json([
             'token'  => $token,
@@ -152,6 +153,7 @@ class AuthController extends Controller
         $request->validate([
             'identifier' => 'required|string',
             'code'       => 'required|string|size:6',
+            'device_uuid' => 'nullable|string|max:100',
         ]);
 
         $user = $this->otpLoginService->verify(
@@ -163,8 +165,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid or expired OTP'], 401);
         }
 
-        $user->tokens()->where('name', 'mobile')->delete();
-        $token = $user->createToken('mobile')->plainTextToken;
+        $token = $this->createMobileToken($user, $request->input('device_uuid'));
 
         return response()->json([
             'token'  => $token,
@@ -217,6 +218,18 @@ class AuthController extends Controller
     }
 
     // HELPERS
+    private function createMobileToken(User $user, ?string $deviceUuid): string
+    {
+        $deviceUuid = trim((string) $deviceUuid);
+        $tokenName = $deviceUuid !== '' ? User::deviceTokenName($deviceUuid) : 'mobile';
+        $user->tokens()->where('name', $tokenName)->delete();
+        if ($deviceUuid !== '') {
+            $user->tokens()->where('name', 'mobile')->delete();
+        }
+
+        return $user->createToken($tokenName)->plainTextToken;
+    }
+
     private function userPayload(User $u): array
     {
         return [

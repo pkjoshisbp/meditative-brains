@@ -17,6 +17,11 @@
                     <button type="button" wire:click="regenerateChangedSections" class="btn btn-sm btn-primary">
                         <i class="fas fa-sync"></i> Regenerate Changed Sections
                     </button>
+                    <button type="button" wire:click="regenerateAllSections"
+                            wire:confirm="Regenerate every section in this chapter using the TTS engine and overwrite the existing chapter audio?"
+                            class="btn btn-sm btn-warning">
+                        <i class="fas fa-redo"></i> Full Regenerate (Overwrite)
+                    </button>
                 </div>
             </div>
 

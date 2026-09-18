@@ -68,6 +68,29 @@ class AudioBookChapterSections extends Component
         }
     }
 
+    public function regenerateAllSections(): void
+    {
+        try {
+            [$book, $chapter, $sync] = $this->persistSections();
+            $sectionNumbers = range(1, count($sync['manifest']));
+            $result = app(AudiobookChapterChunkService::class)->generateChapterAudio(
+                $book,
+                $chapter,
+                $this->voiceOptions($book),
+                $sectionNumbers
+            );
+
+            $generatedCount = count($result['generatedChunkNumbers']);
+            $book->touch();
+            TtsWebSocketServer::touchCatalogVersion($book->language, 'audiobook.chapter.overwritten');
+
+            $this->reloadState();
+            $this->statusMessage = "success:Fully regenerated and overwrote {$generatedCount} section(s).";
+        } catch (\Throwable $e) {
+            $this->statusMessage = 'error:' . $e->getMessage();
+        }
+    }
+
     public function render()
     {
         return view('livewire.admin.audio-book-chapter-sections')

@@ -3,27 +3,27 @@
 
 [silence:500]
 
-[personality:Warm]Here is a story about Ananya.[/personality] [pause:600]
+[personality:Warm]Here is a story about Ling.[/personality] [pause:600]
 
-Ananya had been working in the same finance office for six years. [pause:400]
+Ling had been working in the same accounting firm for six years. [pause:400]
 She was competent, respected by her colleagues, and — to anyone watching from outside — completely fine. [pause:600]
 But inside, she was running a near-constant low-level tension that she had stopped noticing because it had been there so long. [pause:700]
 A permanent tightness in the jaw. A slight furrow between the brows. [pause:400]
 An expression that said "life is serious business" without her ever consciously choosing it. [pause:700]
 She woke each morning and checked her phone before her feet touched the floor. [pause:500]
-By the time the tea boiled she had already listed the day's likely problems. [pause:500]
+By the time the kettle boiled she had already listed the day's likely problems. [pause:500]
 By the time she arrived at her desk she was already tired. [pause:700]
 Not from lack of sleep. From the effort of being *always tense.* [pause:900]
 
 [silence:400]
 
 One morning, her car would not start. [pause:500]
-She stood in the morning rush, rearranged her schedule, called a mechanic, and took a bus she hadn't ridden in years. [pause:600]
-At a stop near a small neighbourhood park, an elderly man sat on a bench feeding pigeons. [pause:500]
+She stood in the cold, rearranged her schedule, called a mechanic, and took a bus she hadn't ridden in years. [pause:600]
+At a stop near a small park, an elderly man sat on a bench feeding pigeons. [pause:500]
 He was watching them with a faint, private smile. [pause:500]
 Not because anything remarkable was happening. [pause:400]
 Just because the birds were eating. Just because the morning existed. [pause:700]
-Ananya watched him for twenty seconds before her bus arrived. [pause:500]
+Ling watched him for twenty seconds before her bus arrived. [pause:500]
 Something about that expression stayed with her for the rest of the day. [pause:600]
 Not what caused it. [pause:400]
 The absence of a cause. [pause:600]
@@ -44,11 +44,11 @@ She sat there for a full minute, just being someone who was smiling *before life
 She did it again the next morning. And the one after that. [pause:600]
 Three weeks later, a friend said to her: [pause:300]
 "You seem different lately. Calmer somehow." [pause:500]
-Ananya smiled — and this time, the smile arrived on its own. [pause:1000]
+Ling smiled — and this time, the smile arrived on its own. [pause:1000]
 
 [silence:600]
 
-That story is not only about Ananya's commute. [pause:400]
+That story is not only about Ling's commute. [pause:400]
 It is about the moment a person discovers something most people are never directly taught: [pause:600]
 **the body leads the mind.** [pause:800]
 
@@ -75,7 +75,7 @@ begins to shift the internal state toward the state normally associated with tha
 The French neurologist Guillaume Duchenne identified two kinds of smiling. [pause:500]
 The partial smile, which only lifts the corners of the mouth. [pause:400]
 And the full Duchenne smile, which also engages the eyes — [pause:400]
-creating that softening around the gaze that observers instinctively recognise as genuine warmth. [pause:700]
+creating that softening around the gaze that observers instinctively recognize as genuine warmth. [pause:700]
 What research by the psychologist Paul Ekman showed is this: [pause:400]
 when you deliberately produce the full expression — eyes as well as mouth — [pause:400]
 your brain activates the same neural pathways as the expression appearing spontaneously from real positive experience. [pause:700]

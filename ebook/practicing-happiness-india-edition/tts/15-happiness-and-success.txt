@@ -14,11 +14,11 @@ Here is a story about two founders. In the same city, in the same month, two peo
 
 <break time="0.7s"/>
 
-The first founder, Kavita, brought to the work a persistent low-grade anxiety. She was driven — largely by fear of failure, a reluctance to disappoint, and a private doubt about her own adequacy she had never examined directly. Her decisions were careful. Her recovery from setbacks was slow and costly. Her team respected her. They did not feel genuinely inspired by her.
+The first founder, Clara, brought to the work a persistent low-grade anxiety. She was driven — largely by fear of failure, a reluctance to disappoint, and a private doubt about her own adequacy she had never examined directly. Her decisions were careful. Her recovery from setbacks was slow and costly. Her team respected her. They did not feel genuinely inspired by her.
 
 <break time="0.7s"/>
 
-The second founder, Arjun, brought something different. Equal ambition, lighter relationship with it. He found the work genuinely interesting. He moved through setbacks with a resilience that the people around him experienced as both practical and motivating. He made decisions with appropriate care, but without the paralysing need for certainty.
+The second founder, Omar, brought something different. Equal ambition, lighter relationship with it. He found the work genuinely interesting. He moved through setbacks with a resilience that the people around him experienced as both practical and motivating. He made decisions with appropriate care, but without the paralysing need for certainty.
 
 <break time="0.7s"/>
 
@@ -38,7 +38,7 @@ This is Barbara Fredrickson's broaden-and-build theory, and it has been confirme
 
 <break time="0.8s"/>
 
-The energy economics of these two inner states diverge significantly over time. Anxiety-driven motivation is genuinely effective at producing results — *but it is expensive.* It costs more to run than it generates. Over years, it depletes. The person sustained by genuine positive engagement with their work — by finding it meaningful, interesting, and worth persisting in — runs on a fuel that replenishes rather than depletes. The difference is most visible over two-year and five-year horizons. Kavita and Arjun were drawing on different fuel systems. The divergence by year five was, in substantial part, an energy-economics story.
+The energy economics of these two inner states diverge significantly over time. Anxiety-driven motivation is genuinely effective at producing results — *but it is expensive.* It costs more to run than it generates. Over years, it depletes. The person sustained by genuine positive engagement with their work — by finding it meaningful, interesting, and worth persisting in — runs on a fuel that replenishes rather than depletes. The difference is most visible over two-year and five-year horizons. Clara and Omar were drawing on different fuel systems. The divergence by year five was, in substantial part, an energy-economics story.
 
 <break time="0.8s"/>
 
@@ -46,7 +46,7 @@ Psychologist Mihaly Csikszentmihalyi spent decades studying optimal experience �
 
 <break time="0.8s"/>
 
-In relationships and social contexts, the emotional signal you consistently transmit is read by other people's nervous systems automatically, accurately, and quickly — and they respond in kind. The person who brings genuine positive affect to interactions accumulates social capital over time. People bring their best ideas. They offer discretionary effort. They show up fully. Kavita's team respected her. Arjun's team was genuinely inspired. Social capital is a real performance asset, and it accumulates or erodes in direct proportion to the quality of inner state consistently brought to interaction.
+In relationships and social contexts, the emotional signal you consistently transmit is read by other people's nervous systems automatically, accurately, and quickly — and they respond in kind. The person who brings genuine positive affect to interactions accumulates social capital over time. People bring their best ideas. They offer discretionary effort. They show up fully. Clara's team respected her. Omar's team was genuinely inspired. Social capital is a real performance asset, and it accumulates or erodes in direct proportion to the quality of inner state consistently brought to interaction.
 
 <break time="0.8s"/>
 

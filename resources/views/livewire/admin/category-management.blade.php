@@ -76,6 +76,7 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Category Name</th>
+                                        <th>TTS Tracks</th>
                                         <th>Language</th>
                                         <th>Created At</th>
                                         <th>Actions</th>
@@ -111,9 +112,21 @@
                                                 @endif
                                             </td>
                                             <td>
-                                                <span class="badge badge-info">
-                                                    {{ $category['language'] ?? 'en-US' }}
-                                                </span>
+                                                <span class="badge badge-secondary mb-1">{{ $category['tracks_count'] ?? 0 }} tracks</span>
+                                                @foreach($category['tracks'] ?? [] as $track)
+                                                    <div class="small">
+                                                        <a href="{{ route('admin.tts.messages', ['category_id' => $track['source_category_id']]) }}">
+                                                            {{ $track['name'] }}
+                                                        </a>
+                                                    </div>
+                                                @endforeach
+                                            </td>
+                                            <td>
+                                                @forelse($category['languages'] ?? [] as $language)
+                                                    <span class="badge badge-info">{{ $language }}</span>
+                                                @empty
+                                                    <span class="text-muted">No tracks</span>
+                                                @endforelse
                                             </td>
                                             <td>
                                                 @if(isset($category['createdAt']))
@@ -125,6 +138,10 @@
                                             <td>
                                                 @if($editingCategoryId !== $category['_id'])
                                                     <div class="btn-group btn-group-sm" role="group">
+                                                        <a href="{{ route('admin.tts.messages', ['category_id' => $category['_id']]) }}"
+                                                           class="btn btn-info btn-sm" title="Manage TTS tracks">
+                                                            <i class="fas fa-music"></i>
+                                                        </a>
                                                         <button wire:click.prevent="editCategory('{{ $category['_id'] }}')" 
                                                                 class="btn btn-warning btn-sm" title="Edit">
                                                             <i class="fas fa-edit"></i>

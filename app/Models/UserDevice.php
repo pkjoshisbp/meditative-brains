@@ -17,4 +17,18 @@ class UserDevice extends Model
     ];
 
     public function user(){ return $this->belongsTo(User::class); }
+
+    public function managementPayload(?string $currentDeviceUuid = null): array
+    {
+        return [
+            'device_uuid' => $this->device_uuid,
+            'platform' => $this->platform,
+            'model' => $this->model,
+            'app_version' => $this->app_version,
+            'last_seen_at' => $this->last_seen_at?->toIso8601String(),
+            'created_at' => $this->created_at?->toIso8601String(),
+            'is_current' => $currentDeviceUuid !== null
+                && hash_equals($this->device_uuid, $currentDeviceUuid),
+        ];
+    }
 }

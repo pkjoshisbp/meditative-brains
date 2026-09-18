@@ -9,7 +9,7 @@ return new class extends Migration {
     {
         Schema::table('users', function (Blueprint $table) {
             if (!Schema::hasColumn('users', 'device_limit')) {
-                $table->unsignedTinyInteger('device_limit')->default(2)->after('password');
+                $table->unsignedTinyInteger('device_limit')->default(3)->after('password');
             }
         });
     }

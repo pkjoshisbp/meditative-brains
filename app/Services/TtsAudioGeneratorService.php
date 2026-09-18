@@ -17,7 +17,8 @@ use Symfony\Component\Process\Process;
  *  - engine: "azure"  → Azure Cognitive Services TTS (SSML, multi-language, styles)
  *  - engine: "vits"   → Local VITS Python model (English p225/p227, Hindi hi-female/hi-male)
  *
- * Output format: AAC (.aac) stored under storage/app/audio-cache/…
+ * Output format: AAC in an MPEG-4 audio container (.m4a), stored under
+ * storage/app/audio-cache/…
  * Audio URLs are routed via the existing Laravel /audio/stream signed-URL endpoint.
  */
 class TtsAudioGeneratorService
@@ -70,8 +71,10 @@ class TtsAudioGeneratorService
         $options = $this->normaliseOptions($options);
         $paths   = $this->buildPaths($text, $options);
 
-        // Return cached result if file already present
-        if (file_exists($paths['absolutePath'])) {
+        // Return cached result if file already present unless the caller has
+        // explicitly requested a fresh synthesis (for example, a full
+        // audiobook chapter overwrite).
+        if (file_exists($paths['absolutePath']) && !($options['forceRegenerate'] ?? false)) {
             Log::info('[TTS] CACHE HIT — skipping Azure call, returning existing audio', [
                 'path'         => $paths['relativePath'],
                 'speaker'      => $options['speaker'],
@@ -298,16 +301,23 @@ class TtsAudioGeneratorService
             );
         }
 
+        app(AzureTtsUsageService::class)->recordSuccessfulRequest(
+            $text,
+            $options['language'] ?? null,
+            $options['speaker'] ?? null,
+            'tts-audio-generator'
+        );
+
         $wavContent = $response->body();
         if (empty($wavContent)) {
             throw new \RuntimeException('Azure TTS returned empty audio data');
         }
 
-        // Write temp WAV, convert to AAC via FFmpeg
+        // Write temp WAV, convert to an M4A (AAC-in-MP4) file via FFmpeg.
         $tempWav = $absolutePath . '.wav';
         file_put_contents($tempWav, $wavContent);
 
-        $this->wavToAac($tempWav, $absolutePath);
+        $this->audioToM4a($tempWav, $absolutePath);
 
         if (file_exists($tempWav)) {
             unlink($tempWav);
@@ -354,7 +364,7 @@ class TtsAudioGeneratorService
             throw new \RuntimeException('VITS generation failed: ' . $process->getErrorOutput());
         }
 
-        $this->wavToAac($tempWav, $absolutePath);
+        $this->audioToM4a($tempWav, $absolutePath);
         if (file_exists($tempWav)) unlink($tempWav);
         if (file_exists($textFile)) unlink($textFile);
 
@@ -385,7 +395,7 @@ class TtsAudioGeneratorService
     // ─────────────────────────────────────────────────────────────────────────
 
     /**
-     * Convert any FFmpeg-supported audio input (webm, ogg, wav, mp4, …) to AAC.
+     * Convert any FFmpeg-supported audio input to AAC in an M4A container.
      * Used for browser voice recordings, background music imports, and format
      * normalization of legacy assets.
      *
@@ -394,13 +404,22 @@ class TtsAudioGeneratorService
      *  - channels: 1 for mono, 2 for stereo
      *  - sample_rate: e.g. 44100, 48000
      */
-    public function convertAudioToAac(string $inputPath, string $outputPath, array $options = []): void
+    public function convertAudioToM4a(string $inputPath, string $outputPath, array $options = []): void
     {
-        $this->wavToAac($inputPath, $outputPath, $options);
+        $this->audioToM4a($inputPath, $outputPath, $options);
     }
 
     /**
-     * Concatenate AAC tracks into a single AAC output via ffmpeg concat demuxer.
+     * Backward-compatible alias for older callers. The output container is
+     * selected by the target extension, so new code should use .m4a paths.
+     */
+    public function convertAudioToAac(string $inputPath, string $outputPath, array $options = []): void
+    {
+        $this->convertAudioToM4a($inputPath, $outputPath, $options);
+    }
+
+    /**
+     * Concatenate AAC tracks into a single M4A output via ffmpeg concat demuxer.
      * The input list must contain absolute file paths in the intended playback order.
      */
     public function concatenateAudioFiles(array $inputPaths, string $outputPath): void
@@ -437,6 +456,7 @@ class TtsAudioGeneratorService
             $process = new Process([
                 'ffmpeg', '-f', 'concat', '-safe', '0', '-i', $concatList,
                 '-c:a', 'copy',
+                '-movflags', '+faststart',
                 $outputPath, '-y',
             ]);
             $process->setTimeout(120);
@@ -450,22 +470,28 @@ class TtsAudioGeneratorService
         }
     }
 
-    private function wavToAac(string $wavPath, string $aacPath, array $options = []): void
+    private function audioToM4a(string $inputPath, string $m4aPath, array $options = []): void
     {
         $bitrate = (string) ($options['bitrate'] ?? '192k');
         $channels = (string) ($options['channels'] ?? '1');
         $sampleRate = (string) ($options['sample_rate'] ?? '48000');
 
-        $process = new Process([
-            'ffmpeg', '-i', $wavPath,
-            '-c:a', 'aac', '-b:a', $bitrate, '-ac', $channels, '-ar', $sampleRate,
-            $aacPath, '-y'
-        ]);
+        // Existing raw AAC can be remuxed losslessly and very quickly. Other
+        // inputs are encoded to AAC with the requested channel/sample settings.
+        $codecArguments = in_array(strtolower(pathinfo($inputPath, PATHINFO_EXTENSION)), ['aac', 'm4a'], true)
+            ? ['-c:a', 'copy']
+            : ['-c:a', 'aac', '-b:a', $bitrate, '-ac', $channels, '-ar', $sampleRate];
+
+        $process = new Process(array_merge(
+            ['ffmpeg', '-i', $inputPath],
+            $codecArguments,
+            ['-movflags', '+faststart', $m4aPath, '-y'],
+        ));
         $process->setTimeout(60);
         $process->run();
 
-        if (!$process->isSuccessful() || !file_exists($aacPath)) {
-            throw new \RuntimeException('ffmpeg WAV→AAC failed: ' . $process->getErrorOutput());
+        if (!$process->isSuccessful() || !file_exists($m4aPath)) {
+            throw new \RuntimeException('ffmpeg audio→M4A failed: ' . $process->getErrorOutput());
         }
     }
 
@@ -486,6 +512,7 @@ class TtsAudioGeneratorService
             'speed'              => 1.0,
             'noise'              => 0.667,
             'noiseW'             => 0.8,
+            'forceRegenerate'    => false,
         ];
 
         $opts = array_merge($defaults, array_filter($opts, fn ($v) => $v !== null && $v !== ''));
@@ -518,7 +545,7 @@ class TtsAudioGeneratorService
     {
         $hash    = md5($text);
         $slug    = $this->slugify($text, 40);
-        $ext     = 'aac';
+        $ext     = 'm4a';
         $engine  = $options['engine'];
         $lang    = $options['language'];
         $speaker = $options['speaker'];

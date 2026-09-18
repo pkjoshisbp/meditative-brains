@@ -142,7 +142,7 @@ function generateAudioPaths(text, options = {}) {
 
   const hash = hashMessage(text);
   const slug = slugifyText(text);
-  const extension = 'aac'; // Use AAC for both Azure and VITS for Flutter compatibility
+  const extension = 'm4a'; // AAC codec in an MPEG-4 container for reliable seeking/playback
 
   // Build path: en-US/category/model/filename
   const categoryPath = category ? slugifyText(category) : 'default';
@@ -351,7 +351,7 @@ async function generateAudioFile(text, filePath, options) {
           headers: {
             'Ocp-Apim-Subscription-Key': AZURE_KEY,
             'Content-Type': 'application/ssml+xml',
-            'X-Microsoft-OutputFormat': 'riff-48khz-16bit-mono-pcm', // Request WAV format for AAC conversion
+            'X-Microsoft-OutputFormat': 'riff-48khz-16bit-mono-pcm', // Request WAV for M4A conversion
             'User-Agent': 'MotivationAppClient',
           },
           responseType: 'arraybuffer',
@@ -359,16 +359,15 @@ async function generateAudioFile(text, filePath, options) {
       );
       if (!response.data || response.data.length === 0) throw new Error('Empty response from Azure TTS');
       
-      // Save WAV temporarily then convert to AAC
-      const tempWavPath = filePath.replace('.aac', '.wav');
+      // Save WAV temporarily then convert to AAC in an M4A container.
+      const tempWavPath = filePath.replace('.m4a', '.wav');
       fs.writeFileSync(tempWavPath, response.data);
       
-      // Convert WAV to AAC using FFmpeg
-      const ffmpegCommand = `ffmpeg -i "${tempWavPath}" -c:a aac -b:a 192k -ac 1 -ar 48000 "${filePath}" -y`;
-      logger.debug('Azure WAV to AAC conversion command:', { ffmpegCommand });
+      const ffmpegCommand = `ffmpeg -i "${tempWavPath}" -c:a aac -b:a 192k -ac 1 -ar 48000 -movflags +faststart "${filePath}" -y`;
+      logger.debug('Azure WAV to M4A conversion command:', { ffmpegCommand });
       
       execSync(ffmpegCommand, { stdio: 'pipe' });
-      logger.info('Generated Azure audio and converted to AAC', { 
+      logger.info('Generated Azure audio and converted to M4A', {
         filePath, 
         fileSize: fs.existsSync(filePath) ? fs.statSync(filePath).size : 0,
         category: options.category 
@@ -436,8 +435,8 @@ async function generateAudioFile(text, filePath, options) {
         fs.mkdirSync(outputDir, { recursive: true });
       }
       
-      // For VITS, generate WAV first, then convert to AAC
-      const tempWavPath = filePath.replace('.aac', '.wav');
+      // For VITS, generate WAV first, then convert to M4A.
+      const tempWavPath = filePath.replace('.m4a', '.wav');
       
       // Determine speaker mapping for VITS
       let vitsSpeaker = options.speaker || 'p225';
@@ -503,12 +502,11 @@ async function generateAudioFile(text, filePath, options) {
         fileSize: fs.existsSync(tempWavPath) ? fs.statSync(tempWavPath).size : 0 
       });
       
-      // Convert WAV to AAC using FFmpeg
-      const ffmpegCommand = `ffmpeg -i "${tempWavPath}" -c:a aac -b:a 192k -ac 1 -ar 48000 "${filePath}" -y`;
-      logger.debug('VITS WAV to AAC conversion command:', { ffmpegCommand });
+      const ffmpegCommand = `ffmpeg -i "${tempWavPath}" -c:a aac -b:a 192k -ac 1 -ar 48000 -movflags +faststart "${filePath}" -y`;
+      logger.debug('VITS WAV to M4A conversion command:', { ffmpegCommand });
       
       execSync(ffmpegCommand, { stdio: 'pipe' });
-      logger.info('Converted VITS audio to AAC', { 
+      logger.info('Converted VITS audio to M4A', {
         finalPath: filePath,
         relativePath: path.relative(process.cwd(), filePath),
         fileSize: fs.existsSync(filePath) ? fs.statSync(filePath).size : 0 
@@ -605,7 +603,7 @@ async function generateAudioForMessage(text, options = {}) {
 
   const hash = hashMessage(text);
   const slug = slugifyText(text);
-  const extension = 'aac'; // Use AAC for both Azure and VITS for Flutter compatibility
+  const extension = 'm4a'; // AAC codec in an MPEG-4 container for reliable seeking/playback
 
   // Build path: en-US/category/model/filename
   const categoryPath = category ? slugifyText(category) : 'default';

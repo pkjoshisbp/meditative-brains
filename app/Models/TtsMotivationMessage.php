@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class TtsMotivationMessage extends Model
 {
     protected $fillable = [
-        'mongo_id', 'source_category_id', 'user_id',
+        'mongo_id', 'source_category_id', 'track_name', 'user_id',
         'messages', 'ssml_messages', 'ssml',
         'engine', 'language', 'speaker',
         'speaker_style', 'speaker_personality',

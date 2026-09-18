@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\TtsAudioProduct;
 use App\Services\AudioSecurityService;
+use App\Services\AzureTtsUsageService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -511,6 +512,13 @@ XML;
             ]);
             return null;
         }
+
+        app(AzureTtsUsageService::class)->recordSuccessfulRequest(
+            $text,
+            $lang,
+            $speaker,
+            'tts-migrate-audio'
+        );
 
         \Illuminate\Support\Facades\Log::info('[Azure TTS] Success', [
             'speaker' => $speaker,

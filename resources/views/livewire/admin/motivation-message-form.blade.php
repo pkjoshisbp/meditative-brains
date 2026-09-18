@@ -1,47 +1,33 @@
 <div>
-    {{-- Debug info --}}
-    @if($editingRecordId)
-        <div class="mb-4 p-3 bg-light border rounded">
-            <h6>🐛 Debug Information:</h6>
-            <div class="small">
-                <strong>Editing Record ID:</strong> {{ $editingRecordId }}<br>
-                <strong>Messages Raw Length:</strong> {{ strlen($messages) }}<br>
-                <strong>Messages Line Count:</strong> {{ substr_count($messages, "\n") + 1 }}<br>
-                <strong>Current Engine:</strong> {{ $engine }}<br>
-                <strong>Current Language:</strong> {{ $language }}<br>
-                <strong>Current Speaker:</strong> {{ $speaker }}<br>
-                <strong>Available Speakers:</strong> {{ implode(', ', $speakers) }}<br>
-                <strong>Categories Count:</strong> {{ count($categories) }}<br>
-                <strong>Records Count:</strong> {{ count($existingRecords) }}<br>
-                <hr class="my-2">
-                <strong>Messages Preview:</strong><br>
-                <code style="white-space: pre-wrap; font-size: 0.8em;">{{ substr($messages, 0, 200) }}{{ strlen($messages) > 200 ? '...' : '' }}</code>
-            </div>
-        </div>
-    @else
-        <div class="mb-4 p-3 bg-info text-white rounded">
-            <h6>ℹ️ New Record Mode</h6>
-            <div class="small">
-                <strong>Engine:</strong> {{ $engine }} | 
-                <strong>Language:</strong> {{ $language }} | 
-                <strong>Speaker:</strong> {{ $speaker }} | 
-                <strong>Available Speakers:</strong> {{ count($speakers) }} speakers
-            </div>
-        </div>
+    @if (session()->has('success'))
+        <div class="alert alert-success"><i class="fas fa-check-circle mr-1"></i>{{ session('success') }}</div>
+    @endif
+    @if (session()->has('error'))
+        <div class="alert alert-danger"><i class="fas fa-exclamation-circle mr-1"></i>{{ session('error') }}</div>
     @endif
 
     <div class="card">
         <div class="card-header">
-            <h4 class="card-title mb-0">Motivation Message Form</h4>
+            <h4 class="card-title mb-0">TTS Track Editor</h4>
         </div>
         <div class="card-body">
             <form wire:submit.prevent="{{ $editingRecordId ? 'updateRecord' : 'generateAudio' }}" wire:key="form-{{ $editingRecordId ?? 'new' }}">
-            {{-- Category select --}}
-            <div class="row mb-3">
-                <div class="col-md mb-3">
-                    <label class="form-label d-block mb-2">Category</label>
+            <div class="track-selection-panel mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="mb-1"><i class="fas fa-layer-group text-primary mr-2"></i>Choose category and track</h5>
+                        <p class="text-muted small mb-0">Select a category, then choose an existing track or create a new one.</p>
+                    </div>
+                    <span class="badge badge-light border px-3 py-2">
+                        {{ $editingRecordId ? 'Editing track' : 'New track' }}
+                    </span>
+                </div>
+
+                <div class="row align-items-start">
+                <div class="col-lg-5 mb-3">
+                    <label class="form-label d-block mb-2">Category <span class="text-danger">*</span></label>
                     <select class="form-select" wire:model.live="categoryId">
-                        <option value="">Select</option>
+                        <option value="">Choose a category...</option>
                         @forelse($categories as $category)
                             @if(is_array($category) && isset($category['_id']) && isset($category['category']))
                                 <option value="{{ $category['_id'] }}">{{ $category['category'] }}</option>
@@ -52,7 +38,45 @@
                     </select>
                 </div>
 
-                <div class="col-md mb-3">
+                <div class="col-lg-7 mb-3">
+                    <label class="form-label d-block mb-2">Track name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" wire:model.defer="trackName"
+                           placeholder="e.g. Brain &amp; Nervous System Balance" maxlength="255">
+                    <small class="text-muted">Use only the track title; the category name does not need to be repeated.</small>
+                </div>
+                </div>
+
+                @if($categoryId)
+                    <div class="category-track-row" aria-label="Tracks in selected category">
+                        <button type="button" wire:click="startNewTrack"
+                                class="track-choice track-choice-new {{ !$editingRecordId ? 'active' : '' }}">
+                            <span class="track-choice-icon"><i class="fas fa-plus"></i></span>
+                            <span><strong>New track</strong><small>Add to this category</small></span>
+                        </button>
+                        @forelse($existingRecords as $record)
+                            <button type="button" wire:click="editRecord('{{ $record['_id'] }}')"
+                                    class="track-choice {{ (string) $editingRecordId === (string) $record['_id'] ? 'active' : '' }}">
+                                <span class="track-choice-icon"><i class="fas fa-music"></i></span>
+                                <span>
+                                    <strong>{{ $record['trackName'] ?? 'Untitled track' }}</strong>
+                                    <small>{{ $record['language'] ?? 'No language' }} · {{ is_array($record['messages'] ?? null) ? count($record['messages']) : 0 }} messages</small>
+                                </span>
+                            </button>
+                        @empty
+                            <div class="text-muted small py-3 px-2">No tracks in this category yet.</div>
+                        @endforelse
+                    </div>
+                @endif
+            </div>
+
+            <div class="d-flex align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-sliders-h text-primary mr-2"></i>Voice settings</h5>
+                <span class="text-muted small ml-2">Configure how this track will sound.</span>
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-lg-2 col-md-4 mb-3">
                     <label class="form-label d-block mb-2">Engine</label>
                     <select class="form-select" wire:model.live="engine">
                         <option value="azure">Azure</option>
@@ -60,7 +84,7 @@
                     </select>
                 </div>
 
-                <div class="col-md mb-3">
+                <div class="col-lg-2 col-md-4 mb-3">
                     <label class="form-label d-block mb-2">Language</label>
                     <select class="form-select" wire:model.live="language">
                         @foreach($languages as $lang)
@@ -69,7 +93,7 @@
                     </select>
                 </div>
 
-                <div class="col-md mb-3">
+                <div class="col-lg-4 col-md-6 mb-3">
                     <label class="form-label d-block mb-2">Speaker</label>
                     <select class="form-select" wire:model.live="speaker">
                         @foreach($speakers as $spk)
@@ -81,7 +105,7 @@
                 </div>
 
                 @if(!empty($availableStyles))
-                    <div class="col-md mb-3">
+                    <div class="col-lg-2 col-md-4 mb-3">
                         <label class="form-label d-block mb-2">Speaking Style</label>
                         <select class="form-select" wire:model.live="speakerStyle">
                             @foreach($availableStyles as $style)
@@ -92,7 +116,7 @@
                 @endif
 
                 @if(!empty($availablePersonalities))
-                    <div class="col-md mb-3">
+                    <div class="col-lg-2 col-md-4 mb-3">
                         <label class="form-label d-block mb-2">Personality</label>
                         <select class="form-select" wire:model.live="speakerPersonality">
                             @foreach($availablePersonalities as $personality)
@@ -103,7 +127,7 @@
                 @endif
 
                 {{-- Speech Speed with Custom Option --}}
-                <div class="col-md mb-3">
+                <div class="col-lg-3 col-md-4 mb-3">
                     <label class="form-label d-block mb-2">Speech Speed</label>
                     <select class="form-select" wire:model.live="prosodyRate" id="speedSelect">
                         <option value="">Default</option>
@@ -131,7 +155,7 @@
                 </div>
 
                 {{-- Pitch Control --}}
-                <div class="col-md mb-3">
+                <div class="col-lg-3 col-md-4 mb-3">
                     <label class="form-label d-block mb-2">Pitch</label>
                     <select class="form-select" wire:model.live="prosodyPitch" id="pitchSelect">
                         <option value="">Default</option>
@@ -165,7 +189,7 @@
                 </div>
 
                 {{-- Volume Control --}}
-                <div class="col-md mb-3">
+                <div class="col-lg-3 col-md-4 mb-3">
                     <label class="form-label d-block mb-2">Volume</label>
                     <select class="form-select" wire:model.live="prosodyVolume" id="volumeSelect">
                         <option value="">Default</option>
@@ -201,7 +225,7 @@
 
                 {{-- Expression Style Control (from TailoredScenarios) --}}
                 @if(!empty($availableExpressionStyles))
-                    <div class="col-md mb-3">
+                    <div class="col-lg-3 col-md-4 mb-3">
                         <label class="form-label d-block mb-2">Expression Style</label>
                         <select class="form-select" wire:model.live="expressionStyle">
                             <option value="">Default</option>
@@ -217,10 +241,16 @@
             <div class="mb-4">
                 <label class="block text-gray-700">Messages (one per line)</label>
                 <textarea 
+                    id="plainTextMessages"
                     wire:model.live="messages"
                     rows="10" 
                     class="form-control"
+                    onpaste="pastePlainText(event)"
+                    placeholder="Enter plain text messages (one per line)..."
                 >{{ $messages }}</textarea>
+                <small class="form-text text-muted">
+                    Pasted text is automatically cleaned of SSML, custom tags, and Markdown emphasis.
+                </small>
                 <div class="mt-2 flex items-center gap-3">
                     <button type="button" wire:click="translateAndFill" class="btn btn-outline-secondary btn-sm">
                         Translate to selected language
@@ -438,16 +468,46 @@
             </div>
 
             {{-- Form buttons --}}
+            <div wire:loading.flex
+                 wire:target="generateAudio,updateRecord,saveAsNew,generateAudioForRecord"
+                 class="alert alert-info align-items-center mb-3"
+                 role="status"
+                 aria-live="polite">
+                <span class="spinner-border spinner-border-sm mr-2" aria-hidden="true"></span>
+                <span wire:loading wire:target="generateAudio">Saving messages and generating audio. This can take a few minutes…</span>
+                <span wire:loading wire:target="updateRecord,saveAsNew">Saving messages…</span>
+                <span wire:loading wire:target="generateAudioForRecord">Generating audio. This can take a few minutes…</span>
+            </div>
             <div class="flex gap-2">
-                <button class="btn btn-primary">
-                    {{ $editingRecordId ? 'Update Messages' : 'Save Messages' }}
+                <button class="btn btn-primary"
+                        wire:loading.attr="disabled"
+                        wire:target="generateAudio,updateRecord,saveAsNew,generateAudioForRecord">
+                    <span wire:loading.remove wire:target="generateAudio,updateRecord">
+                        {{ $editingRecordId ? 'Update Messages' : 'Save Messages' }}
+                    </span>
+                    <span wire:loading.inline wire:target="generateAudio,updateRecord">
+                        <span class="spinner-border spinner-border-sm mr-1" aria-hidden="true"></span>
+                        Processing…
+                    </span>
                 </button>
                 @if($editingRecordId)
-                    <button type="button" wire:click="saveAsNew" class="btn btn-secondary">
-                        Save As New
+                    <button type="button" wire:click="saveAsNew" class="btn btn-secondary"
+                            wire:loading.attr="disabled"
+                            wire:target="generateAudio,updateRecord,saveAsNew,generateAudioForRecord">
+                        <span wire:loading.remove wire:target="saveAsNew">Save As New</span>
+                        <span wire:loading.inline wire:target="saveAsNew">
+                            <span class="spinner-border spinner-border-sm mr-1" aria-hidden="true"></span>
+                            Saving…
+                        </span>
                     </button>
-                    <button type="button" wire:click="generateAudioForRecord('{{ $editingRecordId }}')" class="btn btn-success">
-                        <i class="fas fa-play"></i> Generate Audio Now
+                    <button type="button" wire:click="generateAudioForRecord('{{ $editingRecordId }}')" class="btn btn-success"
+                            wire:loading.attr="disabled"
+                            wire:target="generateAudio,updateRecord,saveAsNew,generateAudioForRecord">
+                        <span wire:loading.remove wire:target="generateAudioForRecord"><i class="fas fa-play"></i> Generate Audio Now</span>
+                        <span wire:loading.inline wire:target="generateAudioForRecord">
+                            <span class="spinner-border spinner-border-sm mr-1" aria-hidden="true"></span>
+                            Generating…
+                        </span>
                     </button>
                     <button type="button" wire:click="previewSsml" class="btn btn-info">
                         <i class="fas fa-eye"></i> Preview SSML
@@ -459,20 +519,9 @@
                     </button>
                 @endif
                 
-                {{-- Debug buttons --}}
                 <div class="ms-auto">
                     <button type="button" wire:click="fetchAdminMessages" class="btn btn-sm btn-outline-info">
-                        🔄 Refresh Records
-                    </button>
-                    <button type="button" onclick="console.log('Debug info:', {
-                        'engine': '{{ $engine }}',
-                        'language': '{{ $language }}',
-                        'speaker': '{{ $speaker }}',
-                        'speakers_count': {{ count($speakers) }},
-                        'messages_length': {{ strlen($messages) }},
-                        'editing_id': '{{ $editingRecordId }}'
-                    })" class="btn btn-sm btn-outline-warning">
-                        🐛 Log Debug
+                        <i class="fas fa-sync-alt mr-1"></i>Refresh tracks
                     </button>
                 </div>
             </div>
@@ -493,6 +542,7 @@
                             <thead class="table-dark">
                                 <tr>
                                     <th>Category</th>
+                                    <th>Track Name</th>
                                     <th>Engine</th>
                                     <th>Language</th>
                                     <th>Speaker</th>
@@ -518,6 +568,7 @@
                                             @endphp
                                             {{ $categoryName }}
                                         </td>
+                                        <td><strong>{{ $record['trackName'] ?? 'Untitled track' }}</strong></td>
                                         <td>{{ $record['engine'] ?? '-' }}</td>
                                         <td>{{ $record['language'] ?? '-' }}</td>
                                         <td>{{ $record['speaker'] ?? '-' }}</td>
@@ -540,7 +591,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted">No records found</td>
+                                        <td colspan="7" class="text-center text-muted">No tracks found</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -637,6 +688,39 @@
 </div>
 
 <script>
+function stripPlainTextMarkup(text) {
+    const entityDecoder = document.createElement('textarea');
+    entityDecoder.innerHTML = text;
+
+    return entityDecoder.value
+        .replace(/<[^>]*>/g, '')
+        .replace(/\[(?:pause|silence)\s*:\s*[^\]]+\]/gi, '')
+        .replace(/\[\/?(?:style|personality|rate|pitch|volume|prosody|emphasis)(?:\s*:[^\]]*|\s+[^\]]*)?\]/gi, '')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/\*|__|~~|`/g, '')
+        .replace(/\u00a0/g, ' ')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/ *\r?\n */g, '\n')
+        .trim();
+}
+
+function pastePlainText(event) {
+    event.preventDefault();
+
+    const textarea = event.currentTarget;
+    const pastedText = (event.clipboardData || window.clipboardData).getData('text');
+    const cleanedText = stripPlainTextMarkup(pastedText);
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    textarea.value = textarea.value.substring(0, start) + cleanedText + textarea.value.substring(end);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const cursorPosition = start + cleanedText.length;
+    textarea.setSelectionRange(cursorPosition, cursorPosition);
+}
+
 function wrapSelectedText(openTag, closeTag, textareaId) {
     const textarea = document.getElementById(textareaId);
     const start = textarea.selectionStart;
@@ -686,6 +770,68 @@ function insertAtCursor(text, textareaId) {
 document.addEventListener('DOMContentLoaded', function() {
     const style = document.createElement('style');
     style.textContent = `
+        .track-selection-panel {
+            background: linear-gradient(135deg, #f8fbff 0%, #f4f7fb 100%);
+            border: 1px solid #dbe5f0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .category-track-row {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 14px 2px 5px;
+            border-top: 1px solid #dbe5f0;
+            scrollbar-width: thin;
+        }
+        .track-choice {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 10px;
+            min-width: 215px;
+            max-width: 300px;
+            padding: 11px 14px;
+            color: #334155;
+            text-align: left;
+            background: #fff;
+            border: 1px solid #d6dee8;
+            border-radius: 10px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+            transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+        }
+        .track-choice:hover {
+            border-color: #80bdff;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, .10);
+            transform: translateY(-1px);
+        }
+        .track-choice.active {
+            color: #0756a5;
+            background: #eaf4ff;
+            border-color: #2788e5;
+            box-shadow: 0 0 0 2px rgba(39, 136, 229, .12);
+        }
+        .track-choice-new { min-width: 175px; }
+        .track-choice-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            color: #2788e5;
+            background: #edf6ff;
+            border-radius: 9px;
+        }
+        .track-choice strong,
+        .track-choice small {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .track-choice small { color: #748094; margin-top: 2px; }
         .btn-xs {
             padding: 0.125rem 0.5rem;
             font-size: 0.75rem;

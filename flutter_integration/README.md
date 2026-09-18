@@ -2,6 +2,10 @@
 
 This folder contains drop‑in code you can copy into your Flutter project to consume the new backend endpoints you just added.
 
+Soundscape presets, user Save As profiles, downloadable loop assets, and
+device-side mixing settings are covered by
+`lib/api/soundscape_api_service.dart` and `../SOUNDSCAPE_API_DOCUMENTATION.md`.
+
 ## Added Laravel Endpoints Recap
 - `GET /api/tts/languages` -> List languages with at least one accessible product (auth)
 - `GET /api/tts/language/{language}/products` -> List products for a language (auth). Add `?preview=1` to also include inaccessible items for upsell.
@@ -13,6 +17,7 @@ Each product now returns `display_name` (language + name) so you can show it dir
 | File | Purpose |
 |------|---------|
 | `lib/api/tts_api_service.dart` | Low level HTTP client for endpoints. |
+| `lib/api/soundscape_api_service.dart` | Preset/profile CRUD plus versioned sound-layer downloads. |
 | `lib/api/tts_repository.dart` | Adds simple caching + sorting for UI. |
 | `lib/widgets/tts_language_selector.dart` | Dropdown that shows only accessible languages. |
 | `lib/widgets/tts_product_list.dart` | List view rendering products with preview & purchase hooks. |

@@ -25,10 +25,47 @@ class CategoryManagement extends Component
 
     public function loadCategories()
     {
-        $this->categories = TtsSourceCategory::orderBy('category')
+        $rows = TtsSourceCategory::with(['tracks:id,source_category_id,track_name,language'])
+            ->withCount('tracks')
+            ->orderBy('category')
             ->get()
-            ->map(fn($c) => ['_id' => (string)$c->id, 'mongo_id' => $c->mongo_id, 'category' => $c->category])
-            ->toArray();
+            ->mapWithKeys(fn($c) => [(string) $c->id => [
+                '_id' => (string)$c->id,
+                'mongo_id' => $c->mongo_id,
+                'category' => $c->category,
+                'createdAt' => $c->created_at?->toIso8601String(),
+                'tracks_count' => $c->tracks_count,
+                'languages' => $c->tracks->pluck('language')->filter()->unique()->values()->all(),
+                'tracks' => $c->tracks->map(fn ($track) => [
+                    'id' => $track->id,
+                    'name' => $track->track_name ?: 'Untitled track',
+                    'source_category_id' => (string) $track->source_category_id,
+                ])->all(),
+            ]]);
+
+        // Present legacy "Category - Track" rows under an existing parent
+        // category without rewriting their source IDs or breaking linked products.
+        $categoryIdsByName = $rows->mapWithKeys(fn ($row, $id) => [$row['category'] => $id]);
+        foreach ($rows->keys()->all() as $id) {
+            if (! isset($rows[$id])) {
+                continue;
+            }
+
+            $parts = preg_split('/\s+[\-–—]\s+/', $rows[$id]['category'], 2);
+            $parentId = count($parts) === 2 ? $categoryIdsByName->get($parts[0]) : null;
+            if (! $parentId || (string) $parentId === (string) $id || ! isset($rows[$parentId])) {
+                continue;
+            }
+
+            $parent = $rows[$parentId];
+            $parent['tracks'] = array_merge($parent['tracks'], $rows[$id]['tracks']);
+            $parent['tracks_count'] = count($parent['tracks']);
+            $parent['languages'] = array_values(array_unique(array_merge($parent['languages'], $rows[$id]['languages'])));
+            $rows[$parentId] = $parent;
+            $rows->forget($id);
+        }
+
+        $this->categories = $rows->sortBy('category')->values()->all();
     }
 
     public function addCategory()

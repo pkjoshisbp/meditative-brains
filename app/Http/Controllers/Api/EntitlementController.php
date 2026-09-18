@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\TtsAudioProduct;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
@@ -20,9 +21,19 @@ class EntitlementController extends Controller
         return response()->json([
             'music' => $musicSummary,
             'tts' => $ttsSummary,
-            'device_limit' => $user->device_limit ?? 2,
+            'device_limit' => $user->effectiveDeviceLimit(),
             'device_count' => $deviceCount,
-            'devices' => $user->devices()->orderByDesc('last_seen_at')->limit(10)->get(),
+            'devices' => $this->devicePayloads($request),
+        ]);
+    }
+
+    public function devices(Request $request)
+    {
+        return response()->json([
+            'device_limit' => $request->user()->effectiveDeviceLimit(),
+            'device_count' => $request->user()->devices()->count(),
+            'current_device_uuid' => $this->currentDeviceUuid($request),
+            'devices' => $this->devicePayloads($request),
         ]);
     }
 
@@ -36,13 +47,29 @@ class EntitlementController extends Controller
         ]);
         $user = $request->user();
         if (!$user->withinDeviceLimit($data['device_uuid'])) {
-            return response()->json(['error' => 'device_limit_reached'], 409);
+            return response()->json([
+                'error' => 'device_limit_reached',
+                'message' => 'Your account has reached its device limit. Log out another device to continue.',
+                'device_limit' => $user->effectiveDeviceLimit(),
+                'device_count' => $user->devices()->count(),
+                'current_device_uuid' => $data['device_uuid'],
+                'devices' => $this->devicePayloads($request, $data['device_uuid']),
+                'manage_devices_url' => url('/api/devices'),
+            ], 409);
         }
         $device = $user->devices()->updateOrCreate(
             ['device_uuid' => $data['device_uuid']],
             array_merge($data, ['last_ip' => $request->ip(), 'last_seen_at' => now()])
         );
-        return response()->json(['device' => $device]);
+        $accessToken = $user->currentAccessToken();
+        if ($accessToken && $accessToken->name === 'mobile') {
+            $accessToken->forceFill(['name' => User::deviceTokenName($data['device_uuid'])])->save();
+        }
+        return response()->json([
+            'device' => $device->managementPayload($data['device_uuid']),
+            'device_limit' => $user->effectiveDeviceLimit(),
+            'device_count' => $user->devices()->count(),
+        ]);
     }
 
     public function heartbeat(Request $request)
@@ -58,8 +85,38 @@ class EntitlementController extends Controller
     public function revokeDevice(Request $request, $uuid)
     {
         $device = $request->user()->devices()->where('device_uuid',$uuid)->first();
-        if ($device) $device->delete();
-        return response()->json(['removed' => (bool)$device]);
+        if ($device) {
+            $request->user()->tokens()
+                ->where('name', $request->user()::deviceTokenName($device->device_uuid))
+                ->delete();
+            $device->delete();
+        }
+
+        return response()->json([
+            'removed' => (bool) $device,
+            'device_count' => $request->user()->devices()->count(),
+            'device_limit' => $request->user()->effectiveDeviceLimit(),
+        ]);
+    }
+
+    private function currentDeviceUuid(Request $request): ?string
+    {
+        $uuid = $request->header('X-Device-UUID') ?: $request->input('device_uuid');
+
+        return is_string($uuid) && trim($uuid) !== '' ? trim($uuid) : null;
+    }
+
+    private function devicePayloads(Request $request, ?string $currentDeviceUuid = null): array
+    {
+        $currentDeviceUuid ??= $this->currentDeviceUuid($request);
+
+        return $request->user()->devices()
+            ->orderByDesc('last_seen_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn ($device) => $device->managementPayload($currentDeviceUuid))
+            ->values()
+            ->all();
     }
 
     public function requestDownload(Request $request)

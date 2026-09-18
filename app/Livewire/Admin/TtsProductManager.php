@@ -62,7 +62,7 @@ class TtsProductManager extends AdminComponent
     public $linkedAudiobookChapterCount = 0;
     
     // TTS specific
-    public $language = 'en';
+    public $language = 'en-IN';
     public $backend_category_id = '';
     public $backend_category_name = '';
     public $total_messages_count = 0;
@@ -268,13 +268,18 @@ class TtsProductManager extends AdminComponent
         $syncCount = 0;
         $this->syncMessages = [];
 
-        $categories = TtsSourceCategory::withCount('messages')->get();
+        $categories = TtsSourceCategory::with([
+            'messages:id,source_category_id,language,messages,audio_urls',
+        ])->get();
 
         foreach ($categories as $category) {
-            $messageCount = $category->messages_count;
+            $messageCount = $category->messages->sum(fn (TtsMotivationMessage $track) => count($track->messages ?? []));
+            $language = $this->preferredLanguageForTracks($category->messages);
+            $audioUrls = $this->audioUrlsForLanguage($category->messages, $language);
+            $backendCategoryId = (string) ($category->mongo_id ?: $category->id);
             [$catalogCategory, $productTitle] = $this->deriveCatalogFieldsFromBackendCategory($category->category);
 
-            $existing = TtsAudioProduct::where('backend_category_id', $category->mongo_id ?: $category->id)->first();
+            $existing = TtsAudioProduct::where('backend_category_id', $backendCategoryId)->first();
 
             if (!$existing) {
                 $productData = [
@@ -283,21 +288,27 @@ class TtsProductManager extends AdminComponent
                     'short_description'     => '',
                     'category'              => $catalogCategory,
                     'audio_type'            => 'tts',
-                    'language'              => 'en',
+                    'language'              => $language,
                     'price'                 => 9.99,
                     'tags'                  => json_encode(['tts', 'audio', 'motivation']),
                     'preview_duration'      => 30,
                     'sort_order'            => 0,
                     'is_active'             => true,
                     'is_featured'           => false,
-                    'backend_category_id'   => $category->mongo_id ?: (string)$category->id,
+                    'backend_category_id'   => $backendCategoryId,
                     'total_messages_count'  => $messageCount,
+                    'audio_urls'             => $audioUrls ?: null,
+                    'preview_audio_url'      => $audioUrls[0] ?? null,
                 ];
                 TtsAudioProduct::create($this->mergeBackendCategoryName($productData, $category->category));
                 $syncCount++;
                 $this->syncMessages[] = "Auto-synced category: {$category->category} ({$messageCount} messages)";
             } else {
                 $updates = ['total_messages_count' => $messageCount];
+                if (empty($existing->audio_urls) && $audioUrls !== []) {
+                    $updates['audio_urls'] = $audioUrls;
+                    $updates['preview_audio_url'] = $audioUrls[0];
+                }
                 if ($this->supportsBackendCategoryName() && empty($existing->backend_category_name)) {
                     $updates['backend_category_name'] = $category->category;
                 }
@@ -331,11 +342,38 @@ class TtsProductManager extends AdminComponent
     }
 
     /**
+     * Use the locale of the track with the most generated audio. New products
+     * default to Indian English when the source track has no usable locale.
+     */
+    protected function preferredLanguageForTracks($tracks): string
+    {
+        $track = collect($tracks)
+            ->filter(fn (TtsMotivationMessage $item) => trim((string) $item->language) !== '')
+            ->sortByDesc(fn (TtsMotivationMessage $item) => count($item->audio_urls ?? $item->messages ?? []))
+            ->first();
+
+        return trim((string) ($track?->language ?: 'en-IN'));
+    }
+
+    protected function audioUrlsForLanguage($tracks, string $language): array
+    {
+        return collect($tracks)
+            ->where('language', $language)
+            ->sortByDesc(fn (TtsMotivationMessage $track) => count($track->audio_urls ?? []))
+            ->flatMap(fn (TtsMotivationMessage $track) => $track->audio_urls ?? [])
+            ->filter(fn ($url) => is_string($url) && trim($url) !== '')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
      * Create/update a TtsAudioProduct from MySQL source category + messages.
      */
     public function generateProductFromMessages($categoryId)
     {
         try {
+            $categoryId = (string) $categoryId;
             // $categoryId may be a mongo_id string or a MySQL numeric id
             $category = TtsSourceCategory::where('mongo_id', $categoryId)
                 ->orWhere('id', is_numeric($categoryId) ? $categoryId : 0)
@@ -348,6 +386,8 @@ class TtsProductManager extends AdminComponent
 
             $messages = TtsMotivationMessage::where('source_category_id', $category->id)->get();
             $totalMessages = $messages->sum(fn($m) => count($m->messages ?? []));
+            $language = $this->preferredLanguageForTracks($messages);
+            $audioUrls = $this->audioUrlsForLanguage($messages, $language);
 
             if ($totalMessages === 0) {
                 session()->flash('error', 'No messages found for this category in MySQL. Import messages first.');
@@ -365,7 +405,7 @@ class TtsProductManager extends AdminComponent
                 'short_description'     => "Motivational audio pack with {$totalMessages} inspiring messages",
                 'category'              => $catalogCategory,
                 'audio_type'            => 'tts',
-                'language'              => 'en',
+                'language'              => $language,
                 'price'                 => 9.99,
                 'tags'                  => json_encode(['tts', 'audio', 'motivation', strtolower(str_replace(' ', '-', $category->category))]),
                 'preview_duration'      => 30,
@@ -374,6 +414,8 @@ class TtsProductManager extends AdminComponent
                 'is_featured'           => false,
                 'backend_category_id'   => $backendCatId,
                 'total_messages_count'  => $totalMessages,
+                'audio_urls'             => $audioUrls ?: null,
+                'preview_audio_url'      => $audioUrls[0] ?? null,
                 'bg_music_volume'       => 0.30,
                 'message_repeat_count'  => 2,
                 'repeat_interval'       => 2.00,
@@ -416,7 +458,10 @@ class TtsProductManager extends AdminComponent
             $counts = $this->fetchBackendMessageCounts();
             $updated = 0;
             foreach ($counts as $catId => $count) {
-                $updated += TtsAudioProduct::where('backend_category_id', $catId)
+                // Numeric-looking array keys are converted to integers by PHP.
+                // Binding them as integers makes MySQL coerce every varchar
+                // backend ID to DECIMAL, which fails for hexadecimal Mongo IDs.
+                $updated += TtsAudioProduct::where('backend_category_id', (string) $catId)
                     ->update(['total_messages_count' => $count]);
             }
             if ($updated) {
@@ -855,7 +900,7 @@ class TtsProductManager extends AdminComponent
         $this->linkedAudiobookPreviewUrl = '';
         $this->linkedAudiobookPreviewTitle = '';
         $this->linkedAudiobookChapterCount = 0;
-        $this->language = 'en';
+        $this->language = 'en-IN';
         $this->backend_category_id = '';
         $this->backend_category_name = '';
         $this->total_messages_count = 0;

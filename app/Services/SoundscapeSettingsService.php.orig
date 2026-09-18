@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Validation\Rule;
+
+class SoundscapeSettingsService
+{
+    public function catalog(): array
+    {
+        $presets = collect(config('soundscapes.presets', []))
+            ->map(function (array $preset, string $key): array {
+                return [
+                    'key' => $key,
+                    'name' => $preset['name'],
+                    'suggested_use' => $preset['suggested_use'] ?? null,
+                    'type' => 'preset',
+                    'editable' => false,
+                    'save_as_only' => true,
+                    'settings' => $this->resolve($key),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return [
+            'version' => 1,
+            'playback_model' => [
+                'recommended_mode' => 'client_side_mix',
+                'independent_players' => true,
+                'server_rendering_available' => false,
+                'mixing_location' => 'flutter_device',
+                'layer_assets_download_once' => true,
+            ],
+            'medical_disclaimer' => 'Preset names describe suggested listening contexts only and are not medical or therapeutic claims.',
+            'options' => config('soundscapes.options', []),
+            'default_settings' => $this->resolve(),
+            'presets' => $presets,
+        ];
+    }
+
+    public function hasPreset(?string $presetKey): bool
+    {
+        return $presetKey !== null
+            && array_key_exists($presetKey, config('soundscapes.presets', []));
+    }
+
+    public function resolve(?string $presetKey = null, array $overrides = [], ?array $base = null): array
+    {
+        $settings = $base ?? config('soundscapes.default_settings', []);
+
+        if ($presetKey !== null && $this->hasPreset($presetKey)) {
+            $settings = $this->merge($settings, config("soundscapes.presets.{$presetKey}.settings", []));
+        }
+
+        return $this->normalise($this->merge($settings, $overrides));
+    }
+
+    public function validationRules(string $prefix = 'settings'): array
+    {
+        $noiseColors = config('soundscapes.options.noise_colors', ['white', 'pink', 'brown']);
+
+        return [
+            $prefix => ['sometimes', 'array'],
+            "{$prefix}.selection" => ['sometimes', 'array'],
+            "{$prefix}.selection.product_ids" => ['sometimes', 'array', 'max:100'],
+            "{$prefix}.selection.product_ids.*" => ['integer', 'min:1'],
+            "{$prefix}.background_music" => ['sometimes', 'array'],
+            "{$prefix}.background_music.track_id" => ['nullable', 'string', 'max:150'],
+            "{$prefix}.background_music.volume" => ['sometimes', 'numeric', 'between:0,1'],
+            "{$prefix}.background_music.loop" => ['sometimes', 'boolean'],
+            "{$prefix}.isochronic" => ['sometimes', 'array'],
+            "{$prefix}.isochronic.enabled" => ['sometimes', 'boolean'],
+            "{$prefix}.isochronic.beat_hz" => ['sometimes', 'numeric', 'between:0.5,40'],
+            "{$prefix}.isochronic.carrier_hz" => ['sometimes', 'numeric', 'between:40,1000'],
+            "{$prefix}.isochronic.volume" => ['sometimes', 'numeric', 'between:0,1'],
+            "{$prefix}.monaural" => ['sometimes', 'array'],
+            "{$prefix}.monaural.enabled" => ['sometimes', 'boolean'],
+            "{$prefix}.monaural.beat_hz" => ['sometimes', 'numeric', 'between:0.5,40'],
+            "{$prefix}.monaural.carrier_hz" => ['sometimes', 'numeric', 'between:40,1000'],
+            "{$prefix}.monaural.volume" => ['sometimes', 'numeric', 'between:0,1'],
+            "{$prefix}.noise" => ['sometimes', 'array'],
+            "{$prefix}.noise.enabled" => ['sometimes', 'boolean'],
+            "{$prefix}.noise.color" => ['sometimes', 'string', Rule::in($noiseColors)],
+            "{$prefix}.noise.volume" => ['sometimes', 'numeric', 'between:0,1'],
+            "{$prefix}.solfeggio" => ['sometimes', 'array'],
+            "{$prefix}.solfeggio.enabled" => ['sometimes', 'boolean'],
+            "{$prefix}.solfeggio.frequency_hz" => ['sometimes', 'numeric', 'between:20,20000'],
+            "{$prefix}.solfeggio.volume" => ['sometimes', 'numeric', 'between:0,1'],
+            "{$prefix}.voice" => ['sometimes', 'array'],
+            "{$prefix}.voice.enabled" => ['sometimes', 'boolean'],
+            "{$prefix}.voice.volume" => ['sometimes', 'numeric', 'between:0,1'],
+            "{$prefix}.playback" => ['sometimes', 'array'],
+            "{$prefix}.playback.duration_minutes" => ['nullable', 'integer', 'between:1,1440'],
+            "{$prefix}.playback.repeat_count" => ['sometimes', 'integer', 'between:1,20'],
+            "{$prefix}.playback.loop_playlist" => ['sometimes', 'boolean'],
+            "{$prefix}.playback.message_interval_seconds" => ['sometimes', 'integer', 'between:0,3600'],
+            "{$prefix}.playback.repeat_message_interval_seconds" => ['sometimes', 'integer', 'between:0,3600'],
+            "{$prefix}.playback.repeat_interval_seconds" => ['sometimes', 'integer', 'between:0,3600'],
+            "{$prefix}.playback.fade_in" => ['sometimes', 'boolean'],
+            "{$prefix}.playback.fade_out" => ['sometimes', 'boolean'],
+        ];
+    }
+
+    private function normalise(array $settings): array
+    {
+        $settings['selection']['product_ids'] = array_values(array_unique(array_map(
+            'intval',
+            $settings['selection']['product_ids'] ?? []
+        )));
+
+        foreach (['background_music', 'isochronic', 'monaural', 'noise', 'solfeggio', 'voice'] as $section) {
+            if (array_key_exists('enabled', $settings[$section] ?? [])) {
+                $settings[$section]['enabled'] = (bool) $settings[$section]['enabled'];
+            }
+            if (array_key_exists('volume', $settings[$section] ?? [])) {
+                $settings[$section]['volume'] = (float) $settings[$section]['volume'];
+            }
+        }
+
+        $settings['background_music']['loop'] = (bool) ($settings['background_music']['loop'] ?? true);
+
+        foreach (['isochronic', 'monaural'] as $section) {
+            $settings[$section]['beat_hz'] = (float) $settings[$section]['beat_hz'];
+            $settings[$section]['carrier_hz'] = (float) $settings[$section]['carrier_hz'];
+        }
+
+        $settings['solfeggio']['frequency_hz'] = (float) $settings['solfeggio']['frequency_hz'];
+
+        foreach (['repeat_count', 'message_interval_seconds', 'repeat_message_interval_seconds', 'repeat_interval_seconds'] as $key) {
+            $settings['playback'][$key] = (int) $settings['playback'][$key];
+        }
+        foreach (['loop_playlist', 'fade_in', 'fade_out'] as $key) {
+            $settings['playback'][$key] = (bool) $settings['playback'][$key];
+        }
+
+        return $settings;
+    }
+
+    private function merge(array $base, array $overrides): array
+    {
+        foreach ($overrides as $key => $value) {
+            if (is_array($value)
+                && isset($base[$key])
+                && is_array($base[$key])
+                && ! array_is_list($base[$key])) {
+                $base[$key] = $this->merge($base[$key], $value);
+            } else {
+                $base[$key] = $value;
+            }
+        }
+
+        return $base;
+    }
+}

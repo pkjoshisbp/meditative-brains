@@ -23,7 +23,18 @@ class EnforceDeviceLimit
         }
 
         if(! $user->withinDeviceLimit($deviceUuid)){
-            return response()->json(['error'=>'device_limit_reached','limit'=>$user->device_limit ?? 2], 409);
+            return response()->json([
+                'error' => 'device_limit_reached',
+                'message' => 'Your account has reached its device limit. Log out another device to continue.',
+                'limit' => $user->effectiveDeviceLimit(),
+                'device_limit' => $user->effectiveDeviceLimit(),
+                'device_count' => $user->devices()->count(),
+                'current_device_uuid' => $deviceUuid,
+                'devices' => $user->devices()->orderByDesc('last_seen_at')->get()
+                    ->map(fn ($device) => $device->managementPayload($deviceUuid))
+                    ->values(),
+                'manage_devices_url' => url('/api/devices'),
+            ], 409);
         }
 
         // Auto-register / update heartbeat

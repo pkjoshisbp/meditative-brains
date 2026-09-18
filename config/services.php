@@ -39,6 +39,9 @@ return [
     'azure_tts' => [
         'key'    => env('AZURE_KEY', ''),
         'region' => env('AZURE_REGION', 'centralindia'),
+        'monthly_free_characters' => (int) env('AZURE_TTS_MONTHLY_FREE_CHARACTERS', 500000),
+        'price_per_million_characters' => (float) env('AZURE_TTS_PRICE_PER_MILLION_CHARACTERS', 15),
+        'currency' => env('AZURE_TTS_CURRENCY', 'USD'),
     ],
 
     'vastai_xtts' => [

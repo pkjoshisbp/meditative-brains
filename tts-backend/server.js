@@ -262,7 +262,7 @@ app.get('/api/tts/engines', (req, res) => {
                 features: ['SSML support', 'Voice styles', 'Prosody control', 'High quality'],
                 languages: ['en-US', 'es-ES', 'fr-FR', 'de-DE', 'it-IT', 'pt-BR', 'ja-JP', 'ko-KR', 'zh-CN'],
                 voice_count: voicesList.filter(v => v.VoiceType).length,
-                output_format: 'AAC'
+                output_format: 'M4A'
             },
             vits: {
                 name: 'VITS (Variational Inference TTS)',
@@ -270,7 +270,7 @@ app.get('/api/tts/engines', (req, res) => {
                 features: ['Natural speech', 'Fast generation', 'Multiple speakers'],
                 languages: ['en-US', 'es-ES', 'fr-FR', 'de-DE'],
                 voice_count: 8,
-                output_format: 'AAC'
+                output_format: 'M4A'
             }
         };
         

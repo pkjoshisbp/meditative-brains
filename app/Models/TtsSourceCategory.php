@@ -13,6 +13,11 @@ class TtsSourceCategory extends Model
         return $this->hasMany(TtsMotivationMessage::class, 'source_category_id');
     }
 
+    public function tracks()
+    {
+        return $this->messages();
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
