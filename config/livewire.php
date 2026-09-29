@@ -65,7 +65,10 @@ return [
 
     'temporary_file_upload' => [
         'disk' => null,        // Example: 'local', 's3'              | Default: 'default'
-        'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,mp3,wav,ogg,pdf', 'max:51200'],
+        // Chrome/Edge MediaRecorder produces audio/webm (Opus), while Firefox
+        // commonly produces audio/ogg. Both must pass Livewire's temporary
+        // upload validation before component-level validation can run.
+        'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,mp3,wav,ogg,webm,m4a,mp4,aac,pdf', 'max:51200'],
         'directory' => null,   // Example: 'tmp'                      | Default: 'livewire-tmp'
         'middleware' => null,  // Example: 'throttle:5,1'             | Default: 'throttle:60,1'
         'preview_mimes' => [   // Supported file types for temporary pre-signed file URLs...

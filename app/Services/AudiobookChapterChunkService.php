@@ -32,8 +32,13 @@ class AudiobookChapterChunkService
         $existingHashes = array_map(fn (array $entry) => $entry['hash'], $existingManifest);
         $newHashes = [];
 
-        foreach ($segments as $index => $text) {
-            $hash = $this->chunkHash($text);
+        foreach ($segments as $index => $segment) {
+            $text = $segment['text'];
+            $sourceSection = $segment['source_section'];
+            $timing = $this->splitTrailingSilence($text);
+            $speechText = $timing['speechText'];
+            $trailingSilenceMs = $timing['trailingSilenceMs'];
+            $hash = $this->chunkHash($speechText);
             $matched = null;
 
             if (!empty($existingQueues[$hash])) {
@@ -41,24 +46,43 @@ class AudiobookChapterChunkService
             }
 
             $audioPath = $matched['audio_path'] ?? null;
+            $audioTrailingSilenceMs = (int) ($matched['audio_trailing_silence_ms'] ?? 0);
+
+            // Legacy chunks may already contain their trailing Azure break. They
+            // remain reusable while that duration is unchanged. Once the pause
+            // changes, regenerate the speech without the break and append local
+            // silence from then on.
+            if ($audioPath && $audioTrailingSilenceMs > 0 && $audioTrailingSilenceMs !== $trailingSilenceMs) {
+                $audioPath = null;
+                $audioTrailingSilenceMs = 0;
+            }
+
             if ($audioPath && !Storage::disk('local')->exists($audioPath)) {
                 $audioPath = null;
+                $audioTrailingSilenceMs = 0;
             }
+
+            $isSilenceOnly = $speechText === '' && $trailingSilenceMs > 0;
 
             $newManifest[] = [
                 'sequence' => $index + 1,
+                'source_section' => $sourceSection,
                 'text' => $text,
+                'speech_text' => $speechText,
                 'hash' => $hash,
+                'trailing_silence_ms' => $trailingSilenceMs,
+                'audio_trailing_silence_ms' => $audioTrailingSilenceMs,
                 'audio_path' => $audioPath,
-                'status' => $audioPath ? 'done' : 'pending',
+                'status' => ($audioPath || $isSilenceOnly) ? 'done' : 'pending',
             ];
             $newHashes[] = $hash;
 
             $samePosition = isset($existingManifest[$index])
                 && $existingManifest[$index]['hash'] === $hash
-                && $existingManifest[$index]['text'] === $text;
+                && $existingManifest[$index]['text'] === $text
+                && (int) ($existingManifest[$index]['trailing_silence_ms'] ?? 0) === $trailingSilenceMs;
 
-            if (!$samePosition || !$audioPath) {
+            if (!$samePosition || (!$audioPath && !$isSilenceOnly)) {
                 $dirtyChunkNumbers[] = $index + 1;
             }
         }
@@ -123,28 +147,45 @@ class AudiobookChapterChunkService
         foreach ($manifest as $index => $entry) {
             $chunkNumber = $index + 1;
             $forceRegenerate = in_array($chunkNumber, $forceChunkNumbers, true);
+            $isSilenceOnly = trim((string) ($entry['speech_text'] ?? '')) === ''
+                && (int) ($entry['trailing_silence_ms'] ?? 0) > 0;
             $needsGeneration = $forceRegenerate
                 || empty($entry['audio_path'])
                 || ($entry['status'] ?? 'pending') !== 'done';
 
-            if ($needsGeneration) {
-                $result = $this->tts->generateForMessage($entry['text'], array_merge($voiceOptions, [
+            if ($needsGeneration && !$isSilenceOnly) {
+                $result = $this->tts->generateForMessage($entry['speech_text'], array_merge($voiceOptions, [
                     'storageType' => 'audiobook',
                     'category' => $chunkCategory,
                     'forceRegenerate' => $forceRegenerate,
                 ]));
 
                 $entry['audio_path'] = $result['relativePath'];
+                $entry['audio_trailing_silence_ms'] = 0;
                 $entry['status'] = 'done';
                 $generatedChunkNumbers[] = $chunkNumber;
             }
 
-            $absolutePath = storage_path('app/' . ltrim((string) $entry['audio_path'], '/'));
-            if (!file_exists($absolutePath)) {
-                throw new \RuntimeException('Section audio file is missing: ' . $entry['audio_path']);
+            if (!$isSilenceOnly) {
+                $absolutePath = storage_path('app/' . ltrim((string) $entry['audio_path'], '/'));
+                if (!file_exists($absolutePath)) {
+                    throw new \RuntimeException('Section audio file is missing: ' . $entry['audio_path']);
+                }
+
+                $inputPaths[] = $absolutePath;
+            } else {
+                $entry['status'] = 'done';
             }
 
-            $inputPaths[] = $absolutePath;
+            $localSilenceMs = max(
+                0,
+                (int) ($entry['trailing_silence_ms'] ?? 0)
+                    - (int) ($entry['audio_trailing_silence_ms'] ?? 0)
+            );
+            if ($localSilenceMs > 0) {
+                $inputPaths[] = $this->tts->createSilenceAudio($localSilenceMs);
+            }
+
             $manifest[$index] = $entry;
         }
 
@@ -195,6 +236,13 @@ class AudiobookChapterChunkService
         return $this->normaliseText((string) ($chapter->plain_content ?? ''));
     }
 
+    /**
+     * Split editable sections into audio chunks. A pause at the end of a line
+     * is a local-audio boundary; an inline pause remains part of the Azure
+     * request so Azure can preserve the intended mid-sentence prosody.
+     *
+     * @return array<int, array{text: string, source_section: int}>
+     */
     private function splitIntoChunks(string $content): array
     {
         $content = $this->normaliseText($content);
@@ -205,18 +253,43 @@ class AudiobookChapterChunkService
         $paragraphs = preg_split('/\n\s*\n/', $content) ?: [];
         $paragraphs = array_values(array_filter(array_map([$this, 'normaliseText'], $paragraphs), fn ($text) => $text !== ''));
 
-        if (count($paragraphs) > 1) {
-            return $paragraphs;
+        // Preserve the original sentence-level chunking for a single plain-text
+        // paragraph that has no explicit timing or markup.
+        if (count($paragraphs) === 1 && !str_contains($content, '<') && !str_contains($content, '[')) {
+            $sentences = preg_split('/(?<=[.!?])\s+(?=[A-Z0-9"\'])/u', $content) ?: [];
+            $sentences = array_values(array_filter(array_map([$this, 'normaliseText'], $sentences), fn ($text) => $text !== ''));
+
+            return array_map(fn (string $text, int $index) => [
+                'text' => $text,
+                'source_section' => $index + 1,
+            ], $sentences !== [] ? $sentences : [$content], array_keys($sentences !== [] ? $sentences : [$content]));
         }
 
-        if (str_contains($content, '<') || str_contains($content, '[')) {
-            return [$content];
+        $chunks = [];
+
+        foreach ($paragraphs as $sectionIndex => $paragraph) {
+            $sectionNumber = $sectionIndex + 1;
+            $buffer = [];
+
+            foreach (explode("\n", $paragraph) as $line) {
+                $buffer[] = $line;
+
+                if (preg_match('/\[(?:pause|silence):\d+\]\s*$/i', $line)) {
+                    $text = $this->normaliseText(implode("\n", $buffer));
+                    if ($text !== '') {
+                        $chunks[] = ['text' => $text, 'source_section' => $sectionNumber];
+                    }
+                    $buffer = [];
+                }
+            }
+
+            $remainder = $this->normaliseText(implode("\n", $buffer));
+            if ($remainder !== '') {
+                $chunks[] = ['text' => $remainder, 'source_section' => $sectionNumber];
+            }
         }
 
-        $sentences = preg_split('/(?<=[.!?])\s+(?=[A-Z0-9"\'])/u', $content) ?: [];
-        $sentences = array_values(array_filter(array_map([$this, 'normaliseText'], $sentences), fn ($text) => $text !== ''));
-
-        return $sentences !== [] ? $sentences : [$content];
+        return $chunks;
     }
 
     private function chunkCategory(TtsAudiobook $book, TtsAudiobookChapter $chapter): string
@@ -234,7 +307,7 @@ class AudiobookChapterChunkService
         array $voiceOptions,
         array $manifest
     ): string {
-        $manifestFingerprint = substr(sha1(implode('|', array_map(fn (array $entry) => $entry['hash'], $manifest))), 0, 12);
+        $manifestFingerprint = $this->manifestFingerprint($manifest);
         $settingsFingerprint = substr(sha1(implode('|', [
             $voiceOptions['engine'] ?? $book->engine ?? 'azure',
             $voiceOptions['language'] ?? $book->language ?? 'en-US',
@@ -276,13 +349,30 @@ class AudiobookChapterChunkService
                 continue;
             }
 
+            $timing = $this->splitTrailingSilence($text);
+            $speechText = $timing['speechText'];
+            $trailingSilenceMs = $timing['trailingSilenceMs'];
+
             $audioPath = $entry['audio_path'] ?? null;
-            $status = ($audioPath && Storage::disk('local')->exists($audioPath)) ? 'done' : 'pending';
+            $isSilenceOnly = $speechText === '' && $trailingSilenceMs > 0;
+            $status = (($audioPath && Storage::disk('local')->exists($audioPath)) || $isSilenceOnly)
+                ? 'done'
+                : 'pending';
+
+            // Manifests created before local-silence support contain the break in
+            // their Azure audio. New manifests explicitly record zero here.
+            $audioTrailingSilenceMs = array_key_exists('audio_trailing_silence_ms', $entry)
+                ? (int) $entry['audio_trailing_silence_ms']
+                : ($audioPath ? $trailingSilenceMs : 0);
 
             $normalised[] = [
                 'sequence' => $index + 1,
+                'source_section' => max(1, (int) ($entry['source_section'] ?? ($index + 1))),
                 'text' => $text,
-                'hash' => (string) ($entry['hash'] ?? $this->chunkHash($text)),
+                'speech_text' => $speechText,
+                'hash' => $this->chunkHash($speechText),
+                'trailing_silence_ms' => $trailingSilenceMs,
+                'audio_trailing_silence_ms' => $audioTrailingSilenceMs,
                 'audio_path' => $audioPath,
                 'status' => $status,
             ];
@@ -309,5 +399,38 @@ class AudiobookChapterChunkService
         $lines = array_map(fn ($line) => rtrim($line), explode("\n", $text));
 
         return trim(implode("\n", $lines));
+    }
+
+    /**
+     * Remove only pause markers at the very end of a chunk. Any marker followed
+     * by more spoken content remains in speechText and is rendered by Azure.
+     *
+     * @return array{speechText: string, trailingSilenceMs: int}
+     */
+    private function splitTrailingSilence(string $text): array
+    {
+        $text = $this->normaliseText($text);
+        $trailingSilenceMs = 0;
+
+        if (preg_match('/(?:\s*\[(?:pause|silence):(\d+)\]\s*)+$/i', $text, $trailingBlock)) {
+            preg_match_all('/\[(?:pause|silence):(\d+)\]/i', $trailingBlock[0], $durations);
+            $trailingSilenceMs = array_sum(array_map('intval', $durations[1] ?? []));
+            $text = $this->normaliseText(substr($text, 0, -strlen($trailingBlock[0])));
+        }
+
+        return [
+            'speechText' => $text,
+            'trailingSilenceMs' => $trailingSilenceMs,
+        ];
+    }
+
+    public function manifestFingerprint(array $manifest): string
+    {
+        $parts = array_map(fn (array $entry) => implode(':', [
+            (string) ($entry['hash'] ?? ''),
+            (int) ($entry['trailing_silence_ms'] ?? 0),
+        ]), $manifest);
+
+        return substr(sha1(implode('|', $parts)), 0, 12);
     }
 }

@@ -128,8 +128,20 @@
                 <small class="text-muted">Public-facing alias for the selected internal voice.</small>
             </div>
             @if ($savedBookId)
-                <div class="col-md-3">
-                    <small class="text-success"><i class="fas fa-check-circle"></i> Saved</small>
+                <div class="col-md-3 d-flex align-items-start justify-content-between">
+                    <small class="text-success mt-1"><i class="fas fa-check-circle"></i> Saved</small>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            wire:click="deleteLoadedVariant"
+                            wire:loading.attr="disabled"
+                            wire:confirm="Delete this saved audiobook variant and all of its chapter records? This cannot be undone. Linked product variants cannot be deleted.">
+                        <span wire:loading.remove wire:target="deleteLoadedVariant">
+                            <i class="fas fa-trash-alt"></i> Delete Variant
+                        </span>
+                        <span wire:loading wire:target="deleteLoadedVariant">
+                            <i class="fas fa-spinner fa-spin"></i> Deleting…
+                        </span>
+                    </button>
                 </div>
             @endif
         </div>

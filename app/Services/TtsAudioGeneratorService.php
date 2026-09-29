@@ -4,6 +4,8 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
@@ -296,6 +298,8 @@ class TtsAudioGeneratorService
           ->post($this->azureEndpoint);
 
         if (!$response->successful()) {
+            $this->notifyAzureQuotaIssue($response->status(), $response->body());
+
             throw new \RuntimeException(
                 'Azure TTS failed: HTTP ' . $response->status() . ' - ' . $response->body()
             );
@@ -324,6 +328,59 @@ class TtsAudioGeneratorService
         }
 
         Log::info('Azure TTS generated', ['path' => $absolutePath, 'bytes' => filesize($absolutePath)]);
+    }
+
+    /**
+     * Send a throttled alert when Azure appears to have rejected TTS because of
+     * quota, rate-limit, subscription, billing, or free-tier exhaustion.
+     */
+    private function notifyAzureQuotaIssue(int $status, string $body): void
+    {
+        $haystack = strtolower($body);
+        $quotaLike = in_array($status, [402, 403, 429], true)
+            || str_contains($haystack, 'quota')
+            || str_contains($haystack, 'limit')
+            || str_contains($haystack, 'exceed')
+            || str_contains($haystack, 'billing')
+            || str_contains($haystack, 'subscription')
+            || str_contains($haystack, 'free tier')
+            || str_contains($haystack, 'too many requests');
+
+        if (!$quotaLike) {
+            return;
+        }
+
+        // One alert per 12 hours prevents a failed batch/chapter from flooding email.
+        if (!Cache::add('azure_tts_quota_alert_sent', true, now()->addHours(12))) {
+            return;
+        }
+
+        try {
+            $subject = 'MentalFitness: Azure TTS quota / billing alert';
+            $message = "Azure TTS generation has failed and may require switching from F0 to S0.\n\n"
+                . "HTTP status: {$status}\n"
+                . "Time: " . now()->toDateTimeString() . "\n"
+                . "Region: {$this->azureRegion}\n"
+                . "Response: " . Str::limit(trim($body), 1200) . "\n\n"
+                . "Please check the Azure Speech resource quota/billing tier.";
+
+            Mail::raw($message, function ($mail) use ($subject) {
+                $mail->to('pkjoshi.sbp@gmail.com')->subject($subject);
+            });
+
+            Log::warning('[TTS][AZURE] Quota/billing alert email sent', [
+                'status' => $status,
+                'recipient' => 'pkjoshi.sbp@gmail.com',
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('[TTS][AZURE] Failed to send quota alert email', [
+                'error' => $e->getMessage(),
+                'status' => $status,
+            ]);
+
+            // Allow another request to retry the notification if SMTP itself failed.
+            Cache::forget('azure_tts_quota_alert_sent');
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -470,6 +527,47 @@ class TtsAudioGeneratorService
         }
     }
 
+    /**
+     * Return a cached M4A containing an exact duration of digital silence.
+     */
+    public function createSilenceAudio(int $milliseconds): string
+    {
+        if ($milliseconds <= 0) {
+            throw new \InvalidArgumentException('Silence duration must be greater than zero.');
+        }
+
+        $relativePath = 'audiobook/_silence/silence-' . $milliseconds . 'ms-48khz-mono-192k.m4a';
+        $absolutePath = storage_path('app/' . $relativePath);
+
+        if (file_exists($absolutePath)) {
+            return $absolutePath;
+        }
+
+        if (!is_dir(dirname($absolutePath))) {
+            mkdir(dirname($absolutePath), 0775, true);
+        }
+
+        $process = new Process([
+            'ffmpeg',
+            '-f', 'lavfi',
+            '-i', 'anullsrc=channel_layout=mono:sample_rate=48000',
+            '-t', number_format($milliseconds / 1000, 3, '.', ''),
+            '-c:a', 'aac',
+            '-b:a', '192k',
+            '-movflags', '+faststart',
+            $absolutePath,
+            '-y',
+        ]);
+        $process->setTimeout(30);
+        $process->run();
+
+        if (!$process->isSuccessful() || !file_exists($absolutePath)) {
+            throw new \RuntimeException('ffmpeg silence generation failed: ' . $process->getErrorOutput());
+        }
+
+        return $absolutePath;
+    }
+
     private function audioToM4a(string $inputPath, string $m4aPath, array $options = []): void
     {
         $bitrate = (string) ($options['bitrate'] ?? '192k');
@@ -481,6 +579,10 @@ class TtsAudioGeneratorService
         $codecArguments = in_array(strtolower(pathinfo($inputPath, PATHINFO_EXTENSION)), ['aac', 'm4a'], true)
             ? ['-c:a', 'copy']
             : ['-c:a', 'aac', '-b:a', $bitrate, '-ac', $channels, '-ar', $sampleRate];
+
+        if (file_exists($m4aPath)) {
+            @unlink($m4aPath);
+        }
 
         $process = new Process(array_merge(
             ['ffmpeg', '-i', $inputPath],

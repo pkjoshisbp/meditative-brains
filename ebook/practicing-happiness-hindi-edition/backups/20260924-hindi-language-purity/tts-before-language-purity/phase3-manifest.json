@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "12-emotional-resilience",
+    "clean_chars": 17684,
+    "ssml_chars": 19255,
+    "internal_pauses": 1
+  },
+  {
+    "slug": "13-building-daily-practice",
+    "clean_chars": 16941,
+    "ssml_chars": 18476,
+    "internal_pauses": 1
+  },
+  {
+    "slug": "14-meditation-for-faster-results",
+    "clean_chars": 8501,
+    "ssml_chars": 9364,
+    "internal_pauses": 2
+  },
+  {
+    "slug": "15-power-of-repetition",
+    "clean_chars": 20356,
+    "ssml_chars": 22103,
+    "internal_pauses": 2
+  },
+  {
+    "slug": "16-happiness-and-success",
+    "clean_chars": 16902,
+    "ssml_chars": 18513,
+    "internal_pauses": 0
+  },
+  {
+    "slug": "17-final-truth",
+    "clean_chars": 15610,
+    "ssml_chars": 16949,
+    "internal_pauses": 2
+  }
+]

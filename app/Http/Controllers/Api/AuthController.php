@@ -136,6 +136,23 @@ class AuthController extends Controller
         return response()->json(['message' => 'Password updated successfully']);
     }
 
+    // DELETE ACCOUNT
+    public function deleteAccount(Request $request)
+    {
+        $u = $request->user();
+
+        if ($u->student_document_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($u->student_document_path);
+        }
+
+        $u->tokens()->delete();
+        $u->delete();
+
+        return response()->json([
+            'message' => 'Account deleted successfully',
+        ]);
+    }
+
     // OTP: SEND
     public function sendOtp(Request $request)
     {

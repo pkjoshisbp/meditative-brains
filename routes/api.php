@@ -52,6 +52,7 @@ Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'user']);
     Route::put('/me', [AuthController::class, 'updateProfile']);
+    Route::delete('/me', [AuthController::class, 'deleteAccount']);
     Route::post('/me/change-password', [AuthController::class, 'changePassword']);
     Route::get('/me/subscription-status', [AuthController::class, 'subscriptionStatus']);
     // These must remain outside device.limit so a blocked user can remove an old device.

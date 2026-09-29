@@ -371,7 +371,7 @@ class AudioBookGenerator extends Component
         $this->chapters = [];
         foreach ($files as $i => $file) {
             $content = file_get_contents("{$ttsDir}/{$file}");
-            $slug    = preg_replace('/^\d+-/', '', pathinfo($file, PATHINFO_FILENAME));
+            $slug    = preg_replace('/^\d+[a-z]?-/', '', pathinfo($file, PATHINFO_FILENAME));
             $title   = ucwords(str_replace('-', ' ', $slug));
 
             $this->chapters[] = [
@@ -575,7 +575,7 @@ class AudioBookGenerator extends Component
             return false;
         }
 
-        $fingerprint = substr(sha1(implode('|', $hashes)), 0, 12);
+        $fingerprint = app(AudiobookChapterChunkService::class)->manifestFingerprint($manifest);
         return str_ends_with(pathinfo($audioPath, PATHINFO_FILENAME), '-' . $fingerprint);
     }
 
@@ -619,7 +619,7 @@ class AudioBookGenerator extends Component
 
         return $files->map(function ($file) use ($ttsDir) {
             $content = file_get_contents("{$ttsDir}/{$file}");
-            $slug = preg_replace('/^\\d+-/', '', pathinfo($file, PATHINFO_FILENAME));
+            $slug = preg_replace('/^\\d+[a-z]?-/', '', pathinfo($file, PATHINFO_FILENAME));
             $title = ucwords(str_replace('-', ' ', $slug));
             return [
                 'key' => $this->normaliseChapterKey($title),
@@ -687,13 +687,32 @@ class AudioBookGenerator extends Component
         try {
             set_time_limit(300); // Allow up to 5 min for large chapters
 
-            // Auto-save the book to MySQL so we have a real book ID
-            $this->_persistBook(false);
+            // Save only book/voice metadata here. Never write chapter text from
+            // Livewire state during generation because the browser may hold stale
+            // chapter content after a canonical/server-side sync.
+            $this->_persistBook(false, false);
 
             $book = TtsAudiobook::find($this->savedBookId);
             $chapterRecord = TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
                 ->where('chapter_number', $index + 1)
                 ->first();
+
+            // For a genuinely new/unsaved book there may be no chapter row yet.
+            // In that one case create only the chapter being generated. Existing
+            // rows are always treated as authoritative and are never overwritten
+            // from potentially stale browser state.
+            if ($book && !$chapterRecord) {
+                $chapterRecord = new TtsAudiobookChapter();
+                $chapterRecord->audiobook_id = $book->id;
+                $chapterRecord->chapter_number = $index + 1;
+                $chapterRecord->title = $chapter['title'];
+                $chapterRecord->plain_content = $chapter['plain_content'];
+                $chapterRecord->ssml_content = $chapter['ssml_content'];
+                $chapterRecord->status = 'pending';
+                $chapterRecord->save();
+                app(AudiobookChapterChunkService::class)->synchroniseChapter($chapterRecord);
+                $chapterRecord->refresh();
+            }
 
             if (!$book || !$chapterRecord) {
                 throw new \RuntimeException('Unable to load the saved chapter record before generation.');
@@ -868,14 +887,33 @@ class AudioBookGenerator extends Component
     public function saveRecordedAudio(int $id): void
     {
         $this->validate([
-            'recordedAudio' => 'required|file|max:102400', // 100 MB max
+            'recordedAudio' => 'required|file|mimes:webm,ogg,mp3,wav,m4a,mp4,aac|max:51200',
         ]);
 
         $index = collect($this->chapters)->search(fn($c) => $c['id'] === $id);
         if ($index === false || !$this->recordedAudio) return;
 
         try {
-            $this->_persistBook();
+            $this->_persistBook(false, false);
+
+            // Recorded audio should never cause unrelated chapter text to be
+            // persisted from stale browser state. Create only this chapter if
+            // it is a genuinely new unsaved record.
+            $chapterRecord = TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
+                ->where('chapter_number', $index + 1)
+                ->first();
+            if (!$chapterRecord) {
+                $ch = $this->chapters[$index];
+                $chapterRecord = new TtsAudiobookChapter();
+                $chapterRecord->audiobook_id = $this->savedBookId;
+                $chapterRecord->chapter_number = $index + 1;
+                $chapterRecord->title = $ch['title'];
+                $chapterRecord->plain_content = $ch['plain_content'];
+                $chapterRecord->ssml_content = $ch['ssml_content'];
+                $chapterRecord->status = 'pending';
+                $chapterRecord->save();
+                app(AudiobookChapterChunkService::class)->synchroniseChapter($chapterRecord);
+            }
 
             $security = app(AudioSecurityService::class);
             $tts      = app(TtsAudioGeneratorService::class);
@@ -954,7 +992,7 @@ class AudioBookGenerator extends Component
         }
 
         try {
-            $this->_persistBook();
+            $this->_persistBook(false, false);
             $this->loadSavedBooksList();
             $this->syncResolvedPreview();
             $this->previewStatus = 'success:Preview settings saved.';
@@ -975,7 +1013,7 @@ class AudioBookGenerator extends Component
         }
 
         try {
-            $this->_persistBook();
+            $this->_persistBook(false, false);
 
             $security = app(AudioSecurityService::class);
             $tts = app(TtsAudioGeneratorService::class);
@@ -1001,7 +1039,7 @@ class AudioBookGenerator extends Component
             $this->customPreviewAudioUrl = $signedUrl;
             $this->previewAudioUpload = null;
 
-            $this->_persistBook();
+            $this->_persistBook(false, false);
             $this->loadSavedBooksList();
             $this->syncResolvedPreview();
             $this->previewStatus = 'success:Custom preview audio saved.';
@@ -1021,8 +1059,14 @@ class AudioBookGenerator extends Component
         $this->savePreviewSelection();
     }
 
-    /** Upsert the book + chapters into MySQL. Sets $this->savedBookId. */
-    private function _persistBook(bool $synchroniseChapters = true): void
+    /**
+     * Persist audiobook metadata and, when explicitly requested, chapter editor content.
+     *
+     * Non-content actions such as Generate/Preview/Recorded Audio must pass
+     * $persistChapterContent=false so stale Livewire/browser state can never
+     * overwrite newer canonical or database chapter text.
+     */
+    private function _persistBook(bool $synchroniseChapters = true, bool $persistChapterContent = true): void
     {
         $variantLookup = TtsAudiobook::variantLookup([
             'book_title' => $this->bookTitle,
@@ -1061,6 +1105,13 @@ class AudioBookGenerator extends Component
         );
         $this->savedBookId = $book->id;
         $this->loadedVariantSignature = $this->currentVoiceSignature();
+
+        // Metadata-only callers must never persist chapter editor state.
+        // This protects canonical/server-side chapter updates from stale
+        // Livewire state held in an already-open browser tab.
+        if (!$persistChapterContent) {
+            return;
+        }
 
         $chunkService = app(AudiobookChapterChunkService::class);
 
@@ -1154,6 +1205,76 @@ class AudioBookGenerator extends Component
         } catch (\Exception $e) {
             $this->importStatus = 'error:Load error: ' . $e->getMessage();
         }
+    }
+
+
+    public function deleteLoadedVariant(): void
+    {
+        if (!$this->savedBookId) {
+            $this->importStatus = 'error:No saved audiobook variant is currently loaded.';
+            return;
+        }
+
+        $book = TtsAudiobook::with('chapters')->find($this->savedBookId);
+        if (!$book) {
+            $this->savedBookId = null;
+            $this->loadSavedBooksList();
+            $this->importStatus = 'error:Audiobook variant not found.';
+            return;
+        }
+
+        $linkedProducts = DB::table('products')
+            ->where('linked_audiobook_id', $book->id)
+            ->pluck('name')
+            ->all();
+        $linkedAudioProducts = DB::table('tts_audio_products')
+            ->where('linked_audiobook_id', $book->id)
+            ->pluck('name')
+            ->all();
+        $linked = array_values(array_filter(array_merge($linkedProducts, $linkedAudioProducts)));
+
+        if ($linked !== []) {
+            $this->importStatus = 'error:Cannot delete this variant because it is linked to: ' . implode(', ', $linked) . '.';
+            return;
+        }
+
+        $deletedLabel = $book->variantAdminLabel();
+        $bookTitle = $book->book_title;
+        $deletedId = $book->id;
+
+        DB::transaction(function () use ($book) {
+            // Chapters are removed by the FK ON DELETE CASCADE.
+            // Audio files are deliberately left untouched here because generated
+            // chunks can be reused/shared by the TTS chunk cache.
+            $book->delete();
+        });
+
+        $this->savedBookId = null;
+        $this->loadedVariantSignature = null;
+        $this->loadSavedBooksList();
+
+        $replacement = TtsAudiobook::where('book_title', $bookTitle)
+            ->where('id', '!=', $deletedId)
+            ->orderByDesc('updated_at')
+            ->first();
+
+        if ($replacement) {
+            $this->loadBook($replacement->id);
+            $this->importStatus = 'success:Deleted variant "' . $deletedLabel . '". Loaded another saved variant.';
+            return;
+        }
+
+        $this->chapters = [[
+            'id' => 1,
+            'title' => 'Introduction',
+            'plain_content' => '',
+            'ssml_content' => '',
+            'status' => 'pending',
+            'audio_url' => null,
+            'error' => null,
+        ]];
+        $this->activeChapterId = 1;
+        $this->importStatus = 'success:Deleted variant "' . $deletedLabel . '".';
     }
 
     // ─────────────────────────────────────────────────────────────────

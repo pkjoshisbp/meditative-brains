@@ -46,12 +46,11 @@ class AudioBookChapterSections extends Component
     public function regenerateChangedSections(): void
     {
         try {
-            [$book, $chapter, $sync] = $this->persistSections();
+            [$book, $chapter] = $this->persistSections();
             $result = app(AudiobookChapterChunkService::class)->generateChapterAudio(
                 $book,
                 $chapter,
-                $this->voiceOptions($book),
-                $sync['dirtyChunkNumbers']
+                $this->voiceOptions($book)
             );
 
             $generatedCount = count($result['generatedChunkNumbers']);
@@ -153,10 +152,27 @@ class AudioBookChapterSections extends Component
         $this->bookTitle = (string) $book->book_title;
         $this->chapterTitle = (string) $chapter->title;
         $this->usesSsml = app(AudiobookChapterChunkService::class)->usesSsml($chapter);
-        $this->sections = array_map(fn (array $entry) => [
-            'text' => (string) ($entry['text'] ?? ''),
-            'status' => (string) ($entry['status'] ?? 'pending'),
-        ], $manifest);
+        $editableSections = [];
+        foreach ($manifest as $index => $entry) {
+            $sectionNumber = max(1, (int) ($entry['source_section'] ?? ($index + 1)));
+            if (!isset($editableSections[$sectionNumber])) {
+                $editableSections[$sectionNumber] = [
+                    'text_parts' => [],
+                    'status' => 'done',
+                ];
+            }
+
+            $editableSections[$sectionNumber]['text_parts'][] = (string) ($entry['text'] ?? '');
+            if (($entry['status'] ?? 'pending') !== 'done') {
+                $editableSections[$sectionNumber]['status'] = 'pending';
+            }
+        }
+
+        ksort($editableSections);
+        $this->sections = array_values(array_map(fn (array $section) => [
+            'text' => implode("\n", $section['text_parts']),
+            'status' => $section['status'],
+        ], $editableSections));
         $this->dirtyChunkNumbers = array_values(array_map(
             fn (array $entry) => (int) $entry['sequence'],
             array_filter($manifest, fn (array $entry) => ($entry['status'] ?? 'pending') !== 'done')

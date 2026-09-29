@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "01-introduction-foundation",
+    "clean_chars": 12866,
+    "ssml_chars": 14280,
+    "internal_pauses": 1
+  },
+  {
+    "slug": "02-keep-smiling",
+    "clean_chars": 31648,
+    "ssml_chars": 33811,
+    "internal_pauses": 11
+  },
+  {
+    "slug": "03-happiness-and-circumstances",
+    "clean_chars": 24082,
+    "ssml_chars": 26045,
+    "internal_pauses": 4
+  },
+  {
+    "slug": "04-conscious-vs-subconscious",
+    "clean_chars": 26188,
+    "ssml_chars": 28187,
+    "internal_pauses": 5
+  },
+  {
+    "slug": "05-breaking-negative-autopilot",
+    "clean_chars": 22592,
+    "ssml_chars": 24431,
+    "internal_pauses": 3
+  },
+  {
+    "slug": "06-rewiring-subconscious",
+    "clean_chars": 20696,
+    "ssml_chars": 22487,
+    "internal_pauses": 1
+  }
+]
