@@ -718,46 +718,50 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                                 @endif
                             </div>
                         </div>
-                        @if (!empty($availableStyles))
-                            <div class="col-md-3">
-                                <div class="form-group mb-2">
-                                    <label class="mb-1 small font-weight-bold">Speaking Style</label>
+                        <div class="col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="mb-1 small font-weight-bold">Speaking Style</label>
+                                @if (!empty($availableStyles))
                                     <select wire:model="speakerStyle" class="form-control form-control-sm">
                                         <option value="">— default —</option>
                                         @foreach ($availableStyles as $style)
                                             <option value="{{ $style }}">{{ ucfirst($style) }}</option>
                                         @endforeach
                                     </select>
-                                </div>
+                                @else
+                                    <select class="form-control form-control-sm" disabled>
+                                        <option>— no selectable styles for this voice —</option>
+                                    </select>
+                                @endif
                             </div>
-                        @endif
-                        @if (!empty($availablePersonalities))
+                        </div>
+
+                        @if (!empty($availableRoles))
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
-                                    <label class="mb-1 small font-weight-bold">Personality</label>
+                                    <label class="mb-1 small font-weight-bold">Role</label>
                                     <select wire:model="speakerPersonality" class="form-control form-control-sm">
                                         <option value="">— default —</option>
-                                        @foreach ($availablePersonalities as $p)
-                                            <option value="{{ $p }}">{{ ucfirst($p) }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        @endif
-                        @if (!empty($availableExpressionStyles))
-                            <div class="col-md-3">
-                                <div class="form-group mb-2">
-                                    <label class="mb-1 small font-weight-bold">Expression Style</label>
-                                    <select wire:model="expressionStyle" class="form-control form-control-sm">
-                                        <option value="">— default —</option>
-                                        @foreach ($availableExpressionStyles as $es)
-                                            <option value="{{ $es }}">{{ ucfirst($es) }}</option>
+                                        @foreach ($availableRoles as $role)
+                                            <option value="{{ $role }}">{{ $role }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
                         @endif
                     </div>
+
+                    @if (!empty($tailoredScenarios) || !empty($voicePersonalities))
+                        <div class="callout callout-info py-2 px-3 mt-2 mb-0">
+                            @if (!empty($tailoredScenarios))
+                                <div><strong>Best suited for:</strong> {{ implode(', ', $tailoredScenarios) }}</div>
+                            @endif
+                            @if (!empty($voicePersonalities))
+                                <div><strong>Voice character:</strong> {{ implode(', ', $voicePersonalities) }}</div>
+                            @endif
+                            <small class="text-muted">These are Azure voice descriptors, not selectable speaking controls.</small>
+                        </div>
+                    @endif
                 </div>
                 <div class="card-footer py-2">
                     <button wire:click="generateChapter({{ $ch['id'] }})"
@@ -853,7 +857,121 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
             </div>
         @endif
     </div>
+
 </div>
+
+@if (!empty($savedBooks))
+<div class="card card-outline card-secondary mt-3">
+    <div class="card-header py-2 d-flex align-items-center justify-content-between">
+        <div>
+            <h3 class="card-title mb-0">
+                <i class="fas fa-layer-group mr-1"></i> Saved Audiobook Versions
+            </h3>
+            <small class="text-muted d-block mt-1">
+                Load a version, copy text between versions with explicit source → destination labels, or select versions for deletion.
+            </small>
+        </div>
+        <button type="button"
+                class="btn btn-sm btn-outline-danger"
+                wire:click="deleteSelectedVariants"
+                wire:loading.attr="disabled"
+                wire:target="deleteSelectedVariants"
+                wire:confirm="Delete the selected audiobook version(s)? Chapter records will be deleted. Versions linked to products will be kept. This cannot be undone.">
+            <span wire:loading.remove wire:target="deleteSelectedVariants">
+                <i class="fas fa-trash-alt"></i> Delete Selected
+            </span>
+            <span wire:loading wire:target="deleteSelectedVariants">
+                <i class="fas fa-spinner fa-spin"></i> Deleting…
+            </span>
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0 saved-variant-table">
+                <thead class="thead-light">
+                    <tr>
+                        <th style="width:44px;" class="text-center">Delete</th>
+                        <th>Book</th>
+                        <th>Version</th>
+                        <th style="width:90px;" class="text-center">Status</th>
+                        <th style="width:330px;" class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($savedBooks as $group)
+                        @foreach (($group['variants'] ?? []) as $sb)
+                            @php $isLoadedVariant = (int) ($savedBookId ?? 0) === (int) ($sb['id'] ?? 0); @endphp
+                            <tr class="{{ $isLoadedVariant ? 'table-primary' : '' }}"
+                                wire:key="saved-variant-row-{{ $sb['id'] }}">
+                                <td class="text-center align-middle">
+                                    <input type="checkbox"
+                                           wire:model="selectedVariantIds"
+                                           value="{{ $sb['id'] }}"
+                                           aria-label="Select {{ $sb['label'] ?? 'variant' }} for deletion">
+                                </td>
+                                <td class="align-middle">
+                                    <strong>{{ $sb['book_title'] ?? ($group['book_title'] ?? 'Untitled') }}</strong>
+                                    @if (!empty($sb['book_author']))
+                                        <div class="small text-muted">{{ $sb['book_author'] }}</div>
+                                    @endif
+                                </td>
+                                <td class="align-middle">
+                                    <div>{{ $sb['label'] ?? ($sb['summary'] ?? 'Default variant') }}</div>
+                                    @if (!empty($sb['summary']) && ($sb['summary'] ?? '') !== ($sb['label'] ?? ''))
+                                        <div class="small text-muted">{{ $sb['summary'] }}</div>
+                                    @endif
+                                </td>
+                                <td class="text-center align-middle">
+                                    @if ($isLoadedVariant)
+                                        <span class="badge badge-primary">Current</span>
+                                    @else
+                                        <span class="badge badge-light border">Saved</span>
+                                    @endif
+                                </td>
+                                <td class="text-right align-middle text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-xs btn-outline-primary"
+                                            wire:click="loadBook({{ $sb['id'] }})"
+                                            wire:loading.attr="disabled"
+                                            title="Load this version into the editor">
+                                        <i class="fas fa-folder-open"></i> Load
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn btn-xs btn-outline-success"
+                                            wire:click="syncVariantContentFrom({{ $sb['id'] }})"
+                                            wire:loading.attr="disabled"
+                                            @disabled($isLoadedVariant || !$savedBookId)
+                                            wire:confirm="Copy ONLY the chapter titles and text from this version into the currently loaded version? Voice settings stay unchanged and changed chapters will be marked pending for audio generation."
+                                            title="Copy text from THIS row into the CURRENT loaded version">
+                                        This → Current
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn btn-xs btn-outline-info"
+                                            wire:click="syncVariantContentTo({{ $sb['id'] }})"
+                                            wire:loading.attr="disabled"
+                                            @disabled($isLoadedVariant || !$savedBookId)
+                                            wire:confirm="Copy ONLY the chapter titles and text from the currently loaded version into this version? Its voice settings stay unchanged and changed chapters will be marked pending for audio generation."
+                                            title="Copy text from the CURRENT loaded version into THIS row">
+                                        Current → This
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer py-2 small text-muted">
+        <strong>This → Current</strong> = copy this row's chapter text into the currently loaded version.
+        <span class="mx-2">|</span>
+        <strong>Current → This</strong> = copy the currently loaded version's chapter text into this row.
+        Voice settings are never copied, and audio is not generated during either action.
+    </div>
+</div>
+@endif
 
 {{-- ─────────────────────────────────────────────────────────────────────────
      Voice Recorder JavaScript

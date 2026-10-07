@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 6: पूर्णता से अधिक करना क्यों महत्त्वपूर्ण है — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #ffe0b2, #ffcc02); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #5d4037; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  .comparison-strip { display: flex; gap: 0; margin: 30px 0; border-radius: 8px; overflow: hidden; border: 1px solid #e0d4c0; }
+  .comp-col { flex: 1; padding: 20px 22px; }
+  .comp-col:first-child { background: #fce4e4; border-right: 1px solid #e0d4c0; }
+  .comp-col:last-child { background: #e4fce4; }
+  .comp-col h5 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+  .comp-col:first-child h5 { color: #c0392b; }
+  .comp-col:last-child h5 { color: #27ae60; }
+  .comp-col ul { margin: 0; padding-left: 18px; }
+  .comp-col li { margin-bottom: 7px; font-size: 15px; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+  <div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+  <div class="chapter-number">06</div>
+  <div class="chapter-title">पूर्णता से अधिक करना</div>
+  <div class="chapter-subtitle">बार-बार की गई अपूर्ण कार्रवाई, पूर्ण इरादे से अधिक क्यों बदलती है</div>
+</div>
+<p>पूर्णतावाद अक्सर सम्मानजनक दिखता है। सावधानी। अनुशासन। ऊँचे मानक।</p>
+<p>लेकिन कभी-कभी पूर्णतावाद केवल डर होता है, बेहतर कपड़ों में।</p>
+<p>यदि शुरू करने से पहले सब कुछ पूर्ण होना जरूरी हो, तो शुरुआत हमेशा टाली जा सकती है।</p>
+<div class="story-box">
+  <h4>मिट्टी के बर्तनों की सीख — दोहराव से सीखना</h4>
+  <p><em>Art &amp; Fear</em> से लोकप्रिय हुई एक प्रसिद्ध कहानी में सिरेमिक कक्षा को दो समूहों में बाँटा गया।</p>
+  <p>एक समूह का मूल्यांकन मुख्यतः मात्रा पर होना था। उनका काम सरल था: जितने अधिक बर्तन बना सकते हो, बनाते रहो। दूसरे समूह का मूल्यांकन गुणवत्ता पर था। उनका काम एक उत्कृष्ट बर्तन बनाना था।</p>
+  <p>अंत में कुछ सबसे अच्छे काम उसी समूह से आए जिसने एक के बाद एक वस्तु बनाते रहने पर ध्यान दिया।</p>
+  <p>क्यों? क्योंकि उन्होंने अपना समय सचमुच मिट्टी के साथ काम करने में लगाया।</p>
+  <p>उन्होंने टेढ़े बर्तन बनाए। खराब बर्तन। टूटे हुए बर्तन। ऐसे बर्तन जिन्हें वे कभी गर्व से किसी को न दिखाएँ। लेकिन हर प्रयास ने उनके हाथों को कुछ सिखाया।</p>
+  <p>गुणवत्ता पर केंद्रित समूह ने पूर्ण परिणाम के बारे में सोचने में अधिक समय लगाया। मात्रा वाले समूह को वास्तविकता से लगातार प्रतिक्रिया मिलती रही।</p>
+  <p>गुणवत्ता कम मानकों से नहीं आई; वह इतनी अपूर्ण कोशिशों से आई कि बेहतर काम बनाना वास्तव में कैसे सीखा जाता है, इसका अनुभव मिलने लगा।</p>
+</div>
+<h2>1. कार्रवाई वह सिखाती है जो केवल सोच नहीं सिखा सकती</h2>
+<p>यह सिद्धांत मिट्टी के बर्तनों से बहुत आगे जाता है।</p>
+<p>मान लें आप अधिक आत्मविश्वासी बनना चाहते हैं। महीनों आत्मविश्वास पर पढ़ सकते हैं, बॉडी लैंग्वेज देख सकते हैं, वीडियो देख सकते हैं, पुष्टि-वाक्य लिख सकते हैं, स्वयं को स्पष्ट बोलते हुए कल्पना कर सकते हैं।</p>
+<p>यह सब मदद कर सकता है। लेकिन अंततः आपको बोलना होगा।</p>
+<p>शायद शुरुआत में खराब। शायद काँपती आवाज़ के साथ। शायद केवल एक वाक्य।</p>
+<p>वही अपूर्ण कार्रवाई आपको कुछ ऐसा सिखाती है जो विचार अकेले नहीं सिखा सकता: <em>मैं घबराहट के साथ भी कार्रवाई कर सकता हूँ।</em></p>
+<p>फिर आप दोहराते हैं। कार्रवाई सुधरती है। डर अधिक परिचित होता है। संभलना तेज होता है।</p>
+<p>एक दिन वह व्यक्ति जो पहले आत्मविश्वास आने का इंतज़ार करता था, पर्याप्त प्रमाण जमा कर चुका होता है कि कह सके: <em>मैं अधिक आत्मविश्वासी बन रहा हूँ।</em></p>
+<div class="insight-pull"><strong>बर्तन बनाते रहिए।</strong></div>
+<h2>2. यही नियम आंतरिक अभ्यास पर भी लागू होता है</h2>
+<p>शांत महसूस होने का इंतज़ार करके शांति का अभ्यास नहीं करते। थोड़े तनाव के बीच भी अभ्यास करते हैं।</p>
+<p>गहरी और सहज कृतज्ञता आने तक इंतज़ार नहीं करते। कोई एक साधारण चीज़ देखते हैं जो सचमुच ठीक है।</p>
+<p>कभी प्रतिक्रिया न करने वाला व्यक्ति बनने तक इंतज़ार नहीं करते। एक प्रतिक्रिया पहले से थोड़ा जल्दी पकड़ते हैं।</p>
+<p>ध्यान पूर्ण शांत लगे तभी अभ्यास नहीं करते। मन भटका यह पहचानकर एक बार फिर लौटते हैं।</p>
+<p>मानक यह नहीं है: <em>क्या मैंने अभ्यास सुंदर तरीके से किया?</em></p>
+<p>मानक है: <strong>क्या मैंने दोहराव किया?</strong></p>
+<p>दोहराव प्रतिक्रिया देता है। प्रतिक्रिया अगला दोहराव सुधारती है। बेहतर दोहराव समय के साथ जमा होते हैं।</p>
+<div class="science-box">
+  <h4>विज्ञान की झलक — सीखने के लिए वास्तविकता से संपर्क जरूरी है</h4>
+  <p>कौशल दोहराए प्रयास, प्रतिक्रिया, सुधार और निरंतर अभ्यास से विकसित होता है। योजना और मानसिक पूर्वाभ्यास मदद कर सकते हैं, लेकिन वे वह सारी जानकारी नहीं दे सकते जो सचमुच काम करने से मिलती है।</p>
+  <p>व्यावहारिक सीख सरल है: सुधार को प्रयास चाहिए। कुछ प्रयास असहज, अधूरे या निराशाजनक होंगे। फिर भी वे अगली कोशिश के लिए उपयोगी जानकारी देते हैं।</p>
+</div><h2>3. जब अभ्यास नया लगना बंद कर दे</h2>
+<p>लगभग हर अर्थपूर्ण अभ्यास में एक चरण आता है जहाँ लोग बहुत जल्दी छोड़ देते हैं।</p>
+<p>शुरुआत में प्रेरणा आसान होती है। सब कुछ नया लगता है। आप अभ्यास को नोटिस करते हैं क्योंकि वह नया है। शुरुआती सुधार भी जल्दी दिख सकते हैं।</p>
+<p>फिर नयापन समाप्त हो जाता है।</p>
+<p>अभ्यास साधारण लगता है। दोहराव वाला। कभी-कभी उबाऊ।</p>
+<p>और क्योंकि वह रोमांचक नहीं लगता, मन धीरे से पूछता है: <em>क्या यह अभी भी काम कर रहा है?</em></p>
+<p>यहीं बहुत अच्छे अभ्यास समाप्त हो जाते हैं—इसलिए नहीं कि वे विफल हुए, बल्कि इसलिए कि वे नए नहीं रहे।</p>
+<h3>3.1 साधारण बनना अक्सर वही है जहाँ अभ्यास को पहुँचना चाहिए</h3>
+<p>साधारण होना अपने-आप खराब संकेत नहीं है।</p>
+<p>आप हर सुबह दाँत साफ करना प्रेरणादायक महसूस नहीं करना चाहते; आप चाहते हैं कि वह सामान्य हो।</p>
+<p>आप हर शांत प्रतिक्रिया से पहले प्रेरणादायक भाषण नहीं चाहते; आप चाहते हैं कि प्रतिक्रिया इसलिए उपलब्ध हो क्योंकि आपने उसे कई बार किया है।</p>
+<p>इसलिए प्रेरणा घटे तो तुरंत यह न मानें कि तरीका विफल हो गया। केवल इसलिए नई तकनीक खोजते न रहें कि वर्तमान तरीका परिचित हो गया है।</p>
+<p>दोहराव को इतना समय दें कि वह अपना काम कर सके।</p>
+<h2>4. योजना प्रगति का आरामदायक विकल्प बन सकती है</h2>
+<p>पूर्णतावाद अक्सर तैयारी के भीतर छिपा होता है।</p>
+<p>आप समय-सारणी फिर बनाते हैं। नोटबुक बदलते हैं। बेहतर ऐप खोजते हैं। एक और व्याख्या देखते हैं। सिस्टम का उपयोग करने से पहले सिस्टम सुधारते रहते हैं।</p>
+<p>यह सब उत्पादक लगता है क्योंकि लक्ष्य से जुड़ा है।</p>
+<p>लेकिन अंततः तैयारी को वास्तविकता से मिलना होता है।</p>
+<p>लिखना है तो कुछ लिखें। व्यायाम करना है तो चलना शुरू करें। ध्यान करना है तो पाँच मिनट बैठें। रिश्ता सुधारना है तो बातचीत शुरू करें। आत्मविश्वासी बनना है तो थोड़ा आत्मविश्वास माँगने वाला एक काम करें।</p>
+<p>योजना कार्रवाई सुधार सकती है। लेकिन योजना स्थायी रूप से कार्रवाई की जगह नहीं ले सकती।</p>
+<div class="insight-pull"><strong>जैसे ही आप कार्रवाई करते हैं, वास्तविकता आपको सिखाना शुरू कर देती है।</strong></div>
+<h2>5. वास्तविकता वह क्या देती है जो योजना नहीं दे सकती</h2>
+<p>कार्रवाई शुरू करते ही पता चलता है क्या अपेक्षा से कठिन था, क्या आसान था, क्या बदलना है, कौन-सा डर बढ़ा-चढ़ाकर था, और कौन-सा कौशल अभी विकसित करना है।</p>
+<p>यह जानकारी एक और घंटे की पूर्ण पहली कोशिश की कल्पना से अधिक मूल्यवान हो सकती है।</p>
+<p>करना आपको काम के बारे में प्रमाण देता है और अपने बारे में भी।</p>
+<p>आप पा सकते हैं: <em>मैं घबराया था, फिर भी संभाला। सब नहीं जानता था, फिर भी सीखा। पहला संस्करण खराब था, दूसरा बेहतर हुआ।</em></p>
+<p>यही तरह क्षमता कल्पना के बजाय अनुभव में जमीन पकड़ती है।</p>
+<div class="story-box">
+  <h4>“अभी अच्छा नहीं” और “अच्छा नहीं” में फर्क</h4>
+  <p>एक शुरुआती लेखक कमजोर पहला पन्ना लिखकर कहता है, “मैं लेखक नहीं हूँ।” दूसरा वही कमजोर पन्ना लिखकर कहता है, “अधिक सीखने से पहले मेरा पहला पन्ना ऐसा दिखता है।”</p>
+  <p>पहला व्यक्ति शुरुआती प्रदर्शन को पहचान बना देता है। दूसरा उसे जानकारी मानता है।</p>
+  <p>दोनों निराश हो सकते हैं। लेकिन केवल एक व्यक्ति सुधार के लिए आवश्यक प्रतिक्रिया लेते रहना जारी रखता है।</p>
+</div>
+<h2>6. कठिन दिनों में दो-प्रतिशत संस्करण अपनाएँ</h2>
+<p>कुछ दिनों पूरी दिनचर्या आसान लगेगी। दूसरे दिनों छोटा प्रयास भी कठिन लग सकता है।</p>
+<p>यहीं दो-प्रतिशत संस्करण उपयोगी होता है।</p>
+<p>कठिन दिन पर पूरी दिनचर्या की माँग न करें। निरंतरता बचाएँ।</p>
+<p>एक सचेत साँस। एक नकारात्मक विचार रोकना। जवाब देने से पहले एक क्षण की जागरूकता। एक वाक्य लिखना। तय किए गए पूर्ण घंटे की जगह पाँच मिनट काम।</p>
+<p>दो-प्रतिशत संस्करण यह दिखावा नहीं कि छोटा प्रयास पूर्ण सत्र के बराबर है। उसका उद्देश्य अभ्यास से संबंध जीवित रखना है।</p>
+<p>आप खुद से कह रहे हैं: <em>कठिन दिन पर भी मैं लौटता हूँ।</em></p>
+<h2>7. एक दिन छूटना घटना है, पहचान नहीं</h2>
+<p>एक दिन छूट जाए तो अगले दिन लौटें।</p>
+<p>एक छूटा अभ्यास नई पहचान मत बनाइए: <em>मैं हमेशा असफल होता हूँ। मैं कभी निरंतर नहीं रह सकता। मेरी दिनचर्या खराब हो गई।</em></p>
+<p>ये वाक्य छूटे दिन से अधिक नुकसान कर सकते हैं।</p>
+<p>एक दिन छूटना घटना है। बार-बार छोड़ना पैटर्न है। दोनों को एक न मानें।</p>
+<p>लौटें।</p>
+<p>लौटने की क्षमता भी वही कौशल है जिसे आप बना रहे हैं।</p><div class="practice-box">
+  <h4>व्यावहारिक अभ्यास — बर्तन बनाते रहिए</h4>
+  <p><strong>एक अभ्यास चुनें।</strong> इतना स्पष्ट कि आपको पता रहे आपने किया या नहीं।</p>
+  <p><strong>शुरुआत की बाधा कम करें।</strong> कठिन दिन के लिए वह सबसे छोटा रूप तय करें जो आपको अभ्यास से जोड़े रखे।</p>
+  <p><strong>पूर्ण तैयारी से पहले कार्रवाई करें।</strong> पहली कोशिश को जानकारी पैदा करने दें।</p>
+  <p><strong>प्रतिक्रिया देखें।</strong> पूछें—कार्रवाई ने क्या सिखाया जो योजना नहीं सिखा सकती थी?</p>
+  <p><strong>गिरावट की अपेक्षा रखें।</strong> नयापन खत्म हो तो तुरंत तरीका बदलने के बजाय उस चरण को पहचानें।</p>
+  <p><strong>छूटने के बाद जल्दी लौटें।</strong> एक टूटे दिन के चारों ओर कहानी न बनाएँ।</p>
+</div>
+<div class="reflection-box"><h4>चिंतन के प्रश्न</h4><ol>
+<li>जीवन के किस हिस्से में पहला उपयोगी कदम लेने से पहले तैयार महसूस होने का इंतज़ार कर रहे हैं?</li>
+<li>कौन-सी तैयारी चुपचाप करने की जगह लेने लगी है?</li>
+<li>आज की एक अपूर्ण पहली कोशिश कैसी दिखेगी?</li>
+<li>कठिन दिन के लिए आपका दो-प्रतिशत संस्करण क्या है?</li>
+<li>कौन-सा अभ्यास आपने मुख्यतः इसलिए छोड़ दिया क्योंकि वह नया महसूस होना बंद हो गया?</li>
+<li>एक दिन छूटने को आप घटना मानते हैं या पहचान का प्रमाण?</li>
+<li>यदि आप अभी कार्रवाई करें तो वास्तविकता कौन-सी प्रतिक्रिया दे सकती है?</li>
+</ol></div>
+<div class="chapter-summary"><h4>अध्याय सार — मुख्य बातें</h4><ul>
+<li>पूर्णतावाद कई बार बचाव का सम्मानजनक रूप बन जाता है।</li>
+<li>गुणवत्ता अक्सर दोहराई हुई अपूर्ण कोशिशों और उनसे मिलने वाली प्रतिक्रिया से बढ़ती है।</li>
+<li>आंतरिक अभ्यास भी पूर्ण अवस्था का इंतज़ार करने से नहीं, दोहराव से सुधरते हैं।</li>
+<li>अभ्यास का साधारण हो जाना उसका मूल्य खत्म होने का संकेत नहीं; यही अक्सर उसके जीवन का हिस्सा बनने का तरीका है।</li>
+<li>योजना कार्रवाई का समर्थन कर सकती है, लेकिन स्थायी रूप से उसकी जगह नहीं ले सकती।</li>
+<li>दो-प्रतिशत संस्करण कठिन दिनों में निरंतरता बचाता है, बिना छोटा प्रयास पूर्ण सत्र मानने के।</li>
+<li>एक दिन छूटना घटना है; महत्त्वपूर्ण कौशल है छूटने को पैटर्न बनने से पहले लौटना।</li>
+<li>तैयार होने का इंतज़ार करने से अधिक, करके हम तैयार होते जाते हैं।</li>
+</ul></div>
+<div class="conditioning-section"><h2>अभ्यास-वाक्य</h2><p>इनका उपयोग पूर्ण इरादे के बजाय उपयोगी दोहराव चुनने की याद के रूप में करें।</p><ul>
+<li>आज अपूर्ण रूप से उपस्थित होना, कल की पूर्ण परिस्थितियों की प्रतीक्षा से अधिक उपयोगी है।</li>
+<li>गुणवत्ता अक्सर बार-बार करने से बढ़ती है।</li>
+<li>मुझे शुरुआत में खराब करके सीखने की अनुमति है।</li>
+<li>हर दोहराव से पहले प्रेरणा जरूरी नहीं; कभी कार्रवाई पहले आती है।</li>
+<li>अभ्यास का साधारण हो जाना उसका मूल्य खत्म होना नहीं है।</li>
+<li>साधारण होना ही अक्सर अभ्यास के जीवन का हिस्सा बनने का तरीका है।</li>
+<li>कठिन दिनों में सबसे छोटा उपयोगी रूप चुनकर निरंतरता बचाएँ।</li>
+<li>एक साँस। एक रोक। एक कार्रवाई। एक वापसी।</li>
+<li>एक दिन छूटे तो फिर शुरू करें। उस छूटने के चारों ओर कहानी न बनाएँ।</li>
+<li>हर वास्तविक दोहराव प्रतिक्रिया देता है।</li>
+<li>हर उपयोगी कार्रवाई प्रमाण देती है।</li>
+<li>हर वापसी लौटने की आदत मजबूत करती है।</li>
+<li>मैं तैयार होने का इंतज़ार नहीं कर रहा; करके तैयार हो रहा हूँ।</li>
+<li>बर्तन बनाते रहिए।</li>
+</ul></div>
+<h2>8. अंतिम विचार</h2>
+<p>शुरू करने के लिए पूर्ण मानसिक अवस्था की जरूरत नहीं है। आप अपूर्ण रूप से शुरू करते हैं, और अधिक उपयोगी मानसिक अवस्था शुरुआत करते-करते विकसित होती है।</p>
+<p>जो लोग कुशल बनते हैं वे अपूर्ण कोशिशों से बचते नहीं; उन्हें जमा करते हैं, उनसे सीखते हैं और उन्हीं के माध्यम से सुधारते हैं।</p>
+<p>अगला बर्तन बनाइए। उससे सीखिए। फिर एक और बनाइए।</p>
+<div class="nav-links"><span><a href="chapter-05-rewiring-subconscious.html">← अध्याय 5: अवचेतन को नया रूप देना</a></span><span><a href="chapter-07-physiology-of-positivity.html">अध्याय 7: सकारात्मकता की शारीरिक प्रक्रिया →</a></span></div>
+</div></body>
+</html>

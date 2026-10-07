@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+
+<html lang="hi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>प्रस्तावना - प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title><style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figure img { max-width: 100%; border-radius: 6px; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #e8d5b7, #d4b896); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #6b4c28; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style></head><body><div class="page-wrapper">
+<div class="book-header">
+  <div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+  <div class="chapter-number">प्रस्तावना</div>
+  <div class="chapter-title">प्रैक्टिसिंग हैप्पीनेस</div>
+  <div class="chapter-subtitle">सच्चे और टिकाऊ आनंद से भरे जीवन के लिए अपने मन को नए ढंग से प्रशिक्षित करना</div>
+</div>
+<p><strong>स्वागत है।</strong></p>
+<p>आप जो पढ़ने जा रहे हैं, वह खुशी पर कोई व्याख्यान नहीं है। यह खुशी को अपने जीवन में विकसित करने की एक व्यावहारिक मार्गदर्शिका है।</p>
+<p>हममें से अधिकांश लोगों ने, बिना सचेत रूप से ऐसा चुने, यह मानना सीख लिया है कि खुशी एक ऐसी चीज़ है जो अपने आप हमारे जीवन में आती है—कुछ ऐसा, जो किसी दिन हमें मिल जाएगा। जब चीज़ें बेहतर होंगी। जब कोई समस्या हल हो जाएगी। जब हम कुछ हासिल कर लेंगे। जब जीवन आसान हो जाएगा।</p>
+<p>लक्ष्य महत्त्व रखते हैं। स्वास्थ्य महत्त्व रखता है। पैसा महत्त्व रखता है। रिश्ते महत्त्व रखते हैं। अपनी परिस्थितियों को बेहतर बनाना महत्त्व रखता है।</p>
+<p>लेकिन समस्या तब शुरू होती है, जब हम चुपचाप अपनी पूरी आंतरिक भलाई को उन चीज़ों के सुधरने तक टाल देते हैं। एक लक्ष्य पूरा होता है और दूसरा सामने आ जाता है। एक समस्या सुलझती है और दूसरी उसकी जगह ले लेती है। मन एक नई अपेक्षा, एक नई शर्त, एक नया <em>‘जब’</em> बना लेता है।</p>
+<p>लेकिन लक्ष्य पूरी कहानी का केवल एक हिस्सा हैं। कभी-कभी जीवन काफी ठीक होता है, फिर भी मन को शायद ही चैन मिलता है। वह चिंता करता है, संदेह करता है, आलोचना करता है, तुलना करता है, टालता है और कुछ गलत होने से पहले ही कल्पना करने लगता है कि क्या गलत हो सकता है।</p>
+<div class="insight-pull"><strong>परिचित होना, सत्य होना नहीं है।</strong></div>
+<p>कभी भीतर की आवाज़ कहती है: <em>मैं पर्याप्त अच्छा नहीं हूँ। मुझमें आत्मविश्वास नहीं है। मैं पर्याप्त आकर्षक नहीं हूँ। मैं बहुत छोटा हूँ। मैं बहुत बूढ़ा हूँ। मैं योग्य नहीं हूँ। मेरे जैसे लोग यह नहीं कर सकते।</em></p>
+<p>इनमें से बहुत-से विचार हमने उन्हें कभी परखने से भी पहले सीख लिए थे—माता-पिता, शिक्षक, रिश्तेदार, मित्र, संस्कृति, दर्दनाक अनुभव, या अपनी ही किसी व्याख्या को बार-बार दोहराते रहने से। दोहराव किसी सीखे हुए विचार को इतना परिचित बना सकता है कि वह सत्य जैसा लगने लगे।</p>
+<h2>आज की क्षमता स्थायी सीमा नहीं है</h2>
+<p>कल्पना कीजिए कि आप किसी प्रशिक्षित भारोत्तोलक को सौ किलो वजन उठाते देखते हैं और सोचते हैं, <em>मैं यह कभी नहीं कर सकता।</em> असल में शायद केवल इतना सत्य है: <strong>मैं आज यह वजन नहीं उठा सकता।</strong> यह कहने से बहुत अलग है कि मैं कभी इतना सक्षम बन ही नहीं सकता।</p>
+<p>ताकत बनाई जाती है—दोहराव दर दोहराव, छोटे वजन से शुरुआत करके, असहज कोशिशों, कमजोर दिनों और लगातार अभ्यास के साथ। आत्मविश्वास, शांति, संभलने की क्षमता और संदेह के बावजूद कार्रवाई करना भी अभ्यास से मजबूत हो सकते हैं।</p>
+<h2>विचार दिशा देता है, कार्रवाई प्रमाण देती है</h2>
+<p>यह पुस्तक आपसे यह नहीं कहती कि आप कुछ किए बिना बैठे रहें और दोहराते रहें, <em>मैं कर सकता हूँ।</em> रचनात्मक विचार महत्त्व रखता है, लेकिन कार्रवाई मन को प्रमाण देती है।</p>
+<p>यदि आप आत्मविश्वास चाहते हैं, तो आत्मविश्वासी विचार का अभ्यास करें और फिर उससे मेल खाती एक छोटी कार्रवाई करें। फोन करें। प्रश्न पूछें। काम शुरू करें। आवाज़ पूरी तरह स्थिर न हो, तब भी बोलें।</p>
+<div class="chapter-summary"><h4>एक सरल कार्यशील मॉडल</h4><ul>
+<li>विचार दिशा दिखाता है।</li><li>कार्रवाई उसे प्रमाण देती है।</li><li>दोहराव उसे भीतर जगह बनाने में मदद करता है।</li>
+</ul></div>
+<h2>अभ्यास का फैसला बहुत जल्दी मत कीजिए</h2>
+<p>लोग कुछ सप्ताह ध्यान करते हैं, थोड़े समय कृतज्ञता का अभ्यास करते हैं या अपनी भीतर की भाषा बदलने की कोशिश करते हैं। फिर पुराने पैटर्न लौट आते हैं और वे निष्कर्ष निकालते हैं: <em>यह मेरे लिए काम नहीं करता।</em></p>
+<p>लेकिन थोड़े समय तैरना सीखकर, पानी में संघर्ष करके यह तय कर लेना कि तैरना ही आपके लिए काम नहीं करता—शायद जल्दबाज़ी होगी। कौशल को बस अधिक समय चाहिए हो सकता है। चिंता, संदेह, आत्म-आलोचना और टालने की कुछ आदतों का अभ्यास दशकों से होता आया है। नए पैटर्न भी इतना दोहराव पाने के अधिकारी हैं कि वे परिचित बन सकें।</p>
+<p>खुशी एक कौशल है। किसी भी कौशल की तरह इसकी शुरुआत प्रयास से होती है। अभ्यास के साथ यह आसान होती है, निरंतरता के साथ अधिक स्वाभाविक होती है, और समय के साथ आपके व्यक्तित्व का हिस्सा बन सकती है।</p>
+<h2>शुरू करने से पहले</h2>
+<p>शुरू करने के लिए आपको अलग परिस्थितियों की आवश्यकता नहीं है। पूरी तरह तैयार महसूस करने की आवश्यकता नहीं है। इंतज़ार करने की आवश्यकता नहीं है।</p>
+<p>अभ्यास ठीक वहीं से शुरू होता है जहाँ आप हैं—अभी, इसी क्षण, इसी साँस के साथ।</p>
+<p>और पहले अध्याय से पहले एक आधार को साफ़ देखना उपयोगी है: <strong>आपके रोज़मर्रा के आंतरिक अनुभव पर आपकी सोच से अधिक प्रभाव है।</strong></p>
+<div class="nav-links">
+  <span><a href="index.html">← विषय-सूची</a></span>
+  <span><a href="chapter-00a-you-have-more-influence.html">आधार: आपके पास आपकी सोच से अधिक प्रभाव है →</a></span>
+</div>
+<p style="text-align:center;font-size:13px;color:#aaa;margin-top:50px;padding-top:20px;border-top:1px solid #e0d4c0;">&copy; 2026 Pawan Joshi. सर्वाधिकार सुरक्षित। | <a href="index.html" style="color:#c8a96e;">विषय-सूची</a></p>
+</div></body></html>

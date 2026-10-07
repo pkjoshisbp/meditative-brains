@@ -1,82 +1,95 @@
-<div>
-@section('title', 'Audio Generator')
-
-@section('content_header')
-    <h1>TTS Audio Generator</h1>
-@stop
-
-@section('content')
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <!-- Flash Messages -->
-            @if (session()->has('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert">
-                        <span>&times;</span>
-                    </button>
-                </div>
-            @endif
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h3 mb-0">TTS Audio Generator</h1>
+    </div>
+    @if (session()->has('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> {{ session('success') }}
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    @endif
 
-            @if (session()->has('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
-                    <button type="button" class="close" data-dismiss="alert">
-                        <span>&times;</span>
-                    </button>
-                </div>
-            @endif
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    @endif
 
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="fas fa-volume-up"></i> Generate TTS Audio
-                    </h3>
-                    <div class="card-tools">
-                        <button class="btn btn-secondary btn-sm" wire:click="resetForm">
-                            <i class="fas fa-redo"></i> Reset Form
-                        </button>
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            Please correct the highlighted field(s) before generating audio.
+            <ul class="mb-0 mt-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="card card-primary card-outline">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-volume-up"></i> Generate Custom TTS Audio
+            </h3>
+            <div class="card-tools">
+                <button type="button" class="btn btn-secondary btn-sm" wire:click="resetForm">
+                    <i class="fas fa-redo"></i> Reset Form
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Category / Label</label>
+                            <input type="text"
+                                   wire:model="category"
+                                   class="form-control"
+                                   placeholder="e.g. Facebook ad, Book preview, Happiness promo">
+                            <small class="form-text text-muted">
+                                Free text only — use any label that helps you identify this clip later.
+                            </small>
+                            @error('category') <span class="text-danger">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>TTS Engine</label>
+                            <select wire:model.live="engine" class="form-control">
+                                <option value="azure">Azure TTS</option>
+                                <option value="vits">VITS Local</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
-                <div class="card-body">
-                    <form wire:submit.prevent="generateAudio">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="category">Category</label>
-                                    <input type="text" wire:model="category" class="form-control" 
-                                           id="category" placeholder="e.g. affirmations, motivation">
-                                    @error('category') <span class="text-danger">{{ $message }}</span> @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="engine">TTS Engine</label>
-                                    <select wire:model.live="engine" class="form-control" id="engine">
-                                        <option value="azure">Azure TTS</option>
-                                        <option value="vits">VITS Local</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
 
+                <div class="card card-secondary card-outline mb-3">
+                    <div class="card-header py-2">
+                        <h3 class="card-title"><i class="fas fa-microphone-alt"></i> Voice Settings</h3>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="language">Language</label>
-                                    <select wire:model.live="language" class="form-control" id="language">
+                            <div class="col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="mb-1 small font-weight-bold">Language</label>
+                                    <select wire:model.live="language" class="form-control form-control-sm">
                                         @foreach ($languages as $lang)
                                             <option value="{{ $lang }}">{{ $lang }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="speaker">Speaker Voice</label>
-                                    <select wire:model="speaker" class="form-control" id="speaker">
-                                        @foreach ($speakersByLanguage[$language] ?? [] as $spk)
+
+                            <div class="col-md-9">
+                                <div class="form-group mb-2">
+                                    <label class="mb-1 small font-weight-bold">Speaker Voice</label>
+                                    <select wire:model.live="speaker" class="form-control form-control-sm">
+                                        @foreach ($speakers as $spk)
                                             <option value="{{ $spk }}">{{ $spk }}</option>
                                         @endforeach
                                     </select>
@@ -84,164 +97,264 @@
                             </div>
                         </div>
 
-                        <!-- Prosody Controls -->
-                        <div class="card mb-3">
-                            <div class="card-header">
-                                <h6 class="card-title mb-0">
-                                    <i class="fas fa-sliders-h"></i> Voice Settings
-                                </h6>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="prosodyRate">Speech Rate</label>
-                                            <select wire:model="prosodyRate" class="form-control" id="prosodyRate">
-                                                <option value="x-slow">Extra Slow</option>
-                                                <option value="slow">Slow</option>
-                                                <option value="medium">Medium</option>
-                                                <option value="fast">Fast</option>
-                                                <option value="x-fast">Extra Fast</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="prosodyPitch">Pitch</label>
-                                            <select wire:model="prosodyPitch" class="form-control" id="prosodyPitch">
-                                                <option value="x-low">Extra Low</option>
-                                                <option value="low">Low</option>
-                                                <option value="medium">Medium</option>
-                                                <option value="high">High</option>
-                                                <option value="x-high">Extra High</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="prosodyVolume">Volume</label>
-                                            <select wire:model="prosodyVolume" class="form-control" id="prosodyVolume">
-                                                <option value="silent">Silent</option>
-                                                <option value="x-soft">Extra Soft</option>
-                                                <option value="soft">Soft</option>
-                                                <option value="medium">Medium</option>
-                                                <option value="loud">Loud</option>
-                                                <option value="x-loud">Extra Loud</option>
-                                            </select>
-                                        </div>
-                                    </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="mb-1 small font-weight-bold">Rate</label>
+                                    <select wire:model.live="prosodyRate" class="form-control form-control-sm">
+                                        <option value="default">Default</option>
+                                        <option value="x-slow">X-Slow</option>
+                                        <option value="slow">Slow</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="fast">Fast</option>
+                                        <option value="x-fast">X-Fast</option>
+                                        <option value="85%">85% Speed</option>
+                                        <option value="90%">90% Speed</option>
+                                        <option value="95%">95% Speed</option>
+                                        <option value="105%">105% Speed</option>
+                                        <option value="110%">110% Speed</option>
+                                        <option value="120%">120% Speed</option>
+                                        <option value="130%">130% Speed</option>
+                                        <option value="custom">Custom…</option>
+                                    </select>
+                                    @if($prosodyRate === 'custom')
+                                        <input type="text"
+                                               wire:model="customRate"
+                                               class="form-control form-control-sm mt-1"
+                                               placeholder="e.g. 97%">
+                                    @endif
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Background Music -->
-                        <div class="card mb-3">
-                            <div class="card-header">
-                                <h6 class="card-title mb-0">
-                                    <i class="fas fa-music"></i> Background Music
-                                </h6>
+                            <div class="col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="mb-1 small font-weight-bold">Pitch</label>
+                                    <select wire:model.live="prosodyPitch" class="form-control form-control-sm">
+                                        <option value="default">Default</option>
+                                        <option value="x-low">X-Low</option>
+                                        <option value="low">Low</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="x-high">X-High</option>
+                                        <option value="+5Hz">+5Hz</option>
+                                        <option value="+10Hz">+10Hz</option>
+                                        <option value="-5Hz">-5Hz</option>
+                                        <option value="-10Hz">-10Hz</option>
+                                        <option value="custom">Custom…</option>
+                                    </select>
+                                    @if($prosodyPitch === 'custom')
+                                        <input type="text"
+                                               wire:model="customPitch"
+                                               class="form-control form-control-sm mt-1"
+                                               placeholder="e.g. +5Hz">
+                                    @endif
+                                </div>
                             </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" wire:model.live="backgroundMusic" id="backgroundMusic">
-                                            <label class="form-check-label" for="backgroundMusic">
-                                                Enable Background Music
-                                            </label>
-                                        </div>
-                                    </div>
-                                    @if($backgroundMusic)
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="musicVolume">Music Volume</label>
-                                                <input type="range" wire:model="musicVolume" class="form-control-range" 
-                                                       id="musicVolume" min="0" max="1" step="0.1">
-                                                <small class="form-text text-muted">Current: {{ $musicVolume }}</small>
-                                            </div>
-                                        </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="mb-1 small font-weight-bold">Volume</label>
+                                    <select wire:model.live="prosodyVolume" class="form-control form-control-sm">
+                                        <option value="default">Default</option>
+                                        <option value="silent">Silent</option>
+                                        <option value="x-soft">X-Soft</option>
+                                        <option value="soft">Soft</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="loud">Loud</option>
+                                        <option value="x-loud">X-Loud</option>
+                                        <option value="80%">80% Volume</option>
+                                        <option value="90%">90% Volume</option>
+                                        <option value="110%">110% Volume</option>
+                                        <option value="120%">120% Volume</option>
+                                        <option value="130%">130% Volume</option>
+                                        <option value="custom">Custom…</option>
+                                    </select>
+                                    @if($prosodyVolume === 'custom')
+                                        <input type="text"
+                                               wire:model="customVolume"
+                                               class="form-control form-control-sm mt-1"
+                                               placeholder="e.g. 105%">
                                     @endif
                                 </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="messages">Text Content</label>
-                            <textarea wire:model="messages" class="form-control" id="messages" rows="6" 
-                                      placeholder="Enter the text you want to convert to speech..."></textarea>
-                            @error('messages') <span class="text-danger">{{ $message }}</span> @enderror
-                            <small class="form-text text-muted">
-                                Enter the text that will be converted to speech. Line breaks will be respected for natural pauses.
-                            </small>
-                        </div>
-
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-primary btn-lg" 
-                                    {{ $isGenerating ? 'disabled' : '' }}>
-                                @if($isGenerating)
-                                    <i class="fas fa-spinner fa-spin"></i> Generating Audio...
-                                @else
-                                    <i class="fas fa-microphone"></i> Generate Audio
+                        @if (!empty($availableStyles) || !empty($availableRoles))
+                            <div class="row mt-1">
+                                @if (!empty($availableStyles))
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="mb-1 small font-weight-bold">Speaking Style</label>
+                                            <select wire:model="speakerStyle" class="form-control form-control-sm">
+                                                <option value="">— default —</option>
+                                                @foreach ($availableStyles as $style)
+                                                    <option value="{{ $style }}">{{ ucfirst($style) }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
                                 @endif
-                            </button>
-                        </div>
-                    </form>
+
+                                @if (!empty($availableRoles))
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="mb-1 small font-weight-bold">Role</label>
+                                            <select wire:model="speakerPersonality" class="form-control form-control-sm">
+                                                <option value="">— default —</option>
+                                                @foreach ($availableRoles as $role)
+                                                    <option value="{{ $role }}">{{ $role }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+
+                        @if (!empty($tailoredScenarios) || !empty($voicePersonalities))
+                            <div class="callout callout-info py-2 px-3 mt-2 mb-0">
+                                @if (!empty($tailoredScenarios))
+                                    <div><strong>Best suited for:</strong> {{ implode(', ', $tailoredScenarios) }}</div>
+                                @endif
+                                @if (!empty($voicePersonalities))
+                                    <div><strong>Voice character:</strong> {{ implode(', ', $voicePersonalities) }}</div>
+                                @endif
+                                <small class="text-muted">These are Azure voice descriptors, not selectable speaking controls.</small>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="mb-0">Audio Text / SSML Markup</label>
+                        <small class="text-muted">Same custom syntax as Audiobook Generator</small>
+                    </div>
+
+                    <textarea wire:model="audioText"
+                              class="form-control"
+                              rows="14"
+                              spellcheck="true"
+                              placeholder="Enter normal text or audiobook-style markup here..."></textarea>
+
+                    @error('audioText') <span class="text-danger">{{ $message }}</span> @enderror
+
+                    <small class="form-text text-muted">
+                        Supported examples:
+                        <code>[pause:500]</code>,
+                        <code>[silence:1000]</code>,
+                        <code>[rate:90%]slower phrase[/rate]</code>,
+                        <code>[pitch:+5Hz]text[/pitch]</code>,
+                        <code>[volume:110%]text[/volume]</code>,
+                        <code>**strong emphasis**</code>.
+                        The complete textarea is generated as one audio clip; line breaks are preserved.
+                    </small>
+                </div>
+
+                <button type="button"
+                        wire:click="generateAudio"
+                        wire:loading.attr="disabled"
+                        wire:target="generateAudio"
+                        class="btn btn-primary btn-lg">
+                    <span wire:loading.remove wire:target="generateAudio">
+                        <i class="fas fa-microphone"></i> Generate Audio
+                    </span>
+                    <span wire:loading wire:target="generateAudio">
+                        <i class="fas fa-spinner fa-spin"></i> Generating Audio...
+                    </span>
+                </button>
+
+                <div wire:loading wire:target="generateAudio" class="alert alert-info mt-3 mb-0">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Sending the text to the selected TTS voice and generating the audio file. Please keep this page open.
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Generation Result -->
-            @if($generationResult)
-                <div class="card mt-4">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <i class="fas fa-check-circle text-success"></i> Audio Generated Successfully
-                        </h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-8">
-                                <h5>Generation Details:</h5>
-                                <ul class="list-unstyled">
-                                    <li><strong>Category:</strong> {{ $category }}</li>
-                                    <li><strong>Language:</strong> {{ $language }}</li>
-                                    <li><strong>Speaker:</strong> {{ $speaker }}</li>
-                                    <li><strong>Engine:</strong> {{ strtoupper($engine) }}</li>
-                                    @if(isset($generationResult['duration']))
-                                        <li><strong>Duration:</strong> {{ $generationResult['duration'] }}s</li>
-                                    @endif
-                                    @if(isset($generationResult['fileSize']))
-                                        <li><strong>File Size:</strong> {{ round($generationResult['fileSize'] / 1024, 2) }} KB</li>
-                                    @endif
-                                </ul>
-                            </div>
-                            <div class="col-md-4 text-right">
-                                @if(isset($generationResult['audioUrl']))
-                                    <a href="https://mentalfitness.store:3001{{ $generationResult['audioUrl'] }}" 
-                                       target="_blank" class="btn btn-success">
-                                        <i class="fas fa-download"></i> Download Audio
-                                    </a>
-                                    <br><br>
-                                    <audio controls class="w-100">
-                                        <source src="https://mentalfitness.store:3001{{ $generationResult['audioUrl'] }}" type="audio/mpeg">
-                                        Your browser does not support the audio element.
-                                    </audio>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
+    <div class="card card-success card-outline mt-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i> Generated Audio Clips
+            </h3>
+            <div class="card-tools">
+                <span class="badge badge-success">{{ $clips->count() }} shown</span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            @if($clips->isEmpty())
+                <div class="p-4 text-center text-muted">
+                    <i class="fas fa-music fa-2x mb-2"></i>
+                    <div>No generated audio clips yet.</div>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="min-width:170px;">Label / Created</th>
+                                <th style="min-width:260px;">Voice & Settings</th>
+                                <th style="min-width:320px;">Text</th>
+                                <th style="min-width:330px;">Play / Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($clips as $clip)
+                                <tr wire:key="tts-audio-clip-{{ $clip->id }}">
+                                    <td>
+                                        <strong>{{ $clip->category ?: 'Custom audio' }}</strong>
+                                        <div class="small text-muted">#{{ $clip->id }}</div>
+                                        <div class="small text-muted">{{ optional($clip->created_at)->format('d M Y, h:i A') }}</div>
+                                    </td>
+                                    <td>
+                                        <div><strong>{{ $clip->language }}</strong> · {{ $clip->speaker }}</div>
+                                        @if($clip->speaker_style)
+                                            <div class="small"><strong>Style:</strong> {{ $clip->speaker_style }}</div>
+                                        @endif
+                                        @if($clip->speaker_personality)
+                                            <div class="small"><strong>Role:</strong> {{ $clip->speaker_personality }}</div>
+                                        @endif
+                                        <div class="small text-muted">
+                                            Rate {{ $clip->prosody_rate ?: 'default' }}
+                                            · Pitch {{ $clip->prosody_pitch ?: 'default' }}
+                                            · Volume {{ $clip->prosody_volume ?: 'default' }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div style="white-space:pre-wrap; max-height:95px; overflow:auto;">{{ \Illuminate\Support\Str::limit($clip->text_content, 300) }}</div>
+                                    </td>
+                                    <td>
+                                        <audio controls preload="none" class="w-100 mb-2">
+                                            <source src="{{ route('admin.tts.audio-clips.stream', $clip) }}" type="audio/mp4">
+                                            Your browser does not support audio playback.
+                                        </audio>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ route('admin.tts.audio-clips.download', $clip) }}"
+                                               class="btn btn-success">
+                                                <i class="fas fa-download"></i> Download
+                                            </a>
+                                            <button type="button"
+                                                    wire:click="deleteClip({{ $clip->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="deleteClip({{ $clip->id }})"
+                                                    wire:confirm="Delete this generated audio clip? This cannot be undone."
+                                                    class="btn btn-outline-danger">
+                                                <span wire:loading.remove wire:target="deleteClip({{ $clip->id }})">
+                                                    <i class="fas fa-trash"></i> Delete
+                                                </span>
+                                                <span wire:loading wire:target="deleteClip({{ $clip->id }})">
+                                                    <i class="fas fa-spinner fa-spin"></i>
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             @endif
         </div>
     </div>
-</div>
-@stop
-
-@section('js')
-<script>
-// Auto-hide alerts after 5 seconds
-setTimeout(function() {
-    $('.alert').fadeOut();
-}, 5000);
-</script>
-@stop
 </div>

@@ -346,5 +346,6 @@
     document.head.appendChild(script);
 })();
 </script>
+@include('partials.marketing-tracking')
 </body>
 </html>

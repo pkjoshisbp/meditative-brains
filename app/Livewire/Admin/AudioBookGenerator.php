@@ -4,7 +4,6 @@ namespace App\Livewire\Admin;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +13,7 @@ use App\Services\AudiobookChapterChunkService;
 use App\Services\BackgroundMusicService;
 use App\Services\TtsAudioGeneratorService;
 use App\Services\AudioSecurityService;
+use App\Services\AzureVoiceCatalogService;
 use App\WebSocket\TtsWebSocketServer;
 
 class AudioBookGenerator extends Component
@@ -71,10 +71,12 @@ class AudioBookGenerator extends Component
     public array $languages               = [];
     public array $speakers                = [];
     public array $availableStyles         = [];
-    public string $expressionStyle        = '';
-    public array $availableExpressionStyles = [];
-    public array $availablePersonalities  = [];
+    public string $expressionStyle        = ''; // legacy DB field; no longer exposed as a control
+    public array $availableRoles          = [];
+    public array $voicePersonalities      = [];
+    public array $tailoredScenarios       = [];
     public array $savedBooks              = []; // list for load dropdown
+    public array $selectedVariantIds      = []; // bulk actions in saved-variant table
     public string $previewChapterNumber   = '';
     public string $customPreviewAudioPath = '';
     public string $customPreviewAudioUrl  = '';
@@ -157,52 +159,49 @@ class AudioBookGenerator extends Component
 
     private function loadVoices(): void
     {
-        $path = config_path('azure-voices.json');
-        if (!file_exists($path)) {
-            return;
+        $catalog = app(AzureVoiceCatalogService::class);
+        $this->languages = $catalog->languages();
+
+        if (!in_array($this->language, $this->languages, true) && !empty($this->languages)) {
+            $this->language = $this->languages[0];
         }
-        $voices = collect(json_decode(file_get_contents($path), true) ?? []);
-        $this->languages = $voices->pluck('Locale')->unique()->sort()->values()->toArray();
-        $this->refreshSpeakers($voices);
+
+        $this->refreshSpeakers();
     }
 
-    private function refreshSpeakers(?Collection $voices = null): void
+    private function refreshSpeakers(): void
     {
-        if ($voices === null) {
-            $path = config_path('azure-voices.json');
-            if (!file_exists($path)) return;
-            $voices = collect(json_decode(file_get_contents($path), true) ?? []);
-        }
+        $catalog = app(AzureVoiceCatalogService::class);
+        $this->speakers = $catalog->speakerNamesForLanguage($this->language);
 
-        $lang = $this->language;
-
-        // Include voices whose primary locale matches OR whose SecondaryLocaleList contains the language
-        $filtered = $voices->filter(function ($v) use ($lang) {
-            if (($v['Locale'] ?? '') === $lang) return true;
-            return in_array($lang, $v['SecondaryLocaleList'] ?? []);
-        });
-
-        $this->speakers = $filtered->pluck('ShortName')->values()->toArray();
-
-        if (!in_array($this->speaker, $this->speakers) && !empty($this->speakers)) {
+        if (!in_array($this->speaker, $this->speakers, true) && !empty($this->speakers)) {
             $this->speaker = $this->speakers[0];
         }
 
-        $voice = $filtered->firstWhere('ShortName', $this->speaker);
-        $this->availableStyles = $voice['StyleList'] ?? [];
-        if (!in_array($this->speakerStyle, $this->availableStyles)) {
+        $this->refreshVoiceMetadata();
+    }
+
+    private function refreshVoiceMetadata(): void
+    {
+        $meta = app(AzureVoiceCatalogService::class)->metadata($this->language, $this->speaker);
+
+        $this->availableStyles = $meta['styles'];
+        if (!in_array($this->speakerStyle, $this->availableStyles, true)) {
             $this->speakerStyle = '';
         }
-        $this->availableExpressionStyles = $voice['VoiceTag']['TailoredScenarios'] ?? [];
-        if (!in_array($this->expressionStyle, $this->availableExpressionStyles)) {
-            $this->expressionStyle = $this->availableExpressionStyles[0] ?? '';
-        }
-        // Personalities
-        $personalities = $voice['VoiceTag']['VoicePersonalities'] ?? ($voice['RolePlayList'] ?? []);
-        $this->availablePersonalities = $personalities;
-        if (!in_array($this->speakerPersonality, $this->availablePersonalities)) {
+
+        // RolePlayList contains genuine selectable SSML roles.
+        $this->availableRoles = $meta['roles'];
+        if (!in_array($this->speakerPersonality, $this->availableRoles, true)) {
             $this->speakerPersonality = '';
         }
+
+        // Azure catalogue descriptors shown as information only.
+        $this->voicePersonalities = $meta['personalities'];
+        $this->tailoredScenarios = $meta['scenarios'];
+
+        // TailoredScenarios are not SSML styles, so do not persist/use them as one.
+        $this->expressionStyle = '';
     }
 
     public function updatedLanguage(): void
@@ -212,28 +211,7 @@ class AudioBookGenerator extends Component
 
     public function updatedSpeaker(): void
     {
-        $path = config_path('azure-voices.json');
-        if (!file_exists($path)) return;
-        $voices = collect(json_decode(file_get_contents($path), true) ?? []);
-        $lang   = $this->language;
-        $voices = $voices->filter(fn($v) =>
-            ($v['Locale'] ?? '') === $lang ||
-            in_array($lang, $v['SecondaryLocaleList'] ?? [])
-        );
-        $voice  = $voices->firstWhere('ShortName', $this->speaker);
-        $this->availableStyles = $voice['StyleList'] ?? [];
-        if (!in_array($this->speakerStyle, $this->availableStyles)) {
-            $this->speakerStyle = '';
-        }
-        $this->availableExpressionStyles = $voice['VoiceTag']['TailoredScenarios'] ?? [];
-        if (!in_array($this->expressionStyle, $this->availableExpressionStyles)) {
-            $this->expressionStyle = $this->availableExpressionStyles[0] ?? '';
-        }
-        $personalities = $voice['VoiceTag']['VoicePersonalities'] ?? ($voice['RolePlayList'] ?? []);
-        $this->availablePersonalities = $personalities;
-        if (!in_array($this->speakerPersonality, $this->availablePersonalities)) {
-            $this->speakerPersonality = '';
-        }
+        $this->refreshVoiceMetadata();
     }
 
     public function updatedPreviewChapterNumber(): void
@@ -1205,6 +1183,220 @@ class AudioBookGenerator extends Component
         } catch (\Exception $e) {
             $this->importStatus = 'error:Load error: ' . $e->getMessage();
         }
+    }
+
+
+    public function syncVariantContentFrom(int $sourceBookId): void
+    {
+        if (!$this->savedBookId) {
+            $this->importStatus = 'error:Load the target audiobook variant first.';
+            return;
+        }
+
+        if ($sourceBookId === (int) $this->savedBookId) {
+            $this->importStatus = 'error:Source and target are the same variant.';
+            return;
+        }
+
+        $this->syncVariantText($sourceBookId, (int) $this->savedBookId);
+    }
+
+    public function syncVariantContentTo(int $targetBookId): void
+    {
+        if (!$this->savedBookId) {
+            $this->importStatus = 'error:Load the source audiobook variant first.';
+            return;
+        }
+
+        if ($targetBookId === (int) $this->savedBookId) {
+            $this->importStatus = 'error:Source and target are the same variant.';
+            return;
+        }
+
+        $this->syncVariantText((int) $this->savedBookId, $targetBookId);
+    }
+
+    private function syncVariantText(int $sourceBookId, int $targetBookId): void
+    {
+        try {
+            $source = TtsAudiobook::with(['chapters' => fn ($q) => $q->orderBy('chapter_number')])->find($sourceBookId);
+            $target = TtsAudiobook::with(['chapters' => fn ($q) => $q->orderBy('chapter_number')])->find($targetBookId);
+
+            if (!$source || !$target) {
+                $this->importStatus = 'error:Source or target audiobook variant was not found.';
+                return;
+            }
+
+            if ($source->book_title !== $target->book_title) {
+                $this->importStatus = 'error:Text sync is allowed only between variants of the same book.';
+                return;
+            }
+
+            if ($source->chapters->isEmpty()) {
+                $this->importStatus = 'error:The source variant has no chapters to sync.';
+                return;
+            }
+
+            $chunkService = app(AudiobookChapterChunkService::class);
+            $changed = 0;
+
+            DB::transaction(function () use ($source, $target, $chunkService, &$changed) {
+                $sourceChapters = $source->chapters->values();
+                $targetChapters = $target->chapters->keyBy('chapter_number');
+                $keepNumbers = [];
+
+                foreach ($sourceChapters as $index => $sourceChapter) {
+                    $number = $index + 1;
+                    $keepNumbers[] = $number;
+
+                    $chapter = $targetChapters->get($number);
+                    if (!$chapter) {
+                        $chapter = new TtsAudiobookChapter();
+                        $chapter->audiobook_id = $target->id;
+                        $chapter->chapter_number = $number;
+                        $chapter->status = 'pending';
+                    }
+
+                    $contentChanged = !$chapter->exists
+                        || (string) ($chapter->title ?? '') !== (string) $sourceChapter->title
+                        || (string) ($chapter->plain_content ?? '') !== (string) ($sourceChapter->plain_content ?? '')
+                        || (string) ($chapter->ssml_content ?? '') !== (string) ($sourceChapter->ssml_content ?? '');
+
+                    $chapter->chapter_number = $number;
+                    $chapter->title = $sourceChapter->title;
+                    $chapter->plain_content = $sourceChapter->plain_content ?? '';
+                    $chapter->ssml_content = $sourceChapter->ssml_content ?? '';
+                    $chapter->save();
+
+                    if ($contentChanged) {
+                        // Update the chunk manifest only. Existing audio files remain untouched
+                        // until the user explicitly generates audio for this target variant.
+                        $sync = $chunkService->synchroniseChapter($chapter, false);
+                        $chapter->chunk_manifest = $sync['manifest'] ?? [];
+                        $chapter->status = 'pending';
+                        $chapter->save();
+                        $changed++;
+                    }
+                }
+
+                TtsAudiobookChapter::where('audiobook_id', $target->id)
+                    ->whereNotIn('chapter_number', $keepNumbers)
+                    ->delete();
+
+                $target->touch();
+                TtsWebSocketServer::touchCatalogVersion($target->language, 'audiobook.content.synced_from_variant');
+            });
+
+            $sourceLabel = $source->variantAdminLabel();
+            $targetLabel = $target->variantAdminLabel();
+
+            $this->loadSavedBooksList();
+            if ((int) $this->savedBookId === $targetBookId) {
+                $this->loadBook($targetBookId);
+            }
+
+            $this->importStatus = "success:Synced text from {$sourceLabel} to {$targetLabel}. {$changed} chapter(s) changed and are pending audio generation.";
+        } catch (\Throwable $e) {
+            $this->importStatus = 'error:Variant text sync failed: ' . $e->getMessage();
+            \Log::error('Audiobook variant text sync failed', [
+                'source_book_id' => $sourceBookId,
+                'target_book_id' => $targetBookId,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function deleteSelectedVariants(): void
+    {
+        $ids = collect($this->selectedVariantIds)
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn ($id) => $id > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            $this->importStatus = 'error:Select at least one saved variant to delete.';
+            return;
+        }
+
+        $books = TtsAudiobook::whereIn('id', $ids)->get();
+        if ($books->isEmpty()) {
+            $this->selectedVariantIds = [];
+            $this->loadSavedBooksList();
+            $this->importStatus = 'error:None of the selected variants were found.';
+            return;
+        }
+
+        $blocked = [];
+        $deletable = [];
+
+        foreach ($books as $book) {
+            $linkedProducts = DB::table('products')
+                ->where('linked_audiobook_id', $book->id)
+                ->pluck('name')
+                ->all();
+            $linkedAudioProducts = DB::table('tts_audio_products')
+                ->where('linked_audiobook_id', $book->id)
+                ->pluck('name')
+                ->all();
+            $linked = array_values(array_filter(array_merge($linkedProducts, $linkedAudioProducts)));
+
+            if ($linked !== []) {
+                $blocked[] = $book->variantAdminLabel() . ' (linked to ' . implode(', ', $linked) . ')';
+            } else {
+                $deletable[] = $book;
+            }
+        }
+
+        $deletedCurrent = false;
+        $currentTitle = $this->bookTitle;
+        $deletedLabels = [];
+
+        DB::transaction(function () use ($deletable, &$deletedCurrent, &$deletedLabels) {
+            foreach ($deletable as $book) {
+                if ((int) $book->id === (int) $this->savedBookId) {
+                    $deletedCurrent = true;
+                }
+                $deletedLabels[] = $book->variantAdminLabel();
+                $book->delete();
+            }
+        });
+
+        $this->selectedVariantIds = [];
+        $this->loadSavedBooksList();
+
+        if ($deletedCurrent) {
+            $this->savedBookId = null;
+            $this->loadedVariantSignature = null;
+            $replacement = TtsAudiobook::where('book_title', $currentTitle)
+                ->orderByDesc('updated_at')
+                ->first();
+
+            if ($replacement) {
+                $this->loadBook($replacement->id);
+            } else {
+                $this->chapters = [[
+                    'id' => 1,
+                    'title' => 'Introduction',
+                    'plain_content' => '',
+                    'ssml_content' => '',
+                    'status' => 'pending',
+                    'audio_url' => null,
+                    'error' => null,
+                ]];
+                $this->activeChapterId = 1;
+            }
+        }
+
+        $parts = [];
+        if ($deletedLabels !== []) {
+            $parts[] = 'Deleted: ' . implode(', ', $deletedLabels) . '.';
+        }
+        if ($blocked !== []) {
+            $parts[] = 'Not deleted: ' . implode('; ', $blocked) . '.';
+        }
+
+        $this->importStatus = ($deletedLabels !== [] ? 'success:' : 'error:') . implode(' ', $parts);
     }
 
 

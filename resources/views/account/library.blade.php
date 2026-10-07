@@ -48,7 +48,7 @@
                     <div class="card-body">
                         <h6 class="fw-bold mb-2">{{ $product->name }}</h6>
                         <div class="d-flex gap-2 flex-wrap">
-                            @if($product->pdf_file_path)
+                            @if($product->pdf_file_path && in_array($product->id, $purchasedProductIds, true))
                                 <a href="{{ route('account.library.products.pdf', $product) }}" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-file-pdf me-1"></i>Download PDF
                                 </a>
@@ -70,7 +70,7 @@
                     <div class="card-body">
                         <h6 class="fw-bold mb-2">{{ $product->name }}</h6>
                         <div class="d-flex gap-2 flex-wrap">
-                            @if($product->pdf_file_path)
+                            @if($product->pdf_file_path && in_array($product->id, $purchasedTtsProductIds, true))
                                 <a href="{{ route('account.library.tts-products.pdf', $product) }}" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-file-pdf me-1"></i>Download PDF
                                 </a>
@@ -118,6 +118,11 @@
                     </div>
                     <p class="small text-muted flex-grow-1 mb-3">{{ Str::limit($product->description, 80) }}</p>
                     <div class="d-flex gap-2 flex-wrap">
+                        @if($product->linked_audiobook_id)
+                            <a href="{{ route('account.library.audiobooks.listen', $product->linked_audiobook_id) }}" class="btn btn-sm btn-primary flex-fill">
+                                <i class="fas fa-headphones me-1"></i>Listen
+                            </a>
+                        @endif
                         @if(!$product->isPdfOnlyBook() || $product->linked_audiobook_id || $product->audio_path)
                             <a href="{{ route('products.show', $product->slug) }}" class="btn btn-sm btn-outline-primary flex-fill">
                                 <i class="fas fa-eye me-1"></i>Details
@@ -139,7 +144,7 @@
                         @endif
                     </div>
                     @if($productAudioUrl)
-                        <audio controls preload="none" class="w-100 mt-3">
+                        <audio controls preload="none" class="w-100 mt-3" data-mf-eq>
                             <source src="{{ $productAudioUrl }}" type="audio/mpeg">
                         </audio>
                     @endif
@@ -174,6 +179,9 @@
                     <p class="small text-muted flex-grow-1 mb-3">{{ Str::limit($product->description, 80) }}</p>
                     <div class="d-flex gap-2 flex-wrap">
                         @if($product->linked_audiobook_id)
+                            <a href="{{ route('account.library.audiobooks.listen', $product->linked_audiobook_id) }}" class="btn btn-sm btn-primary flex-fill">
+                                <i class="fas fa-headphones me-1"></i>Listen
+                            </a>
                             <a href="{{ route('audio.detail', $product->slug) }}" class="btn btn-sm btn-outline-primary flex-fill">
                                 <i class="fas fa-eye me-1"></i>Details
                             </a>
@@ -194,7 +202,7 @@
                         @endif
                     </div>
                     @if($ttsAudioUrl)
-                        <audio controls preload="none" class="w-100 mt-3">
+                        <audio controls preload="none" class="w-100 mt-3" data-mf-eq>
                             <source src="{{ $ttsAudioUrl }}" type="audio/mpeg">
                         </audio>
                     @endif

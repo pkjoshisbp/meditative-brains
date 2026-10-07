@@ -530,8 +530,14 @@ class SubscriptionController extends Controller
 
     private function basePlans(): Collection
     {
-        $plans = SubscriptionPlan::active()
-            ->where('billing_cycle', '!=', 'yearly')
+        $query = SubscriptionPlan::active()
+            ->where('billing_cycle', '!=', 'yearly');
+
+        if (session('user_currency') === 'INR') {
+            $query->where('slug', 'premium-all-access');
+        }
+
+        $plans = $query
             ->orderBy('sort_order')
             ->orderBy('created_at')
             ->get();
@@ -564,11 +570,12 @@ class SubscriptionController extends Controller
         ?PromoCode $promoCode = null
     ): Subscription {
         $startsAt = now();
+        $pricing = $this->studentPricing->forSubscriptionPlan($plan, $user, $billingInterval);
         $endsAt = $billingInterval === 'yearly'
             ? $startsAt->copy()->addYear()
-            : $startsAt->copy()->addMonth();
+            : $startsAt->copy()->addMonths((int) ($pricing['coverage_months'] ?? 1));
 
-        $price = $this->studentPricing->forSubscriptionPlan($plan, $user, $billingInterval)['final_inr'];
+        $price = $pricing['final_inr'];
         if ($promoCode) {
             $price = $promoCode->applyDiscount($price, 'INR');
         }
@@ -613,11 +620,12 @@ class SubscriptionController extends Controller
         array $affiliateData = []
     ): Subscription {
         $startsAt = now();
+        $pricing = $this->studentPricing->forSubscriptionPlan($plan, $user, $billingInterval);
         $endsAt = $billingInterval === 'yearly'
             ? $startsAt->copy()->addYear()
-            : $startsAt->copy()->addMonth();
+            : $startsAt->copy()->addMonths((int) ($pricing['coverage_months'] ?? 1));
 
-        $price = $this->studentPricing->forSubscriptionPlan($plan, $user, $billingInterval)['final_inr'];
+        $price = $pricing['final_inr'];
         if ($promoCode) {
             $price = $promoCode->applyDiscount($price, 'INR');
         }

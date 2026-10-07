@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 10: सकारात्मकता से शक्ति — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #fff3e0, #ffb74d); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #e65100; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  .strength-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 30px 0; }
+  .pillar { background: #fafafa; border: 1px solid #e0d4c0; border-radius: 8px; padding: 18px 20px; }
+  .pillar h5 { margin: 0 0 8px; font-size: 15px; color: #1a1a2e; }
+  .pillar p { margin: 0; font-size: 14.5px; color: #555; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+  <div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+  <div class="chapter-number">10</div>
+  <div class="chapter-title">सकारात्मकता से शक्ति</div>
+  <div class="chapter-subtitle">रचनात्मक मन कमजोर मन क्यों नहीं होता</div>
+</div>
+<p>सकारात्मकता को लेकर एक गलतफहमी है, जिसके कारण बहुत लोग उसे ठीक से समझने से पहले ही खारिज कर देते हैं।</p>
+<p><em>सकारात्मक</em> शब्द सुनते ही वे इनकार, दिखावा, हर स्थिति में मुस्कुराना, जोखिम न देखना या कठिनाई को नज़रअंदाज़ करना सोचते हैं।</p>
+<p>यह पुस्तक उस प्रकार की सकारात्मकता की बात नहीं कर रही है।</p>
+<div class="insight-pull"><strong>रचनात्मक सकारात्मकता “कुछ गलत नहीं है” नहीं कहती। वह कहती है: “कुछ गलत है। इसे सबसे उपयोगी तरीके से कैसे संभालूँ?”</strong></div>
+<div class="story-box">
+  <h4>एक ही व्यावसायिक झटके पर दो प्रतिक्रियाएँ</h4>
+  <p>कल्पना करें कि दो लोग एक ही व्यावसायिक झटका झेलते हैं। एक बड़ा ग्राहक चला जाता है।</p>
+  <p>पहला व्यक्ति अगले दो दिन दोहराता है: “यह बहुत बुरा है। हम खत्म हो गए। मेरे साथ हमेशा यही होता है।”</p>
+  <p>दूसरा व्यक्ति भी निराशा महसूस करता है। लेकिन पहली भावनात्मक प्रतिक्रिया के बाद पूछता है: <em>अभी भी मेरे नियंत्रण में क्या है?</em></p>
+  <p>कौन-से खर्च समायोजित किए जा सकते हैं? किन ग्राहकों पर ध्यान चाहिए? एक ही खाते पर निर्भरता के बारे में क्या सीख मिली? आज किससे बात कर सकता हूँ?</p>
+  <p>दोनों नुकसान समझते हैं। केवल एक अपनी भावनात्मक ऊर्जा को प्रतिक्रिया की ओर मोड़ रहा है।</p>
+  <p>यही रचनात्मक सकारात्मकता है। वह वास्तविकता नहीं हटाती; वास्तविकता के भीतर आपकी दिशा बदलती है।</p>
+</div>
+<h2>1. कठिन भावनाएँ दुश्मन नहीं हैं</h2>
+<p>डर खतरे की ओर संकेत करे तो उपयोगी हो सकता है। चिंता तैयारी की ओर संकेत करे तो उपयोगी हो सकती है। दुख किसी अर्थपूर्ण हानि को दिखा सकता है। गुस्सा बता सकता है कि कोई सीमा पार हुई है।</p>
+<p>समस्या कठिन भावना का आना नहीं है।</p>
+<p>समस्या तब शुरू होती है जब एक भावना पूरी स्थिति को देखने का एकमात्र चश्मा बन जाती है।</p>
+<p>तब डर निश्चितता बन जाता है। चिंता अंतहीन मानसिक दोहराव। निराशा पहचान। गुस्सा हर बातचीत का स्वर।</p>
+<p>शक्ति का अर्थ है भावना से जानकारी लेना, लेकिन उसे स्थायी नियंत्रण न देना।</p>
+<h2>2. रचनात्मक अवस्था आपके मन का अधिक हिस्सा उपलब्ध रखती है</h2>
+<p>जब आप खतरे में पूरी तरह डूब जाते हैं, सोच संकरी हो जाती है। विकल्प कम दिखाई देते हैं। प्रतिक्रिया तेज होती है। अनिश्चितता खतरे जैसी, असहमति हमला जैसी और झटका इस प्रमाण जैसा लग सकता है कि कुछ काम नहीं करेगा।</p>
+<p>थोड़ी स्थिरता लौटे तो दृष्टिकोण लौटता है।</p>
+<p>समस्या गायब होने से नहीं, बल्कि क्योंकि मन का अधिक हिस्सा उस पर काम करने के लिए उपलब्ध हो जाता है।</p>
+<div class="insight-pull"><strong>रचनात्मक मन समस्या को कम गंभीर नहीं लेता; वह समस्या में कम पूरी तरह डूबा होता है।</strong></div>
+<div class="science-box">
+  <h4>विज्ञान की झलक — तनाव ध्यान को संकरा कर सकता है</h4>
+  <p>खतरे के समय ध्यान अक्सर तत्काल जोखिम पर अधिक केंद्रित और संकरा हो जाता है। तेज कार्रवाई की जरूरत हो तो यह उपयोगी है, लेकिन जब समस्या को दृष्टिकोण, लचीलापन, बातचीत या कई विकल्प चाहिए हों तब कम उपयोगी हो सकता है।</p>
+  <p>व्यावहारिक लक्ष्य तनाव समाप्त करना नहीं है। लक्ष्य इतनी स्थिरता लौटाना है कि सोच और व्यवहार के अधिक विकल्प फिर उपलब्ध हों।</p>
+</div>
+<h2>3. सकारात्मकता निराशावाद का उल्टा वेश नहीं है</h2>
+<p>यथार्थवाद और आदतन निराशावाद अलग हैं।</p>
+<p>यथार्थवाद पूछता है: <em>वास्तव में क्या हो रहा है?</em></p>
+<p>निराशावाद अक्सर जोड़ देता है: <em>और इसलिए सबसे खराब परिणाम की अपेक्षा करना ही सबसे बुद्धिमानी है।</em></p>
+<p>रचनात्मक सकारात्मकता अधिक उपयोगी प्रश्न पूछती है: <em>क्या सत्य है, क्या महत्त्वपूर्ण है, और मैं आगे क्या कर सकता हूँ?</em></p>
+<p>इस दृष्टिकोण में जोखिम, निराशा, हानि और अनिश्चितता शामिल हो सकते हैं—बिना यह दिखावा किए कि वे मौजूद नहीं हैं।</p><h2>4. जवाबदेही और अपमान एक ही चीज़ नहीं हैं</h2>
+<p>बहुत लोग मानते हैं कि कठोरता ही उन्हें अनुशासित रखती है।</p>
+<p>गलती होते ही वे अपने ऊपर हमला करते हैं: <em>मैं इतना बेवकूफ कैसे हो सकता हूँ? मैं हमेशा यही करता हूँ। दबाव में मैं बेकार हूँ।</em></p>
+<p>वे इसे जवाबदेही कहते हैं।</p>
+<p>लेकिन जवाबदेही और अपमान एक चीज़ नहीं हैं।</p>
+<p>उपयोगी प्रतिक्रिया अलग सुनाई देती है: <em>मैंने इसे ठीक नहीं संभाला। कारण समझना है। अगली बार जवाब देने से पहले रुकूँगा।</em></p>
+<p>यह सुधार बनाए रखती है और अनावश्यक हमला हटा देती है।</p>
+<p>क्योंकि इससे अधिक ऊर्जा बचती है, बेहतर कार्रवाई भी आसान हो सकती है।</p>
+<div class="story-box">
+  <h4>अपने आप को ऐसे प्रशिक्षित करें जैसे किसी ऐसे व्यक्ति को करते जिसे सचमुच बेहतर बनाना चाहते हैं</h4>
+  <p>सोचिए आप किसी ऐसे व्यक्ति को कैसे प्रशिक्षित करेंगे जिसे वास्तव में बेहतर होते देखना चाहते हैं।</p>
+  <p>आप हर गलती को उसकी असफलता का प्रमाण नहीं कहेंगे। आप दिखाएँगे क्या गलत हुआ, अगला कदम अभ्यास कराएँगे, और फिर कोशिश करने को कहेंगे।</p>
+  <p>आपके भीतर की आवाज़ से भी आपको इसी गुणवत्ता की कोचिंग मिलनी चाहिए।</p>
+  <p>लाड़ नहीं। बहाने नहीं। अच्छी कोचिंग: स्पष्ट, दृढ़ और सम्मानजनक।</p>
+</div>
+<h2>5. संभलना भी शक्ति का रूप है</h2>
+<p>तनाव आएगा। बहस होगी, बुरी खबर मिलेगी, देरी, हानि और ऐसे दिन होंगे जब अपना ही मन कठिन लगेगा।</p>
+<p>प्रश्न यह नहीं कि क्या आप बिना किसी व्यवधान वाला जीवन बना सकते हैं।</p>
+<p>प्रश्न यह है कि क्या आप लौटना सीख सकते हैं।</p>
+<p>सैर। धीमी साँस। किसी स्थिर व्यक्ति से बातचीत। प्रार्थना। ध्यान। संगीत। नींद। अगली उपयोगी कार्रवाई।</p>
+<p>अलग क्षणों को अलग प्रकार की वापसी चाहिए।</p>
+<p>महत्त्वपूर्ण यह है कि संभलना संयोग से होने के बजाय जानबूझकर होने लगे। आप केवल मूड के अपने-आप ठीक होने का इंतज़ार न करें; वापसी में भाग लें।</p>
+<h2>6. शक्ति का अर्थ सब कुछ अकेले ढोना नहीं है</h2>
+<p>आंतरिक शक्ति को कभी-कभी भावनात्मक अकेलेपन से मिला दिया जाता है।</p>
+<p>लेकिन लोग अकेले अभ्यास से जितना संभलते हैं, उतना ही संबंधों से भी।</p>
+<p>एक स्थिर बातचीत दृष्टिकोण लौटा सकती है। ईमानदार प्रतिक्रिया किसी विकृत कहानी को रोक सकती है। मदद माँगना किसी संभालने योग्य समस्या को अनावश्यक संकट बनने से रोक सकता है।</p>
+<p>सहारा लेना कमजोरी का प्रमाण नहीं है। यह मनुष्य के संतुलन, सीखने और लौटने के तरीकों में से एक है।</p>
+<h2>7. सकारात्मकता तब उपयोगी शक्ति बनती है जब वह व्यवहार बदलती है</h2>
+<p>यहीं पिछले अध्याय जुड़ते हैं।</p>
+<p>आप पुरानी व्याख्या पहचानते हैं। उसे रोकते हैं। शरीर के साथ काम करते हैं। अधिक उपयोगी विचार चुनते हैं। फिर कार्रवाई करते हैं।</p>
+<p>कार्रवाई प्रमाण देती है। प्रमाण बदलता है कि अगली बार क्या संभव लगता है।</p>
+<p>सकारात्मकता तब शक्ति बनती है जब दबाव में आपका व्यवहार बदलती है।</p>
+<p>यदि वह कभी कार्रवाई तक नहीं पहुँचती, तो वह केवल सुखद विचार बनी रहती है।</p>
+<p>यदि वह उपस्थित रहने, साफ सोचने, जल्दी संभलने, बेहतर बोलने और आगे बढ़ते रहने में मदद करती है, तो वह कार्यात्मक हो चुकी है।</p><div class="practice-box">
+  <h4>व्यावहारिक अभ्यास — उपयोगी शक्ति बनाएँ</h4>
+  <p><strong>दबाव बढ़े:</strong> इतना संतुलन लौटाएँ कि साफ सोच सकें।</p>
+  <p><strong>डर आए:</strong> पूछें वह कौन-सी उपयोगी जानकारी दे रहा है और तथ्यों से आगे क्या जोड़ रहा है।</p>
+  <p><strong>गलती हो:</strong> पूरे व्यक्तित्व पर हमला किए बिना व्यवहार सुधारें।</p>
+  <p><strong>अकेलापन लगे:</strong> शक्ति को अकेले प्रदर्शन बनाने के बजाय स्थिर संबंध का उपयोग करें।</p>
+  <p><strong>समस्या पूरी दुनिया जैसी लगे:</strong> पूछें अभी भी मेरे नियंत्रण में क्या है?</p>
+  <p><strong>रचनात्मक विचार मिले:</strong> उसे अगली उपयोगी कार्रवाई का समर्थन दें।</p>
+</div>
+<div class="reflection-box"><h4>चिंतन के प्रश्न</h4><ol>
+<li>दबाव में “सकारात्मक” शब्द का आपके लिए क्या अर्थ होता है?</li>
+<li>कौन-सी कठिन भावना पूरी स्थिति की व्याख्या अपने हाथ में सबसे अधिक ले लेती है?</li>
+<li>“अभी भी मेरे नियंत्रण में क्या है?” पूछने पर क्या बदलता है?</li>
+<li>कहाँ आप आत्म-आलोचना को अनुशासन समझते हैं?</li>
+<li>किस प्रकार की वापसी आपके लिए विश्वसनीय रूप से काम करती है?</li>
+<li>कौन व्यक्ति समस्या को छोटा किए बिना आपका दृष्टिकोण लौटाता है?</li>
+<li>आज कौन-सा रचनात्मक विचार कार्रवाई में बदला जा सकता है?</li>
+</ol></div>
+<div class="chapter-summary"><h4>अध्याय सार — मुख्य बातें</h4><ul>
+<li>रचनात्मक सकारात्मकता कठिनाई से इनकार नहीं करती; वह पूछती है कि कठिनाई से उपयोगी तरीके से कैसे मिला जाए।</li>
+<li>डर, गुस्सा, चिंता और दुख जानकारी दे सकते हैं, बिना स्थायी नियंत्रण पाए।</li>
+<li>तनाव ध्यान संकरा कर सकता है; संभलना फिर अधिक सोच और व्यवहार विकल्प उपलब्ध कराता है।</li>
+<li>यथार्थवाद और निराशावाद एक ही चीज़ नहीं हैं।</li>
+<li>जवाबदेही व्यवहार सुधारती है; अपमान पहचान पर हमला करता है।</li>
+<li>संभलना शक्ति का हिस्सा है, शक्ति की अनुपस्थिति का प्रमाण नहीं।</li>
+<li>संबंध लचीलापन का साधन हो सकते हैं, निर्भरता का संकेत नहीं।</li>
+<li>सकारात्मकता तब कार्यात्मक होती है जब दबाव में आपका व्यवहार बदलती है।</li>
+</ul></div>
+<div class="conditioning-section"><h2>अभ्यास-वाक्य</h2><p>इनका उपयोग याद की तरह करें कि रचनात्मक सकारात्मकता और यथार्थवाद साथ रह सकते हैं।</p><ul>
+<li>सकारात्मकता कठिनाई को आसान दिखाने का नाम नहीं है।</li>
+<li>यह कठिनाई को पूरा मन सौंप देने से इनकार है।</li>
+<li>मैं डर को जानकारी देने देता हूँ, सब कुछ तय करने नहीं।</li>
+<li>मैं निराशा महसूस करता हूँ, उसे पहचान नहीं बनने देता।</li>
+<li>मैं अपने व्यवहार को सुधारता हूँ, अपने अस्तित्व पर हमला नहीं करता।</li>
+<li>मैं पूछता हूँ: “अभी भी मेरे नियंत्रण में क्या है?”</li>
+<li>फिर जो नियंत्रण में है उसका उपयोग करता हूँ।</li>
+<li>मैं तनाव को गंभीरता नहीं समझता।</li>
+<li>मैं आत्म-आलोचना को अनुशासन नहीं समझता।</li>
+<li>मैं निराशावाद को बुद्धिमानी नहीं समझता।</li>
+<li>रचनात्मक मन समस्या साफ देख सकता है और फिर भी अगला उपयोगी कदम खोज सकता है।</li>
+<li>यही शक्ति है।</li>
+</ul></div>
+<h2>8. अंतिम विचार</h2>
+<p>शक्ति कठिनाई की अनुपस्थिति नहीं है।</p>
+<p>शक्ति कठिनाई से मिलते हुए केवल कठिनाई बनकर न रह जाना है।</p>
+<p>रचनात्मक मन दर्द, असफलता या ध्यान माँगती समस्या से इनकार नहीं करता। वह इतनी स्पष्टता, गरिमा और उपयोगी ऊर्जा बचाकर रखता है कि अगला कदम तय किया जा सके।</p>
+<div class="nav-links"><span><a href="chapter-09-trap-of-conditional-happiness.html">← अध्याय 9: शर्तों पर टिकी खुशी का जाल</a></span><span><a href="chapter-11-emotional-resilience.html">अध्याय 11: भावनात्मक लचीलापन →</a></span></div>
+</div></body>
+</html>

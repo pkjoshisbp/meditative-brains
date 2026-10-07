@@ -77,7 +77,14 @@
                         <div class="display-6 fw-bold mb-1">
                             {{ $currencySymbol }}{{ $isIndia ? number_format($displayAmount, 0) : number_format($displayAmount, 2) }}
                         </div>
-                        <p class="text-muted mb-2">{{ $periodLabel }}</p>
+                        @if($isIndia && $billingInterval === 'monthly' && ($entry['pricing']['intro_applied'] ?? false))
+                            <p class="text-muted mb-1">for the first {{ $entry['pricing']['coverage_months'] ?? 2 }} months</p>
+                            <p class="small text-success fw-semibold mb-2">
+                                Then ₹{{ number_format($entry['pricing']['renewal_inr'] ?? 290, 0) }}/month
+                            </p>
+                        @else
+                            <p class="text-muted mb-2">{{ $periodLabel }}</p>
+                        @endif
 
                         <ul class="list-unstyled text-start mb-4 flex-grow-1">
                             @foreach($plan->features ?? [] as $feature)

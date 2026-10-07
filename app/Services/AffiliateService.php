@@ -33,6 +33,28 @@ class AffiliateService
         return $profile;
     }
 
+    public function ensureEligibleProfile(User $user): ?AffiliateProfile
+    {
+        $eligible = $user->hasActiveSubscription()
+            || $user->orders()->where('status', 'completed')->exists()
+            || $user->completedTtsProductPurchases()->exists();
+
+        if (! $eligible) {
+            return null;
+        }
+
+        $profile = AffiliateProfile::firstOrNew(['user_id' => $user->id]);
+        if (! $profile->exists) {
+            $profile->referral_code = $this->generateReferralCode($user);
+        }
+        $profile->status = 'active';
+        $profile->commission_rate = 20.00;
+        $profile->approved_at = $profile->approved_at ?: now();
+        $profile->save();
+
+        return $profile;
+    }
+
     public function currentAffiliateProfile(): ?AffiliateProfile
     {
         $profileId = session('affiliate_profile_id');

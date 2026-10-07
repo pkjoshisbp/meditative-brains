@@ -389,6 +389,11 @@ return [
         ],
         ['header' => 'STORE MANAGEMENT'],
         [
+            'text' => 'Campaign Analytics',
+            'url' => 'admin/campaign-analytics',
+            'icon' => 'fas fa-fw fa-chart-line',
+        ],
+        [
             'text' => 'Orders',
             'url' => 'admin/orders',
             'icon' => 'fas fa-fw fa-shopping-cart',
@@ -397,6 +402,11 @@ return [
             'text' => 'Customers',
             'url' => 'admin/customers',
             'icon' => 'fas fa-fw fa-users',
+        ],
+        [
+            'text' => 'User Management',
+            'url' => 'admin/users',
+            'icon' => 'fas fa-fw fa-user-cog',
         ],
         [
             'text' => 'Affiliates',

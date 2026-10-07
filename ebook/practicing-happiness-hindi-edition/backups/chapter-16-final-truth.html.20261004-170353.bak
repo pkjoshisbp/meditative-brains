@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 16: अंतिम सत्य — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #fff8e1, #ffe082); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #5d4037; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .closing-box { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 10px; margin: 50px 0; text-align: center; }
+  .closing-box h3 { color: #c8a96e; font-size: 22px; margin-bottom: 18px; margin-top: 0; }
+  .closing-box p { color: #d4c4a8; font-size: 17px; line-height: 2; }
+  .closing-box .smile-instruction { font-size: 22px; font-weight: bold; color: #c8a96e; display: block; margin-top: 20px; letter-spacing: 2px; }
+  .synthesis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0; }
+  .syn-card { border: 1px solid #c8a96e; border-radius: 8px; padding: 16px 18px; background: #fffbf4; }
+  .syn-card .ch-num { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #c8a96e; font-weight: bold; margin-bottom: 6px; }
+  .syn-card .ch-truth { font-size: 15px; color: #2c2c2c; font-style: italic; }
+  @media (max-width: 600px) { .synthesis-grid { grid-template-columns: 1fr; } }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+<div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+<div class="chapter-number">16</div>
+<div class="chapter-title">अंतिम सत्य</div>
+<div class="chapter-subtitle">जब अभ्यास ही जीवन बन जाता है</div>
+</div>
+<p>यह पुस्तक एक बहुत छोटी-सी चीज़ से शुरू हुई थी।</p>
+<p>एक मुस्कान से।</p>
+<p>इसलिए नहीं कि सब कुछ पूर्ण था। इसलिए नहीं कि जीवन ने आखिर अनुमति दे दी थी।</p>
+<p>बल्कि इसलिए कि उस क्षण एक छोटी उपयोगी कार्रवाई उपलब्ध थी।</p>
+<p>यही विचार आगे की पूरी पुस्तक में धागे की तरह चलता रहा:</p>
+<div class="insight-pull"><strong>उपयोगी कार्रवाई शुरू करने से पहले पूर्ण भावना का इंतज़ार जरूरी नहीं है।</strong></div>
+<div class="story-box">
+<h4>मीरा — दो वर्ष बाद</h4>
+<p>मीरा की फिर कल्पना करें। कल नहीं। दो वर्ष बाद।</p>
+<p>उसका जीवन पूर्ण नहीं है। कठिन सुबहें अभी भी आती हैं। लोग निराश करते हैं। काम तनावपूर्ण होता है। कुछ रातों में मन जरूरत से अधिक देर तक चलता रहता है।</p>
+<p>लेकिन एक महत्त्वपूर्ण चीज़ बदल गई है।</p>
+<p>वह पहले नोटिस करती है।</p>
+<p>जबड़ा जल्दी कसता दिखता है। पुरानी चिंता की कहानी पूरी तरह हावी होने से पहले सुनाई देती है। वह वह संदेश भेजने से पहले रुक जाती है जिसे पहले तुरंत भेज देती।</p>
+<p>वह शरीर में लौटती है। साँस में लौटती है। उपयोगी कार्रवाई में लौटती है। जीवन के बाकी हिस्से में लौटती है।</p>
+<p>समस्याएँ गायब नहीं हुईं। उनसे मिलने का उसका तरीका बदल गया।</p>
+<p>शुरुआत में इन प्रतिक्रियाओं में से हर एक के लिए प्रयास करना पड़ता था। याद करना पड़ता था।</p>
+<p>अब उनमें से कुछ बिना खोजे पहले ही आने लगती हैं। हमेशा नहीं। लेकिन फर्क पहचानने भर के लिए पर्याप्त।</p>
+<p>जो कठिन बातचीत पहले तीन दिन खा जाती थी, अब शायद एक शाम लेती है। गलती अभी भी दुख देती है, लेकिन वह अपने-आप <em>मैं असफल हूँ</em> नहीं बनती। तनावपूर्ण सप्ताह अभी भी तनावपूर्ण है, लेकिन अब वह यह नहीं मनवाता कि सारी प्रगति खो गई।</p>
+<p>उसे लौटना आता है।</p>
+</div>
+<h2>1. हर तकनीक के नीचे एक ही प्रक्रिया है</h2>
+<p>इस पुस्तक में आपने मुस्कुराना, पहचानना, परिचित विश्वासों पर प्रश्न करना, उपयोगी प्रतिक्रियाओं की कल्पना करना, वास्तविक कार्रवाई करना, चिंता रोकना, शरीर के साथ काम करना, कठिनाई के बाद संभलना, ध्यान करना, दिनचर्या बनाना और बाधा के बाद लौटना अभ्यास किया।</p>
+<p>ये अलग तकनीकें लग सकती हैं। लेकिन इनके नीचे एक ही प्रक्रिया है:</p>
+<p><strong>देखें।</strong></p>
+<p><strong>चुनें।</strong></p>
+<p><strong>कार्रवाई करें।</strong></p>
+<p><strong>अनुभव करें।</strong></p>
+<p><strong>दोहराएँ।</strong></p>
+<p>यह प्रक्रिया धीरे-धीरे बदलती है कि क्या परिचित लगता है, क्या विश्वसनीय लगता है, और अंततः क्या “मैं” जैसा लगता है।</p>
+<h2>2. परिचित होना सत्य होना नहीं है</h2>
+<p>कोई विचार इसलिए परिचित हो सकता है क्योंकि वर्षों से दोहराया गया है। कोई प्रतिक्रिया इसलिए परिचित हो सकती है क्योंकि शरीर ने उसे हजारों बार अभ्यास किया है। कोई विश्वास पहचान जैसा लग सकता है क्योंकि व्यवहार लंबे समय से उसके चारों ओर संगठित रहा है।</p>
+<p>इससे बदलाव तुरंत नहीं हो जाता। लेकिन केवल पुराना होने के कारण वर्तमान पैटर्न को <em>स्थायी</em> कहने का अधिकार भी नहीं मिलता।</p>
+<p>आप आज कुछ नहीं कर सकते—यह अलग बात है। आप कभी उसे करने योग्य बन ही नहीं सकते—यह अलग बात है।</p>
+<div class="science-box">
+<h4>विज्ञान की झलक — सीख बदलती है कि क्या आसान हो जाता है</h4>
+<p>दोहराया अभ्यास बदल सकता है कि कोई प्रतिक्रिया कितनी जल्दी और कितनी सहजता से उपलब्ध होती है। इसका अर्थ यह नहीं कि हर आदत आसानी से बदलती है या परिस्थितियाँ महत्त्वहीन हो जाती हैं।</p>
+<p>इसका अर्थ है कि अनुभव कौशल को आकार देता रहता है। नया व्यवहार नया प्रमाण बना सकता है, और दोहराया प्रमाण बदल सकता है कि व्यक्ति अपने बारे में क्या अपेक्षा करता है।</p>
+</div>
+<h2>3. कार्रवाई वास्तविकता को जवाब देने देती है</h2>
+<p>विचार दिशा दिखा सकता है। विज़ुअलाइज़ेशन उस दिशा को कम अपरिचित बना सकता है।</p>
+<p>लेकिन कार्रवाई वास्तविकता को जवाब देने देती है।</p>
+<p><em>मैंने बोला। मैंने शुरू किया। मैंने संभाला। मैं वापस लौटा। मैंने फिर कोशिश की।</em></p>
+<p>ये अनुभव जमा होते हैं।</p>
+<p>एक समय आता है जब विश्वास के पीछे प्रमाण होता है। तब पहचान को जबरन बदलना नहीं पड़ता; वह धीरे-धीरे बदलने लगती है।</p>
+<h2>4. लौटना शायद सबसे मूल्यवान कौशलों में से एक है</h2>
+<p>कुछ दिन यह सब आसान लगेगा। कुछ दिन लगभग सब कुछ भूल जाएँगे।</p>
+<p>यह अभ्यास का अंत नहीं। यह लौटने का एक और अवसर है।</p>
+<p>आपको खुशी का प्रदर्शन पूर्णता से नहीं करना। हर बातचीत में शांत रहना नहीं। हर नकारात्मक विचार पकड़ना नहीं। सुंदर ध्यान करना नहीं।</p>
+<p>बस इतनी बार लौटते रहना है कि लौटना स्वयं परिचित होने लगे।</p>
+<div class="story-box">
+<h4>छोटे बदलाव वर्षों में बड़े हो जाते हैं</h4>
+<p>थोड़ा कम अनावश्यक तनाव।</p>
+<p>थोड़ी जल्दी जागरूकता।</p>
+<p>थोड़ा अधिक साहस।</p>
+<p>थोड़ा तेज़ संभलना।</p>
+<p>थोड़ा कम टालना।</p>
+<p>थोड़ी अधिक उपस्थिति।</p>
+<p>एक दोहराव बदला हुआ जीवन नहीं दिखता। लेकिन जीवन दोहराए दिनों से बनता है।</p>
+<p>दोहराए दिन सचमुच अलग जीने का तरीका बन सकते हैं।</p>
+</div>
+<h2>5. खुशी के अभ्यास को अपने आप का न्याय करने का नया कारण न बनाएँ</h2>
+<p>उद्देश्य नया मानक बनाना नहीं है: <em>मुझे हर समय खुश रहना चाहिए।</em></p>
+<p>यह केवल दबाव का एक नया रूप होगा।</p>
+<p>उद्देश्य अधिक स्वतंत्रता है।</p>
+<p>मन क्या कर रहा है उसे देखने की अधिक क्षमता। अगला कदम चुनने की अधिक क्षमता। उपयोगी कार्रवाई की अधिक इच्छा। जीवन दुख दे तो संभलने की अधिक क्षमता। और जीवन अधूरा रहते हुए भी जो अच्छा है उसे अनुभव करने के लिए अधिक जगह।</p>
+<h2>6. महत्त्वपूर्ण यह है कि क्या अभ्यास बन गया</h2>
+<p>दो वर्ष बाद शायद हर अध्याय याद न रहे। हर अभ्यास याद न रहे। यह ठीक है।</p>
+<p>महत्त्वपूर्ण यह है कि क्या अभ्यास बन गया।</p>
+<p>शायद आप अधिक आसानी से मुस्कुराते हैं। शायद कम तेजी से प्रतिक्रिया देते हैं। शायद तुलना पूरी दोपहर छीनने से पहले पकड़ लेते हैं। शायद काम जल्दी शुरू करते हैं। शायद खराब दिन के बाद जल्दी संभलते हैं।</p>
+<p>शायद आसपास के लोग नोटिस करें कि आपके साथ रहना आसान हुआ है।</p>
+<p>शायद आप अपने ही जीवन के भीतर अधिक घर जैसा महसूस करें।</p>
+<p>वर्षों में जमा होने पर ये छोटे बदलाव नहीं रहते।</p>
+<h2>7. अभ्यास और जीवन को कम अलग रहने दें</h2>
+<p>आप केवल अभ्यास के समय शांति का अभ्यास करना बंद करते हैं। मीटिंग में अधिक शांत होने लगते हैं।</p>
+<p>साहस केवल कल्पना में नहीं करते। फोन करते हैं।</p>
+<p>खुशी केवल विचार के रूप में नहीं अभ्यास करते। आप महसूस करने लगते हैं कि उसका अधिक हिस्सा जी रहे हैं।</p>
+<p>अभ्यास एक अलग गतिविधि कम और सामान्य क्षणों से मिलने का तरीका अधिक बन जाता है।</p>
+<div class="practice-box">
+<h4>व्यावहारिक अभ्यास — आगे की आपकी योजना</h4>
+<p><strong>एक सुबह का संकेत रखें।</strong> एक गुण और एक कार्रवाई।</p>
+<p><strong>एक पहचान अभ्यास रखें।</strong> ध्यान, साँस, शरीर-जागरूकता या कोई विश्वसनीय संकेत।</p>
+<p><strong>एक कार्रवाई अभ्यास रखें।</strong> ऐसा कुछ करें जो चुने हुए विश्वास को प्रमाण दे।</p>
+<p><strong>एक वापसी अभ्यास रखें।</strong> जानें कठिन क्षण के बाद कैसे लौटेंगे।</p>
+<p><strong>एक शाम का प्रश्न रखें।</strong> कल क्या दोहराने योग्य है?</p>
+<p><strong>न्यूनतम रूप जीवित रखें।</strong> जीवन कठिन हो तो अभ्यास छोटा करें, उससे संबंध खत्म न करें।</p>
+</div>
+<div class="reflection-box"><h4>अंतिम चिंतन के प्रश्न</h4><ol>
+<li>इस पुस्तक का कौन-सा विचार पहले से उपयोग करना आसान हो गया है?</li>
+<li>कौन-सा पुराना पैटर्न अब पहले नोटिस होता है?</li>
+<li>किस कार्रवाई ने अपने बारे में सबसे मजबूत नया प्रमाण दिया?</li>
+<li>प्रगति की आपकी परिभाषा कैसे बदली है?</li>
+<li>आपके जीवन में “लौटना” क्या अर्थ रखता है?</li>
+<li>कौन-सा छोटा अभ्यास अगले एक वर्ष तक साथ रखना चाहेंगे?</li>
+<li>यदि अभ्यास सचमुच जीवन का हिस्सा बन जाए, तो आपका कोई करीबी सबसे पहले क्या नोटिस करेगा?</li>
+</ol></div>
+<div class="chapter-summary"><h4>पूरी पुस्तक कुछ पंक्तियों में</h4><ul>
+<li>परिस्थितियाँ महत्त्व रखती हैं, और आपकी प्रतिक्रियाएँ भी।</li>
+<li>परिचित अपने-आप सत्य नहीं, और पुराना अपने-आप स्थायी नहीं।</li>
+<li>विचार दिशा देता है। कार्रवाई प्रमाण देती है। दोहराव परिचय बनाता है।</li>
+<li>दोहराया प्रमाण बदलता है कि क्या विश्वसनीय लगता है, और विश्वास पहचान को प्रभावित करता है।</li>
+<li>आप डर महसूस कर सकते हैं और फिर भी अगला उपयोगी कदम उठा सकते हैं।</li>
+<li>गलती कर सकते हैं और फिर भी आगे बढ़ सकते हैं।</li>
+<li>दर्द महसूस कर सकते हैं, बिना दर्द को पहचान बनाए।</li>
+<li>अभ्यास छूट सकता है और आप लौट सकते हैं।</li>
+<li>जिसे बदलना है उस पर गंभीरता से काम करते हुए भी पूरा जीवन उसके बदलने तक टालना जरूरी नहीं।</li>
+<li>आपको नाटकीय बदलाव नहीं चाहिए। आपको अगला दोहराव चाहिए।</li>
+</ul></div>
+<div class="conditioning-section"><h2>अंतिम अभ्यास-वाक्य</h2><p>इन्हें माँग नहीं, याद की तरह लें।</p><ul>
+<li>मैं पूरी बनी हुई खुशी के आने का इंतज़ार नहीं कर रहा।</li>
+<li>मैं उन कौशलों का अभ्यास कर रहा हूँ जो उसका अधिक हिस्सा उपलब्ध बनाते हैं।</li>
+<li>मेरी परिस्थितियाँ महत्त्व रखती हैं। मेरी प्रतिक्रियाएँ भी।</li>
+<li>मैं जिसे बदलना है उस पर गंभीरता से काम कर सकता हूँ, बिना पूरा जीवन तब तक टाले।</li>
+<li>मैं दर्द महसूस कर सकता हूँ, बिना दर्द को पहचान बनाए।</li>
+<li>मैं डर महसूस कर सकता हूँ और फिर भी अगला उपयोगी कदम उठा सकता हूँ।</li>
+<li>मैं गलती कर सकता हूँ और फिर भी जारी रख सकता हूँ।</li>
+<li>अभ्यास छूट सकता है और मैं लौट सकता हूँ।</li>
+<li>विचार दिशा देता है।</li>
+<li>कार्रवाई प्रमाण देती है।</li>
+<li>दोहराव परिचय बनाता है।</li>
+<li>परिचय विश्वास का समर्थन करता है।</li>
+<li>विश्वास पहचान को आकार देता है।</li>
+<li>पहचान आगे बनाए जाने वाले जीवन को आकार देती है।</li>
+</ul></div>
+<h2>8. सबसे सरल कार्रवाई पर लौटें</h2>
+<p>माथा ढीला करें।</p>
+<p>जबड़ा खोलें।</p>
+<p>कंधे नीचे आने दें।</p>
+<p>हल्की मुस्कान आने दें।</p>
+<p>इसलिए नहीं कि सब कुछ हल हो गया है।</p>
+<p>बल्कि इसलिए कि यह क्षण भी आपके जीवन का हिस्सा है।</p>
+<div class="insight-pull"><strong>बर्तन बनाते रहें। पानी में बने रहें। देखें। लौटें। कार्रवाई करें। दोहराएँ। और मुस्कुराते रहें।</strong></div>
+<h2>9. अंतिम विचार</h2>
+<p>इसलिए नहीं कि जीवन हमेशा आसान है।</p>
+<p>बल्कि इसलिए कि आपने तय किया है कि उससे किस तरह मिलना चाहते हैं, उसका अभ्यास करते रहेंगे।</p>
+<p><strong>प्रैक्टिसिंग हैप्पीनेस।</strong></p>
+<p><strong>पवन जोशी द्वारा।</strong></p>
+<div class="nav-links"><span><a href="chapter-15-happiness-and-success.html">← अध्याय 15: खुशी और सफलता</a></span><span><a href="index.html">विषय-सूची →</a></span></div>
+</div></body>
+</html>

@@ -3,22 +3,26 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DynamicSoundscapePresetController;
 use App\Http\Controllers\Admin\SoundscapeLayerController;
+use App\Http\Controllers\Admin\TtsAudioClipController;
 use App\Http\Controllers\AudioStreamController;
 use App\Http\Controllers\Auth\OtpLoginController;
 use App\Http\Controllers\Auth\PasskeyLoginOptionsController;
 use App\Http\Controllers\BgMusicStreamController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\MarketingEventController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductPreviewController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
 use App\Livewire\Admin\AffiliateManager;
+use App\Livewire\Admin\ContentAnnouncementManager;
 use App\Livewire\Admin\AttentionGuideManager;
 use App\Livewire\Admin\AudioBookChapterSections;
 use App\Livewire\Admin\AudioBookGenerator;
 use App\Livewire\Admin\AudioGenerator;
 use App\Livewire\Admin\CategoryManagement;
 use App\Livewire\Admin\CategoryManager;
+use App\Livewire\Admin\CampaignAnalytics;
 use App\Livewire\Admin\CustomerManager;
 use App\Livewire\Admin\DailyNudgePlaylistManager;
 use App\Livewire\Admin\MotivationMessageForm;
@@ -34,6 +38,7 @@ use App\Livewire\Admin\TestComponent;
 use App\Livewire\Admin\TestComponentFixed;
 use App\Livewire\Admin\TtsProductManager;
 use App\Livewire\Admin\TtsTest;
+use App\Livewire\Admin\UserManager;
 use App\Livewire\Admin\VoiceTrainingManager;
 use App\Livewire\AudioExperienceCatalog;
 use App\Livewire\AudioExperienceDetail;
@@ -60,6 +65,10 @@ use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
+
+// First-party campaign events and consent choices.
+Route::post('/marketing/event', [MarketingEventController::class, 'store'])->middleware('throttle:120,1')->name('marketing.event');
+Route::post('/marketing/consent', [MarketingEventController::class, 'consent'])->middleware('throttle:30,1')->name('marketing.consent');
 
 // Frontend Routes
 Route::get('/', Homepage::class)->name('home');
@@ -136,6 +145,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/tts/messages-working', MotivationMessageFormWorking::class)->name('tts.messages-working');
     Route::get('/tts/categories', CategoryManagement::class)->name('tts.categories');
     Route::get('/tts/generator', AudioGenerator::class)->name('tts.generator');
+    Route::get('/tts/audio-clips/{clip}/stream', [TtsAudioClipController::class, 'stream'])->name('tts.audio-clips.stream');
+    Route::get('/tts/audio-clips/{clip}/download', [TtsAudioClipController::class, 'download'])->name('tts.audio-clips.download');
     Route::get('/tts/test', TtsTest::class)->name('tts.test');
 
     // TTS Products Management Routes
@@ -179,8 +190,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/soundscape-presets/reorder', [DynamicSoundscapePresetController::class, 'reorder'])->name('soundscape-presets.reorder');
 
     // Store Management
+    Route::get('/campaign-analytics', CampaignAnalytics::class)->name('campaign-analytics');
+    Route::get('/content-updates', ContentAnnouncementManager::class)->name('content-updates');
     Route::get('/orders', OrderManager::class)->name('orders');
     Route::get('/customers', CustomerManager::class)->name('customers');
+    Route::get('/users', UserManager::class)->name('users');
     Route::get('/affiliates', AffiliateManager::class)->name('affiliates');
 
     // Subscription Management
@@ -312,6 +326,23 @@ Auth::routes();
 Route::middleware(['auth'])->prefix('my-account')->name('account.')->group(function () {
     Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
     Route::get('/library', [AccountController::class, 'library'])->name('library');
+    Route::get('/mental-fitness-audio', [AccountController::class, 'mentalFitnessAudio'])->name('mental-fitness-audio');
+    Route::get('/daily-nudges', [AccountController::class, 'dailyNudges'])->name('daily-nudges');
+    Route::get('/mental-fitness-music', [AccountController::class, 'mentalFitnessMusic'])->name('mental-fitness-music');
+    Route::get('/attention-guide', [AccountController::class, 'attentionGuide'])->name('attention-guide');
+    Route::get('/devices', [AccountController::class, 'devices'])->name('devices');
+    Route::delete('/devices/{deviceUuid}', [AccountController::class, 'revokeDevice'])->name('devices.revoke');
+    Route::get('/remote-player', [AccountController::class, 'remotePlayer'])->name('remote-player');
+    Route::get('/remote-player/state', [AccountController::class, 'remotePlayerState'])->name('remote-player.state');
+    Route::post('/remote-player/{deviceUuid}/command', [AccountController::class, 'sendRemotePlayerCommand'])->name('remote-player.command');
+    Route::post('/daily-nudges', [AccountController::class, 'storeDailyNudge'])->name('daily-nudges.store');
+    Route::put('/daily-nudges/{program}', [AccountController::class, 'updateDailyNudge'])->name('daily-nudges.update');
+    Route::patch('/daily-nudges/{program}/toggle', [AccountController::class, 'toggleDailyNudge'])->name('daily-nudges.toggle');
+    Route::delete('/daily-nudges/{program}', [AccountController::class, 'deleteDailyNudge'])->name('daily-nudges.delete');
+    Route::post('/mental-fitness-audio/playlists', [AccountController::class, 'storeMentalFitnessPlaylist'])->name('mental-fitness-playlists.store');
+    Route::put('/mental-fitness-audio/playlists/{playlist}', [AccountController::class, 'updateMentalFitnessPlaylist'])->name('mental-fitness-playlists.update');
+    Route::delete('/mental-fitness-audio/playlists/{playlist}', [AccountController::class, 'deleteMentalFitnessPlaylist'])->name('mental-fitness-playlists.delete');
+    Route::get('/library/audiobooks/{audiobook}/listen', [AccountController::class, 'listenAudiobook'])->name('library.audiobooks.listen');
     Route::get('/library/products/{product}/pdf', [AccountController::class, 'downloadProductPdf'])->name('library.products.pdf');
     Route::get('/library/products/{product}/read/{assetPath?}', [AccountController::class, 'readProductHtml'])
         ->where('assetPath', '.*')
@@ -322,8 +353,12 @@ Route::middleware(['auth'])->prefix('my-account')->name('account.')->group(funct
         ->name('library.tts-products.read');
     Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
     Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
+    Route::get('/settings', [AccountController::class, 'settings'])->name('settings');
+    Route::get('/equalizer', [AccountController::class, 'equalizer'])->name('equalizer');
+    Route::get('/help', [AccountController::class, 'help'])->name('help');
     Route::get('/affiliate', [AccountController::class, 'affiliate'])->name('affiliate');
     Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+    Route::delete('/profile', [AccountController::class, 'deleteProfile'])->name('profile.delete');
     Route::post('/profile/student-verification', [AccountController::class, 'submitStudentVerification'])->name('profile.student-verification');
     Route::post('/affiliate', [AccountController::class, 'applyAffiliate'])->name('affiliate.apply');
     Route::post('/password', [AccountController::class, 'updatePassword'])->name('password.update');

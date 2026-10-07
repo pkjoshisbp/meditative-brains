@@ -88,15 +88,32 @@ class StudentPricingService
             ? (float) $plan->inr_price
             : $baseUsd * CurrencyHelper::USD_TO_INR;
 
-        return $this->buildPriceData(
+        $introEligible = $user
+            && $plan->intro_inr_price !== null
+            && ! $user->subscriptions()->where('is_trial', false)->exists();
+
+        $publicInr = $introEligible ? (float) $plan->intro_inr_price : $baseInr;
+        $studentInr = $introEligible && $plan->intro_student_inr_price !== null
+            ? (float) $plan->intro_student_inr_price
+            : $plan->student_inr_price;
+
+        $data = $this->buildPriceData(
             $baseUsd,
             $baseInr,
             $baseUsd,
-            $baseInr,
+            $publicInr,
             $plan->student_price,
-            $plan->student_inr_price,
+            $studentInr,
             $user
         );
+
+        $data['intro_applied'] = (bool) $introEligible;
+        $data['coverage_months'] = $introEligible ? max(1, (int) ($plan->intro_months ?: 1)) : 1;
+        $data['renewal_inr'] = round((float) ($this->userQualifies($user) && $plan->student_inr_price !== null
+            ? $plan->student_inr_price
+            : $baseInr), 2);
+
+        return $data;
     }
 
     public function forTtsProduct(TtsAudioProduct $product, string $productType, ?User $user): array
@@ -114,7 +131,7 @@ class StudentPricingService
                 (float) ($product->bundle_price ?? 10.00),
                 (float) ($product->bundle_price_inr ?? (($product->bundle_price ?? 10.00) * CurrencyHelper::USD_TO_INR)),
                 (float) ($product->bundle_price ?? 10.00),
-                (float) ($product->bundle_price_inr ?? (($product->bundle_price ?? 10.00) * CurrencyHelper::USD_TO_INR)),
+                (float) ($product->bundle_sale_price_inr ?? $product->bundle_price_inr ?? (($product->bundle_price ?? 10.00) * CurrencyHelper::USD_TO_INR)),
                 $product->student_bundle_price,
                 $product->student_bundle_price_inr,
             ],

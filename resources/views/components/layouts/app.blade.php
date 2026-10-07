@@ -9,5 +9,6 @@
 <body>
     {{ $slot }}
     @livewireScripts
+    @include('partials.marketing-tracking')
 </body>
 </html>

@@ -83,7 +83,16 @@
                         </div>
                     @endif
 
-                    <div class="small text-muted mb-3">{{ $periodLabel }}</div>
+                    @if($isIndia && $billingInterval === 'monthly' && ($pricing['intro_applied'] ?? false))
+                        <div class="small text-muted mb-1">
+                            Covers the first {{ $pricing['coverage_months'] ?? 2 }} months.
+                        </div>
+                        <div class="small text-success fw-semibold mb-3">
+                            Then ₹{{ number_format($pricing['renewal_inr'] ?? 290, 0) }}/month on renewal.
+                        </div>
+                    @else
+                        <div class="small text-muted mb-3">{{ $periodLabel }}</div>
+                    @endif
                     <hr>
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <span class="fw-bold fs-5">Total</span>

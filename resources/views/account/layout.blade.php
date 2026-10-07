@@ -3,6 +3,24 @@
 @section('title', ($title ?? 'My Account') . ' — Mental Fitness Store')
 
 @section('content')
+<script src="{{ asset('js/account-equalizer.js') }}"></script>
+<script>
+(function () {
+    const saved = localStorage.getItem('mentalfitness:appearance') || 'system';
+    const dark = saved === 'dark' || (saved === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-mf-theme', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+html[data-mf-theme="dark"] .card-header.bg-white,
+html[data-mf-theme="dark"] .bg-white { background-color:#1f2937!important; }
+html[data-mf-theme="dark"] .bg-light { background-color:#111827!important; }
+html[data-mf-theme="dark"] .text-dark { color:#e5e7eb!important; }
+html[data-mf-theme="dark"] .text-muted { color:#9ca3af!important; }
+html[data-mf-theme="dark"] .border,
+html[data-mf-theme="dark"] .border-bottom { border-color:#374151!important; }
+</style>
 <div class="container py-5" style="min-height:70vh;">
     <div class="row g-4">
 
@@ -25,8 +43,32 @@
                             class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.dashboard') ? 'bg-primary text-white' : 'text-dark' }}">
                             <i class="fas fa-home fa-fw"></i> Dashboard
                         </a>
+                        <a href="{{ route('account.mental-fitness-audio') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.mental-fitness-audio') || request()->routeIs('account.mental-fitness-playlists.*') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-brain fa-fw"></i> Mental Fitness Audio
+                        </a>
+                        <a href="{{ route('account.daily-nudges') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.daily-nudges*') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-bell fa-fw"></i> Daily Nudges
+                        </a>
+                        <a href="{{ route('account.mental-fitness-music') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.mental-fitness-music') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-music fa-fw"></i> Mental Fitness Music
+                        </a>
+                        <a href="{{ route('account.attention-guide') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.attention-guide') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-bullseye fa-fw"></i> Attention Guide
+                        </a>
+                        <a href="{{ route('account.remote-player') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.remote-player*') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-play-circle fa-fw"></i> Remote Player
+                        </a>
+                        <a href="{{ route('account.devices') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.devices*') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-laptop fa-fw"></i> Devices
+                        </a>
                         <a href="{{ route('account.library') }}"
-                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.library') ? 'bg-primary text-white' : 'text-dark' }}">
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.library*') ? 'bg-primary text-white' : 'text-dark' }}">
                             <i class="fas fa-headphones fa-fw"></i> My Library
                         </a>
                         <a href="{{ route('account.orders') }}"
@@ -36,6 +78,18 @@
                         <a href="{{ route('account.profile') }}"
                             class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.profile') ? 'bg-primary text-white' : 'text-dark' }}">
                             <i class="fas fa-user-edit fa-fw"></i> Profile & Password
+                        </a>
+                        <a href="{{ route('account.equalizer') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.equalizer') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-sliders-h fa-fw"></i> Equalizer
+                        </a>
+                        <a href="{{ route('account.settings') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.settings') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-cog fa-fw"></i> Settings
+                        </a>
+                        <a href="{{ route('account.help') }}"
+                            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.help') ? 'bg-primary text-white' : 'text-dark' }}">
+                            <i class="fas fa-question-circle fa-fw"></i> Help & FAQ
                         </a>
                         <a href="{{ route('account.affiliate') }}"
                             class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded {{ request()->routeIs('account.affiliate') ? 'bg-primary text-white' : 'text-dark' }}">

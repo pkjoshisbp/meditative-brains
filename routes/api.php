@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\MentalFitnessPlaylistController;
 use App\Http\Controllers\Api\MusicLibraryController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RemotePlayerController;
+use App\Http\Controllers\Api\ReferralController;
+use App\Http\Controllers\Api\ContentAnnouncementController;
 use App\Http\Controllers\Api\SoundscapeController;
 use App\Http\Controllers\Api\SoundscapeProfileController;
 use App\Http\Controllers\Api\TrialAnalyticsController;
@@ -55,6 +57,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/me', [AuthController::class, 'deleteAccount']);
     Route::post('/me/change-password', [AuthController::class, 'changePassword']);
     Route::get('/me/subscription-status', [AuthController::class, 'subscriptionStatus']);
+    Route::get('/me/referral', [ReferralController::class, 'show']);
+    Route::get('/content-updates', [ContentAnnouncementController::class, 'index']);
     // These must remain outside device.limit so a blocked user can remove an old device.
     Route::get('/devices', [EntitlementController::class, 'devices']);
     Route::post('/devices/register', [EntitlementController::class, 'registerDevice']);

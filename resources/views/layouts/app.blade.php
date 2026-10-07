@@ -76,5 +76,6 @@
             @yield('content')
         </main>
     </div>
+    @include('partials.marketing-tracking')
 </body>
 </html>

@@ -296,18 +296,34 @@ class PaymentController extends Controller
      */
     public function getSubscriptionPlans(Request $request)
     {
-        $plans = SubscriptionPlan::active()
-            ->orderBy('sort_order')
-            ->get();
+        $currency = strtoupper((string) $request->query('currency', 'USD'));
+        $query = SubscriptionPlan::active()->where('billing_cycle', '!=', 'yearly');
+
+        if ($currency === 'INR') {
+            $query->where('slug', 'premium-all-access');
+        }
+
+        $plans = $query->orderBy('sort_order')->get();
 
         return response()->json([
-            'plans' => $plans->map(function ($plan) {
+            'currency' => $currency,
+            'plans' => $plans->map(function ($plan) use ($request) {
+                $monthly = $this->studentPricing->forSubscriptionPlan($plan, $request->user(), 'monthly');
+                $yearly = $this->studentPricing->forSubscriptionPlan($plan, $request->user(), 'yearly');
+
                 return [
                     'id' => $plan->id,
                     'name' => $plan->name,
                     'slug' => $plan->slug,
                     'description' => $plan->description,
-                    'price' => $this->studentPricing->forSubscriptionPlan($plan, $request->user())['final_usd'],
+                    'price' => $monthly['final_usd'],
+                    'price_inr' => $monthly['final_inr'],
+                    'intro_applied' => $monthly['intro_applied'] ?? false,
+                    'intro_months' => $monthly['coverage_months'] ?? 1,
+                    'renewal_inr' => $monthly['renewal_inr'] ?? $monthly['final_inr'],
+                    'yearly_price' => $yearly['final_usd'],
+                    'yearly_price_inr' => $yearly['final_inr'],
+                    'student_pricing' => $monthly['student_applied'],
                     'billing_cycle' => $plan->billing_cycle,
                     'features' => $plan->features,
                     'includes_music_library' => $plan->includes_music_library,

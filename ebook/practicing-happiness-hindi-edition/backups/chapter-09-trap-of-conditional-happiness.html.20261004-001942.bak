@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 9: शर्तों पर टिकी खुशी का जाल — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #fce4ec, #f48fb1); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #880e4f; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  .if-then-loop { background: #f9f0ff; border: 1px solid #ce93d8; border-radius: 8px; padding: 24px; margin: 30px 0; }
+  .if-then-loop h5 { font-size: 15px; color: #7b1fa2; margin-top: 0; margin-bottom: 14px; }
+  .loop-step { display: flex; align-items: flex-start; margin-bottom: 12px; }
+  .loop-arrow { color: #ab47bc; font-weight: bold; font-size: 18px; margin-right: 12px; min-width: 20px; }
+  .loop-text { font-size: 18px; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+  <div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+  <div class="chapter-number">09</div>
+  <div class="chapter-title">शर्तों पर टिकी खुशी का जाल</div>
+  <div class="chapter-subtitle">जब जीवन चुपचाप ऐसी चीज़ बन जाए जिसे शुरू करने का इंतज़ार करते रहें</div>
+</div>
+<p>एक वाक्य है जो पूरी तरह समझदार सुनाई देता है:</p>
+<div class="insight-pull"><strong>“मैं खुश होऊँगा जब...”</strong></div>
+<p>जब मैं अधिक कमाऊँगा। जब यह स्वास्थ्य समस्या सुधरेगी। जब बच्चे व्यवस्थित होंगे। जब व्यवसाय स्थिर होगा। जब मैं आखिर वह लक्ष्य पा लूँगा जिस पर इतने समय से काम कर रहा हूँ।</p>
+<p>इन इच्छाओं में कुछ भी मूर्खतापूर्ण नहीं है। कुछ परिस्थितियाँ सचमुच जीवन आसान बनाती हैं।</p>
+<p>समस्या तब शुरू होती है जब लक्ष्य धीरे-धीरे अनुमति बन जाता है—आराम करने, आज का आनंद लेने, गर्व महसूस करने या शांत होने की अनुमति।</p>
+<p>तब जीवन प्रतीक्षा-कक्ष बन जाता है।</p>
+<div class="story-box">
+  <h4>समीर — वह मंज़िल जो बार-बार आगे खिसकती रही</h4>
+  <p>समीर वर्षों से व्यवसाय बना रहा था। जब आय एक स्तर तक पहुँची, उसने खुद से कहा, “अगला आँकड़ा पार हो जाए, तब आखिर चैन की साँस लूँगा।”</p>
+  <p>वह आँकड़ा आ गया। कुछ दिनों के लिए राहत मिली।</p>
+  <p>फिर अगली चिंता आई: अधिक कर्मचारी, अधिक खर्च, मजबूत प्रतिस्पर्धी, नया लक्ष्य।</p>
+  <p>तो उसने मंज़िल फिर आगे कर दी।</p>
+  <p>घर के साथ भी यही किया। बचत के साथ भी। पारिवारिक जिम्मेदारियों के साथ भी।</p>
+  <p>हर बार एक समझदार कारण मौजूद था कि शांति थोड़ी और देर इंतज़ार करे।</p>
+  <p>लक्ष्यों में कुछ गलत नहीं था। समस्या उनके नीचे छिपे एक वाक्य में थी:</p>
+  <p><strong>अभी नहीं।</strong></p>
+  <p>अभी आराम नहीं। अभी जो है उसका आनंद नहीं। अभी एक शाम के लिए भी जीवन को पर्याप्त महसूस करने की अनुमति नहीं।</p>
+</div>
+<h2>1. लक्ष्य दिशा देता है; शर्त अनुमति रोकती है</h2>
+<p>यह भेद पहले भी आया है क्योंकि यह इस पुस्तक के केंद्र में है।</p>
+<p>लक्ष्य कहता है: <em>मैं यह बनाना चाहता हूँ।</em></p>
+<p>शर्त कहती है: <em>जब तक यह नहीं बनता, मुझे ठीक महसूस करने की अनुमति नहीं।</em></p>
+<p>लक्ष्य रखें। शर्त पर प्रश्न करें।</p>
+<p>महत्वाकांक्षा समस्या नहीं है। समस्या यह है कि लक्ष्य को पहुँचने से पहले किसी भी सहजता के अधिकार का दरबान बना दिया जाए।</p>
+<h2>2. शर्तों पर टिकी खुशी अपना विषय बदलती रहती है</h2>
+<p>आप सोच सकते हैं खुशी किसी एक लक्ष्य से बँधी है। लेकिन लक्ष्य मिलते ही मन अनुकूल हो जाता है।</p>
+<p>जो कभी विशेष था वह सामान्य बनता है। ध्यान अगली कमी पर चला जाता है—अगला सुधार, अगली खरीद, अगली समस्या या अपने अगले संस्करण पर।</p>
+<p>इसीलिए शर्तों पर टिकी खुशी दशकों तक समस्या जैसी दिखे बिना चल सकती है। वह अक्सर मेहनत, जिम्मेदारी या महत्वाकांक्षा जैसी दिखती है।</p>
+<div class="science-box">
+  <h4>विज्ञान की झलक — उपलब्धि के बाद अनुकूलन उसके भावनात्मक प्रभाव को बदल देता है</h4>
+  <p>लोग सकारात्मक बदलावों के साथ अक्सर अपनी अपेक्षा से अधिक अनुकूल हो जाते हैं। कोई सुधार बहुत महत्त्वपूर्ण हो सकता है और फिर भी समय के साथ सामान्य लगने लगे।</p>
+  <p>व्यावहारिक सीख यह नहीं कि परिस्थितियाँ महत्त्वहीन हैं। सीख यह है कि किसी एक भविष्य की उपलब्धि पर टिकाऊ भलाई का पूरा भार नहीं रखा जाना चाहिए।</p>
+</div>
+<h2>3. जीवन छोटे-छोटे हिस्सों में भी टाला जाता है</h2>
+<p>शर्तों पर टिकी खुशी केवल बड़े लक्ष्यों में नहीं दिखती।</p>
+<p><em>इन ईमेल के बाद आराम करूँगा।</em> फिर एक और ईमेल आता है।</p>
+<p><em>यह मुद्दा सुलझ जाए, तब शाम का आनंद लूँगा।</em> फिर दूसरा मुद्दा आता है।</p>
+<p><em>काम थोड़ा कम व्यस्त होगा, तब परिवार को समय दूँगा।</em> फिर व्यस्तता सामान्य बन जाती है।</p>
+<p>जीवन एक भोजन, एक सैर, एक बातचीत करके टलता रहता है।</p>
+<p>एक भोजन खाते समय मन कहीं और होता है। एक सैर कल की चिंता में बीतती है। एक बातचीत आधी सुनी जाती है क्योंकि मन ऐसी समस्या हल कर रहा है जो उस क्षण हल हो ही नहीं सकती।</p>
+<p>ये छोटे स्थगन जमा होते जाते हैं।</p>
+<h2>4. बेहतर प्रश्न यह नहीं कि “मैं चाहना कैसे बंद करूँ?”</h2>
+<p>उपयोगी प्रश्न है:</p>
+<div class="insight-pull"><strong>क्या मैं इसे चाह सकता हूँ और फिर भी अभी जी सकता हूँ?</strong></div>
+<p>क्या बेहतर स्वास्थ्य की दिशा में काम करते हुए आज की अच्छी बातचीत का आनंद लिया जा सकता है?</p>
+<p>क्या आर्थिक स्थिति सुधारते हुए शाम की हवा महसूस की जा सकती है?</p>
+<p>क्या व्यवसाय बनाते हुए मज़ेदार बात पर हँसा जा सकता है?</p>
+<p>क्या अनसुलझी समस्या को साथ रखते हुए जीवन के बाकी हिस्सों को उसके पीछे इंतज़ार करने से बचाया जा सकता है?</p>
+<p>यह मानक कम करना नहीं है। यह अधूरे भविष्य के लिए पूरे वर्तमान को कीमत चुकाने से इनकार है।</p><div class="story-box">
+  <h4>एक मंगलवार जिसे इंतज़ार करने की जरूरत नहीं</h4>
+  <p>मान लें किसी लक्ष्य में दो वर्ष लगेंगे। काम वास्तविक है। मेहनत जरूरी है। परिणाम महत्त्वपूर्ण है।</p>
+  <p>लेकिन यदि तय कर लें कि जीवन उन दो वर्षों के बाद ही अर्थपूर्ण होगा, तो सैकड़ों सामान्य दिन चुपचाप प्रतीक्षा-समय बन जाएँगे।</p>
+  <p>आप फोन कर सकते हैं, प्रस्ताव भेज सकते हैं, अपॉइंटमेंट ले सकते हैं, पैसा बचा सकते हैं, काम कर सकते हैं—और फिर ध्यान से भोजन कर सकते हैं, सामने बैठे व्यक्ति को देख सकते हैं, सैर कर सकते हैं, और बड़े लक्ष्य के पूरा होने से पहले भी एक अच्छे क्षण को महत्त्व दे सकते हैं।</p>
+</div>
+<h2>5. दो प्रश्न प्रगति और जीवन दोनों की रक्षा करते हैं</h2>
+<p>कुछ दिनों तक अपने भीतर यह वाक्य सुनें: <em>मैं बेहतर महसूस करूँगा जब...</em></p>
+<p>जब सुनें, खुद से बहस न करें। दो प्रश्न पूछें।</p>
+<p><strong>पहला:</strong> इस दिशा में अभी कौन-सी उपयोगी कार्रवाई कर सकता हूँ?</p>
+<p><strong>दूसरा:</strong> इसके सुलझने से पहले जीवन का कौन-सा हिस्सा अभी भी उपलब्ध है?</p>
+<p>पहला प्रश्न कार्रवाई की रक्षा करता है।</p>
+<p>दूसरा जीवन की।</p>
+<p>दोनों महत्त्वपूर्ण हैं।</p>
+<p>शायद उपयोगी कार्रवाई अपॉइंटमेंट लेना, प्रस्ताव भेजना, बातचीत करना या एक घंटे केंद्रित काम करना है।</p>
+<p>फिर उस कार्रवाई के बाद भोजन, सामने के व्यक्ति, सैर, संगीत और बाकी दिन में लौटें।</p>
+<h2>6. अंत में मिलने वाले इनाम का इंतज़ार करने की जगह दिन में एक गुण लेकर चलें</h2>
+<p>हर सुबह यह पूछने की जगह कि <em>आज क्या होना चाहिए ताकि मैं अच्छा महसूस करूँ?</em>, पूछें:</p>
+<p><strong>आज मैं कौन-सा गुण साथ लेकर चलना चाहता हूँ?</strong></p>
+<p>धैर्य। गर्मजोशी। स्पष्टता। जिज्ञासा। साहस।</p>
+<p>अब आंतरिक अवस्था केवल उपलब्धि के अंत का इनाम नहीं रहती। वह उपलब्धि की यात्रा का हिस्सा बन जाती है।</p>
+<p>आप कठिन प्रोजेक्ट में धैर्य, पारिवारिक समस्या में गर्मजोशी, आर्थिक निर्णय में स्पष्टता और टाली हुई बातचीत में साहस ला सकते हैं।</p>
+<p>लक्ष्य बना रहता है। बस जीवन उसके पूरा होने तक टाला नहीं जाता।</p>
+<h2>7. पर्याप्त और महत्वाकांक्षा साथ रह सकते हैं</h2>
+<p>आप अधिक चाह सकते हैं, बिना यह कहे कि अभी का समय बेकार है।</p>
+<p>स्वास्थ्य सुधारते हुए उसकी कद्र कर सकते हैं, बेहतर घर चाहते हुए वर्तमान घर की कद्र कर सकते हैं, व्यवसाय बढ़ाते हुए उसके वर्तमान रूप की कद्र कर सकते हैं, और सीखते हुए अपने आप की भी कद्र कर सकते हैं।</p>
+<p>“पर्याप्त” का अर्थ विकास समाप्त होना नहीं है।</p>
+<p>इसका अर्थ है कि विकास अब इस विश्वास से चलना जरूरी नहीं कि वर्तमान मैं या वर्तमान जीवन अस्वीकार्य है।</p>
+<div class="practice-box">
+  <h4>व्यावहारिक अभ्यास — एक अनुमति-दरवाज़ा हटाएँ</h4>
+  <p><strong>एक “मैं खुश होऊँगा जब...” वाक्य लिखें।</strong> छिपी हुई शर्त को दिखाई देने दें।</p>
+  <p><strong>लक्ष्य बनाए रखें।</strong> जो सचमुच महत्त्वपूर्ण है उसे न छोड़ें।</p>
+  <p><strong>उपयोगी कार्रवाई पहचानें।</strong> आज वास्तव में क्या कर सकते हैं?</p>
+  <p><strong>अभी उपलब्ध जीवन पहचानें।</strong> बातचीत, भोजन, सैर, आराम, संगीत, हास्य या कद्र का छोटा क्षण।</p>
+  <p><strong>दिन के लिए एक गुण चुनें।</strong> धैर्य, गर्मजोशी, स्पष्टता, जिज्ञासा, साहस या जो भी उपयुक्त हो।</p>
+  <p><strong>कार्रवाई के बाद लौटें।</strong> अधूरे लक्ष्य को बाकी हर घंटे पर कब्ज़ा न करने दें।</p>
+</div>
+<div class="reflection-box"><h4>चिंतन के प्रश्न</h4><ol>
+<li>आपका सबसे सामान्य “मैं खुश होऊँगा जब...” वाक्य क्या है?</li>
+<li>कौन-सा लक्ष्य चुपचाप आराम, गर्व या आनंद की अनुमति बन गया है?</li>
+<li>दिन के कौन-से सामान्य हिस्से टल रहे हैं जबकि बड़ी समस्या उस क्षण सुलझ ही नहीं सकती?</li>
+<li>आज लक्ष्य की दिशा में कौन-सी उपयोगी कार्रवाई कर सकते हैं?</li>
+<li>लक्ष्य पूरा होने से पहले जीवन का कौन-सा हिस्सा अभी उपलब्ध है?</li>
+<li>कौन-सा गुण आप दिन में लेकर चलना चाहेंगे, बजाय अंत में मिलने का इंतज़ार करने के?</li>
+<li>कहाँ “अभी के लिए पर्याप्त” और आगे बढ़ने की महत्वाकांक्षा साथ रह सकती है?</li>
+</ol></div>
+<div class="chapter-summary"><h4>अध्याय सार — मुख्य बातें</h4><ul>
+<li>शर्तों पर टिकी खुशी तब शुरू होती है जब लक्ष्य ठीक महसूस करने की अनुमति बन जाता है।</li>
+<li>अनुकूलन के कारण महत्त्वपूर्ण उपलब्धियाँ भी सामान्य बन सकती हैं और उनकी जगह नया लक्ष्य आ सकता है।</li>
+<li>जीवन केवल बड़े लक्ष्यों से नहीं, छोटे-छोटे “इसके बाद” वाले क्षणों से भी टलता है।</li>
+<li>उपयोगी प्रश्न अधिक चाहना बंद करना नहीं, बल्कि अधिक चाहकर भी अभी जी पाना है।</li>
+<li>पूछें कि अभी कौन-सी उपयोगी कार्रवाई उपलब्ध है और समस्या सुलझने से पहले जीवन का कौन-सा हिस्सा उपलब्ध है।</li>
+<li>दिन में चुना हुआ गुण लाना आंतरिक स्थिरता को यात्रा का हिस्सा बनाता है, अंत का इनाम नहीं।</li>
+<li>पर्याप्त और महत्वाकांक्षा साथ रह सकते हैं।</li>
+<li>वर्तमान जीवन शुरू होने से पहले की बाधा नहीं; जीवन यहीं पहले से हो रहा है।</li>
+</ul></div>
+<div class="conditioning-section"><h2>अभ्यास-वाक्य</h2><p>इनका उपयोग दिशा बनाए रखते हुए जीने की अनुमति न रोकने की याद के रूप में करें।</p><ul>
+<li>मैं अधिक चाह सकता हूँ, बिना यह कहे कि अभी पर्याप्त नहीं है।</li>
+<li>मैं परिस्थितियाँ सुधार सकता हूँ, बिना पूरे भावनात्मक जीवन को रोककर रखे।</li>
+<li>लक्ष्य दिशा देता है।</li>
+<li>शर्त अनुमति रोकती है।</li>
+<li>दिशा रखें। अनावश्यक रोक छोड़ें।</li>
+<li>“मैं खुश होऊँगा जब...” वाक्य को पहचानें।</li>
+<li>फिर पूछें अभी कौन-सी उपयोगी कार्रवाई उपलब्ध है।</li>
+<li>वह करें।</li>
+<li>और कार्रवाई के बाद बाकी जीवन में लौटें।</li>
+<li>वर्तमान क्षण जीवन शुरू होने से पहले की बाधा नहीं है।</li>
+<li>हर समस्या सुलझने से पहले भी एक अच्छे क्षण की अनुमति हो सकती है।</li>
+<li>हर लक्ष्य पूरा होने से पहले भी कृतज्ञता सच्ची हो सकती है।</li>
+<li>मैं भविष्य बना सकता हूँ और वर्तमान में रह भी सकता हूँ।</li>
+</ul></div>
+<h2>8. अंतिम विचार</h2>
+<p>समीर को व्यवसाय बनाना, परिवार की परवाह करना या परिस्थितियाँ सुधारना बंद करने की जरूरत नहीं थी।</p>
+<p>उसे हर अधूरे लक्ष्य को इस प्रमाण की तरह इस्तेमाल करना बंद करना था कि जीवन अभी शुरू नहीं हुआ।</p>
+<p>ज़मीन यहीं है। अभ्यास अभी है।</p>
+<p><strong>यहीं से शुरू करें।</strong></p>
+<div class="nav-links"><span><a href="chapter-08-happiness-as-skill.html">← अध्याय 8: खुशी एक कौशल के रूप में</a></span><span><a href="chapter-10-strength-through-positivity.html">अध्याय 10: सकारात्मकता से शक्ति →</a></span></div>
+</div></body>
+</html>

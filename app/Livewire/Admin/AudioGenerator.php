@@ -2,79 +2,136 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
+use App\Models\TtsAudioClip;
 use App\Services\TtsAudioGeneratorService;
+use App\Services\AzureVoiceCatalogService;
 use Illuminate\Support\Facades\Log;
+use Livewire\Component;
 
 class AudioGenerator extends Component
 {
-    public $category = '';
-    public $language = 'en-US';
-    public $speaker = 'en-US-AriaNeural';
-    public $engine = 'azure';
-    public $messages = '';
-    public $prosodyRate = 'medium';
-    public $prosodyPitch = 'medium';
-    public $prosodyVolume = 'medium';
-    public $backgroundMusic = false;
-    public $musicVolume = 0.3;
+    public string $category = '';
+    public string $language = 'en-US';
+    public string $speaker = 'en-US-AriaNeural';
+    public string $engine = 'azure';
+    public string $audioText = '';
 
-    public $languages = [
-        'en-US', 'en-GB', 'en-AU', 'en-CA', 'en-IN',
-        'es-ES', 'es-MX', 'fr-FR', 'fr-CA', 'de-DE',
-        'it-IT', 'pt-BR', 'pt-PT', 'ja-JP', 'ko-KR',
-        'zh-CN', 'zh-TW', 'ru-RU', 'ar-EG', 'hi-IN'
-    ];
+    public string $speakerStyle = '';
+    public string $speakerPersonality = '';
+    public string $expressionStyle = '';
 
-    public $speakersByLanguage = [
-        'en-US' => [
-            'en-US-AriaNeural', 'en-US-JennyNeural', 'en-US-GuyNeural',
-            'en-US-DavisNeural', 'en-US-AmberNeural', 'en-US-AnaNeural'
-        ],
-        'en-GB' => [
-            'en-GB-SoniaNeural', 'en-GB-RyanNeural', 'en-GB-LibbyNeural'
-        ],
-        'es-ES' => [
-            'es-ES-ElviraNeural', 'es-ES-AlvaroNeural'
-        ],
-        'fr-FR' => [
-            'fr-FR-DeniseNeural', 'fr-FR-HenriNeural'
-        ],
-        'de-DE' => [
-            'de-DE-KatjaNeural', 'de-DE-ConradNeural'
-        ]
-    ];
+    public string $prosodyRate = 'medium';
+    public string $prosodyPitch = 'medium';
+    public string $prosodyVolume = 'medium';
+    public string $customRate = '';
+    public string $customPitch = '';
+    public string $customVolume = '';
 
-    public $isGenerating = false;
-    public $generationResult = null;
+    public array $languages = [];
+    public array $speakers = [];
+    public array $availableStyles = [];
+    public array $availableRoles = [];
+    public array $voicePersonalities = [];
+    public array $tailoredScenarios = [];
 
-    protected $rules = [
-        'category' => 'required|string|min:2',
-        'messages' => 'required|string|min:10',
-        'language' => 'required|string',
-        'speaker' => 'required|string',
-        'engine' => 'required|in:azure,vits'
-    ];
+    public bool $isGenerating = false;
+    public ?array $generationResult = null;
 
-    public function mount()
+    protected function rules(): array
     {
-        $this->updateSpeakers();
+        return [
+            'category' => 'nullable|string|max:190',
+            'audioText' => 'required|string|min:1',
+            'language' => 'required|string|max:30',
+            'speaker' => 'required|string|max:190',
+            'engine' => 'required|in:azure,vits',
+        ];
     }
 
-    public function updatedLanguage()
+    public function mount(): void
     {
-        $this->updateSpeakers();
+        $this->loadVoices();
     }
 
-    private function updateSpeakers()
+    private function loadVoices(): void
     {
-        $speakers = $this->speakersByLanguage[$this->language] ?? [];
-        if (!empty($speakers)) {
-            $this->speaker = $speakers[0];
+        $catalog = app(AzureVoiceCatalogService::class);
+        $this->languages = $catalog->languages();
+
+        if (!in_array($this->language, $this->languages, true) && !empty($this->languages)) {
+            $this->language = $this->languages[0];
         }
+
+        $this->refreshSpeakers();
     }
 
-    public function generateAudio()
+    private function refreshSpeakers(): void
+    {
+        $catalog = app(AzureVoiceCatalogService::class);
+        $this->speakers = $catalog->speakerNamesForLanguage($this->language);
+
+        if (!in_array($this->speaker, $this->speakers, true) && !empty($this->speakers)) {
+            $this->speaker = $this->speakers[0];
+        }
+
+        $this->refreshVoiceMetadata();
+    }
+
+    private function refreshVoiceMetadata(): void
+    {
+        $meta = app(AzureVoiceCatalogService::class)->metadata($this->language, $this->speaker);
+
+        $this->availableStyles = $meta['styles'];
+        if (!in_array($this->speakerStyle, $this->availableStyles, true)) {
+            $this->speakerStyle = '';
+        }
+
+        // Azure RolePlayList contains actual selectable SSML roles.
+        $this->availableRoles = $meta['roles'];
+        if (!in_array($this->speakerPersonality, $this->availableRoles, true)) {
+            $this->speakerPersonality = '';
+        }
+
+        // These are descriptive metadata only, not selectable express-as controls.
+        $this->voicePersonalities = $meta['personalities'];
+        $this->tailoredScenarios = $meta['scenarios'];
+
+        // Legacy field is no longer exposed as a selector.
+        $this->expressionStyle = '';
+    }
+
+    public function updatedLanguage(): void
+    {
+        $this->refreshSpeakers();
+    }
+
+    public function updatedSpeaker(): void
+    {
+        $this->refreshVoiceMetadata();
+    }
+
+    private function resolvedRate(): string
+    {
+        return $this->prosodyRate === 'custom' && trim($this->customRate) !== ''
+            ? trim($this->customRate)
+            : $this->prosodyRate;
+    }
+
+    private function resolvedPitch(): string
+    {
+        return $this->prosodyPitch === 'custom' && trim($this->customPitch) !== ''
+            ? trim($this->customPitch)
+            : $this->prosodyPitch;
+    }
+
+    private function resolvedVolume(): string
+    {
+        return $this->prosodyVolume === 'custom' && trim($this->customVolume) !== ''
+            ? trim($this->customVolume)
+            : $this->prosodyVolume;
+    }
+
+    public function generateAudio(): void
     {
         $this->validate();
 
@@ -82,77 +139,115 @@ class AudioGenerator extends Component
         $this->generationResult = null;
 
         try {
-            /** @var TtsAudioGeneratorService $generator */
-            $generator = app(TtsAudioGeneratorService::class);
+            $text = trim($this->audioText);
+            $options = [
+                'engine' => $this->engine,
+                'language' => $this->language,
+                'speaker' => $this->speaker,
+                'speakerStyle' => $this->speakerStyle ?: null,
+                'speakerPersonality' => $this->speakerPersonality ?: null,
+                'prosodyRate' => $this->resolvedRate(),
+                'prosodyPitch' => $this->resolvedPitch(),
+                'prosodyVolume' => $this->resolvedVolume(),
+                'category' => trim($this->category) ?: 'custom-audio',
+                'forceRegenerate' => true,
+            ];
 
-            $messages = array_values(array_filter(array_map('trim', explode("\n", $this->messages))));
+            $result = app(TtsAudioGeneratorService::class)->generateForMessage($text, $options);
 
-            if (empty($messages)) {
-                session()->flash('error', 'Please enter at least one message.');
-                $this->isGenerating = false;
-                return;
-            }
+            $clip = TtsAudioClip::create([
+                'category' => trim($this->category) ?: null,
+                'text_content' => $text,
+                'engine' => $this->engine,
+                'language' => $this->language,
+                'speaker' => $this->speaker,
+                'speaker_style' => $this->speakerStyle ?: null,
+                'speaker_personality' => $this->speakerPersonality ?: null,
+                'expression_style' => null,
+                'prosody_rate' => $this->resolvedRate(),
+                'prosody_pitch' => $this->resolvedPitch(),
+                'prosody_volume' => $this->resolvedVolume(),
+                'audio_path' => $result['relativePath'] ?? null,
+                'audio_url' => $result['audioUrl'] ?? null,
+            ]);
 
-            $results = [];
-            foreach ($messages as $text) {
-                $result = $generator->generateForMessage($text, [
-                    'engine'       => $this->engine,
-                    'language'     => $this->language,
-                    'speaker'      => $this->speaker,
-                    'prosodyRate'  => $this->prosodyRate,
-                    'prosodyPitch' => $this->prosodyPitch,
-                    'prosodyVolume'=> $this->prosodyVolume,
-                    'category'     => $this->category ?: 'attention-guide',
-                ]);
-                if (!empty($result['audioUrl'])) {
-                    $results[] = $result;
-                }
-            }
+            $this->generationResult = [
+                'id' => $clip->id,
+                'audioUrl' => $result['audioUrl'] ?? null,
+                'relativePath' => $result['relativePath'] ?? null,
+            ];
 
-            if (!empty($results)) {
-                $this->generationResult = [
-                    'audioUrl' => $results[0]['audioUrl'],
-                    'files'    => $results,
-                ];
-                session()->flash('success', 'Audio generated successfully! ' . count($results) . ' file(s) created.');
-            } else {
-                session()->flash('error', 'Audio generation returned no files.');
-            }
-        } catch (\Exception $e) {
-            Log::error('Audio generation exception: ' . $e->getMessage());
+            session()->flash('success', 'Audio generated and saved successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Custom audio generation failed', [
+                'error' => $e->getMessage(),
+                'language' => $this->language,
+                'speaker' => $this->speaker,
+            ]);
             session()->flash('error', 'Error generating audio: ' . $e->getMessage());
         } finally {
             $this->isGenerating = false;
         }
     }
 
-    public function resetForm()
-    {
-        $this->reset([
-            'category', 'messages', 'prosodyRate', 'prosodyPitch', 'prosodyVolume',
-            'backgroundMusic', 'musicVolume', 'generationResult'
-        ]);
-        $this->language = 'en-US';
-        $this->speaker = 'en-US-AriaNeural';
-        $this->engine = 'azure';
-        $this->updateSpeakers();
-    }
 
-    public function downloadAudio()
+    public function deleteClip(int $clipId): void
     {
-        if (!$this->generationResult || !isset($this->generationResult['audioUrl'])) {
-            session()->flash('error', 'No audio file available for download');
-            return;
+        $clip = TtsAudioClip::findOrFail($clipId);
+        $relative = ltrim((string) $clip->audio_path, '/');
+
+        if ($relative !== '' && str_starts_with($relative, 'audio-cache/')) {
+            $otherReferences = TtsAudioClip::where('audio_path', $clip->audio_path)
+                ->where('id', '!=', $clip->id)
+                ->exists();
+
+            if (!$otherReferences) {
+                $path = storage_path('app/' . $relative);
+                if (is_file($path)) {
+                    @unlink($path);
+                }
+            }
         }
 
-        // Return a download response
-        $audioUrl = rtrim(config('services.tts.base_url'), '/api') . $this->generationResult['audioUrl'];
-        return redirect()->to($audioUrl);
+        $clip->delete();
+
+        if (($this->generationResult['id'] ?? null) === $clipId) {
+            $this->generationResult = null;
+        }
+
+        session()->flash('success', 'Generated audio deleted.');
+    }
+
+    public function resetForm(): void
+    {
+        $this->category = '';
+        $this->audioText = '';
+        $this->engine = 'azure';
+        $this->language = 'en-US';
+        $this->speaker = 'en-US-AriaNeural';
+        $this->speakerStyle = '';
+        $this->speakerPersonality = '';
+        $this->expressionStyle = '';
+        $this->prosodyRate = 'medium';
+        $this->prosodyPitch = 'medium';
+        $this->prosodyVolume = 'medium';
+        $this->customRate = '';
+        $this->customPitch = '';
+        $this->customVolume = '';
+        $this->generationResult = null;
+        $this->loadVoices();
     }
 
     public function render()
     {
-        return view('livewire.admin.audio-generator')
+        $clips = TtsAudioClip::query()
+            ->latest()
+            ->take(50)
+            ->get();
+
+        return view('livewire.admin.audio-generator', [
+            'clips' => $clips,
+        ])
             ->extends('adminlte::page')
             ->section('content');
     }

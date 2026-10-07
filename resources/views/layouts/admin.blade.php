@@ -69,6 +69,12 @@
                             <p>Products</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.content-updates') }}" class="nav-link {{ request()->routeIs('admin.content-updates') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-bullhorn"></i>
+                            <p>Content Updates</p>
+                        </a>
+                    </li>
                     <li class="nav-item nav-item has-treeview {{ request()->routeIs('admin.tts.*') ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ request()->routeIs('admin.tts.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-microphone-alt"></i>

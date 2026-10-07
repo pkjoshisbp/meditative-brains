@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 11: भावनात्मक दृढ़ता — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #e8eaf6, #c5cae9); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #283593; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  .pain-suffering-table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+  .pain-suffering-table th { background: #1a1a2e; color: #c8a96e; padding: 12px 16px; text-align: left; font-size: 14px; }
+  .pain-suffering-table td { padding: 12px 16px; border-bottom: 1px solid #e8e0d0; font-size: 15px; }
+  .pain-suffering-table tr:nth-child(even) td { background: #f8f3ec; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+<div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+<div class="chapter-number">11</div>
+<div class="chapter-title">भावनात्मक लचीलापन</div>
+<div class="chapter-subtitle">महसूस करना, संभलना और आगे बढ़ना सीखना</div>
+</div>
+<p>दर्द जीवन का हिस्सा है। कोई अभ्यास इस सच्चाई को मिटा नहीं सकता।</p>
+<p>जिन लोगों से हम प्रेम करते हैं वे निराश कर सकते हैं। शरीर बीमार होता है। योजनाएँ विफल होती हैं। रिश्ते बदलते हैं। हानि तब भी आती है जब हम उसके लिए तैयार न हों।</p>
+<p>लचीलापन ऐसा व्यक्ति बन जाना नहीं है जिसे ये बातें महसूस ही न हों।</p>
+<div class="insight-pull"><strong>यह ऐसा व्यक्ति बनना है जो दर्द महसूस कर सके, बिना आगे की पूरी राह खोए।</strong></div>
+<div class="story-box">
+<h4>आशा — जब शक्ति का अर्थ बदल गया</h4>
+<p>आशा ने अपनी पहचान का बड़ा हिस्सा भरोसेमंद होने पर बनाया था। काम पर लोग उस पर निर्भर थे। घर में कोई समस्या हो तो परिवार सबसे पहले उसे फोन करता था। वही सब संभालने वाली व्यक्ति थी।</p>
+<p>फिर एक ही वर्ष में उसके पिता की मृत्यु हो गई और एक लंबा रिश्ता समाप्त हो गया।</p>
+<p>वर्षों बाद पहली बार आशा अपनी भावनाओं को व्यवस्थित करके उनसे बाहर नहीं निकल सकी।</p>
+<p>शुरुआत में उसने मजबूत रहने की वही पुरानी कोशिश की—काम करती रहो, ज्यादा बात मत करो, व्यस्त रहो, किसी पर बोझ मत बनो।</p>
+<p>लेकिन भावनाएँ गायब नहीं हुईं। वे अजीब समय पर आतीं—कप धोते हुए, गाड़ी चलाते हुए, पुराना गीत सुनते हुए, या ऐसा संदेश खोलते हुए जिसका किसी हानि से संबंध नहीं था।</p>
+<p>और जब भी दुख आता, आशा उस पर एक और परत जोड़ देती: <em>मुझे अब तक इससे बाहर आ जाना चाहिए था। मैं अभी भी ऐसी क्यों हूँ? मैं कमजोर हो रही हूँ।</em></p>
+<p>दर्द वास्तविक था। लेकिन दर्द के बारे में उसका निर्णय दूसरी तरह का कष्ट बना रहा था।</p>
+<p>एक शाम उसकी मित्र उसके साथ बैठी। उसने सलाह नहीं दी, सकारात्मक सोचने को नहीं कहा, न यह कहा कि सब कुछ किसी कारण से होता है। उसने केवल पूछा, “अभी वास्तव में क्या महसूस कर रही हो?”</p>
+<p>आशा देर तक चुप रही। फिर बोली, “दुखी। गुस्से में। अकेली। और यह दिखावा करते-करते थक गई हूँ कि ऐसा नहीं है।”</p>
+<p>उस क्षण कुछ हल नहीं हुआ। लेकिन बात सरल हो गई। पाँच भावनाओं और उन भावनाओं पर पाँच कहानियों से लड़ने के बजाय वह आखिर वह महसूस करने लगी जो पहले से मौजूद था।</p>
+</div>
+<h2>1. जो मौजूद है उसका नाम लें</h2>
+<p>यह लचीलेपन की बुनियादों में से एक है।</p>
+<p><em>यहाँ दुख है। यहाँ गुस्सा है। यहाँ डर है। यहाँ निराशा है।</em></p>
+<p>शब्दों का तरीका महत्त्वपूर्ण है।</p>
+<p><em>यहाँ दुख है</em>, <em>मैं दुखी इंसान हूँ</em> से अलग है।</p>
+<p><em>यहाँ डर है</em>, <em>मैं कमजोर हूँ</em> से अलग है।</p>
+<p>एक अनुभव का वर्णन करता है। दूसरा अनुभव को पहचान बना देता है।</p>
+<p>कोई भावना पूरी तरह वास्तविक हो सकती है, बिना आपकी स्थायी परिभाषा बने।</p>
+<div class="science-box">
+<h4>विज्ञान की झलक — नाम देना मानसिक दूरी बना सकता है</h4>
+<p>भावनाओं को शब्द देना बिखरे हुए भावनात्मक अनुभव को व्यवस्थित करने में मदद कर सकता है। उद्देश्य भावना मिटाना नहीं, बल्कि उसे अधिक स्पष्टता से देखना और उसका उत्तर देना है।</p>
+<p>“दुख”, “गुस्सा”, “डर” या “निराशा” जैसे सरल नाम अनुभव को “मैं टूट चुका हूँ” या “मैं कमजोर हूँ” जैसी पहचान से अलग कर सकते हैं।</p>
+</div>
+<h2>2. भावनाओं को समझना और उसी चक्र में घूमते रहना अलग हैं</h2>
+<p>समझने की प्रक्रिया आगे बढ़ती है। आप महसूस करते हैं, कुछ समझते हैं, बात करते हैं, रोते हैं, निर्णय लेते हैं, आराम करते हैं और धीरे-धीरे जो हुआ उसे जीवन में समाहित करते हैं।</p>
+<p>चक्र उसी जगह घूमता रहता है, बिना कुछ नया दिए। <em>यह क्यों हुआ? अगर मैंने कुछ अलग किया होता तो? इसका मेरे बारे में क्या मतलब है? अगर फिर कभी कुछ अच्छा न हुआ तो?</em></p>
+<p>मन इन प्रश्नों को सैकड़ों बार दोहरा सकता है और उसे “प्रोसेसिंग” कह सकता है। लेकिन दोहराव हमेशा समझना नहीं होता। कभी वह केवल दर्द को बार-बार सक्रिय करना होता है।</p>
+<h3>2.1 पूछें: क्या अभी कुछ नया सीख रहा हूँ?</h3>
+<p>दर्दनाक चक्र दिखे तो पूछें: <strong>क्या अभी यहाँ कुछ नया समझने को है?</strong></p>
+<p>यदि हाँ, तो लिखें, बात करें, सोचें, उपयोगी कार्रवाई करें। यदि नहीं, तो धीरे से जीवन में लौटें। घटना महत्त्वहीन नहीं है; बस उसी विचार को एक और घंटा दोहराना शायद मदद नहीं करेगा।</p>
+<h2>3. “फिर पहले जैसा हो जाना” से बेहतर रूपक किंत्सुगी है</h2>
+<p>जापान की कला <em>किंत्सुगी</em> में टूटा हुआ सिरेमिक बर्तन छिपाया नहीं जाता। दरारों को सोने मिले लाख से जोड़ा जाता है और मरम्मत की रेखाएँ दिखाई देती रहती हैं।</p>
+<p>बर्तन इसलिए मूल्यवान नहीं होता कि टूटना अच्छा था। वह अर्थपूर्ण इसलिए बनता है क्योंकि मरम्मत उसके इतिहास का हिस्सा बनती है।</p>
+<p>लचीलेपन के लिए यह रूपक “कुछ हुआ ही नहीं” वाली वापसी से बेहतर है। आप दरार मिटाते नहीं; जो बदल गया उसके साथ जीना सीखते हैं।</p>
+<div class="story-box">
+<h4>मरम्मत इतिहास का हिस्सा बनती है</h4>
+<p>कठिन अनुभव आपको किसी जगह अधिक सावधान, किसी जगह सीमाओं के प्रति स्पष्ट, किसी और के दर्द के प्रति अधिक सहानुभूतिशील, या मदद माँगने में अधिक तैयार बना सकता है।</p>
+<p>यह इस बात का प्रमाण नहीं कि दर्द “होना ही था।” यह प्रमाण है कि कहानी नुकसान के क्षण पर खत्म नहीं हुई।</p>
+<p>मरम्मत का अर्थ यह दिखावा नहीं कि बर्तन कभी टूटा ही नहीं; यह सीखना है कि जो बचा है उससे आगे क्या बनाया जा सकता है।</p>
+</div>
+<h2>4. दर्द अपने-आप विकास नहीं बनाता</h2>
+<p>हर कठिन अनुभव अपने-आप विकास नहीं देता। दर्द डर, पीछे हटना, कड़वाहट या थकान भी पैदा कर सकता है।</p>
+<p>विकास इस बात से आता है कि समय के साथ आप उस अनुभव के साथ क्या करते हैं—धैर्य, दृष्टिकोण, करुणा, सीमाएँ, साहस, मदद माँगना या यह समझ कि क्या वास्तव में महत्त्वपूर्ण है।</p>
+<p>कभी विकास बस इतना होता है: <em>जो हुआ उसे लेकर भी मैं आगे जी सकता हूँ।</em></p>
+<h2>5. लचीलेपन में संबंध भी शामिल है</h2>
+<p>आशा ने बहुत साधारण तरीकों से खुद को फिर बनाना शुरू किया। उसने हर दिन ठीक होने का दिखावा बंद किया। दो भरोसेमंद लोगों के निमंत्रण स्वीकार किए। शाम को चलना शुरू किया क्योंकि घर की चुप्पी में गति मदद करती थी।</p>
+<p>यादें आतीं तो कुछ को आने देती। वही विचार दसवीं बार लौटता तो कहती, <em>आज मैं इस विचार पर पहले ही जा चुकी हूँ।</em> फिर सामने की चीज़ में लौटती।</p>
+<p>संबंध तलाशना सामना न कर पाने का प्रमाण नहीं। कई बार संबंध ही सामना करने का हिस्सा होता है।</p>
+<h2>6. संभलना पहले वाले व्यक्ति में वापस जाना जरूरी नहीं</h2>
+<p>कुछ सप्ताह आसान थे, कुछ नहीं। समय के साथ आशा ने समझा कि वह हानि से पहले वाली व्यक्ति नहीं बन रही थी। वह ऐसी व्यक्ति बन रही थी जो जो हुआ उसे साथ लेकर भी आगे जी सकती थी।</p>
+<p>यही लचीलापन है। कभी आप पहले जैसा नहीं लौटते; आप बदले हुए रूप में आगे बढ़ते हैं।</p>
+<h2>7. वापसी का समय प्रगति का एक उपयोगी माप है</h2>
+<p>एक कठिन क्षण अगले घंटे को कितनी देर नियंत्रित करता है? एक आलोचना पूरे दिन को? एक झटका उपयोगी कार्रवाई पर लौटने से कितनी देर रोकता है?</p>
+<p>दर्द अभी भी हो सकता है, लेकिन आप जल्दी लौटते हैं। जल्दी जुड़ते हैं। अगला कदम जल्दी लेते हैं। यह भी एक कौशल है और इसका अभ्यास किया जा सकता है।</p>
+<div class="insight-pull"><strong>संभलना भूलना नहीं है। संभलना आगे चलना सीखना है।</strong></div>
+<h2>8. कभी अभ्यास सिर्फ अनुमति देना होता है</h2>
+<p>हर भावना तुरंत हल करना जरूरी नहीं। कभी अभ्यास बस उसे रहने देना, साँस लेना और धीरे-धीरे आगे बढ़ना है।</p>
+<p>इसका अर्थ शांत शाम, आँसू आने देना, कम बोलना, सोना, चलना, साथ माँगना या गैर-जरूरी काम रद्द करना हो सकता है।</p>
+<p>लचीलापन हमेशा नाटकीय नहीं होता। अक्सर यह साधारण निर्णय होता है कि कठिन दिन को उससे अधिक कठिन न बनाया जाए जितना वह पहले से है।</p>
+<div class="practice-box">
+<h4>व्यावहारिक अभ्यास — लौटने का अभ्यास करें</h4>
+<p><strong>भावना का नाम लें।</strong> उसे पहचान बनाए बिना सरल भाषा इस्तेमाल करें।</p>
+<p><strong>चक्र पहचानें।</strong> क्या सोच कुछ नया दे रही है?</p>
+<p><strong>जो मौजूद है उसे रहने दें।</strong> भावना होने के तथ्य से लड़ना बंद करें।</p>
+<p><strong>शरीर को स्थिर करें।</strong> साँस लें, चलें, आराम करें या गति करें।</p>
+<p><strong>संबंध का उपयोग करें।</strong> ऐसे व्यक्ति से बात करें जो दृष्टिकोण लौटाने में मदद करे।</p>
+<p><strong>जीवन का अगला काम चुनें।</strong> एक साधारण, ठोस कार्रवाई।</p>
+<p><strong>अर्थ बाद में खोजें।</strong> बहुत जल्दी सीख थोपे बिना पूछें कि इससे आगे क्या बनाना चाहते हैं।</p>
+</div>
+<div class="reflection-box"><h4>चिंतन के प्रश्न</h4><ol>
+<li>कौन-सी भावना को आप सबसे जल्दी पहचान-वाक्य बना देते हैं?</li>
+<li>कैसे पहचानते हैं कि चिंतन एक चक्र बन गया है?</li>
+<li>कौन-सा प्रश्न बताएगा कि अभी कुछ नया सीख रहे हैं या नहीं?</li>
+<li>कौन लोग ऐसे हैं जिनके सामने कठिन दिन ईमानदारी से दिखा सकते हैं?</li>
+<li>कौन-सी साधारण कार्रवाई झटके के बाद जीवन में लौटने में मदद करती है?</li>
+<li>कहाँ कठिनाई ने आपको बदला है, बिना कठिनाई को “अच्छा” कहे?</li>
+<li>पहले जैसा बनने की कोशिश के बजाय बदले हुए रूप में आगे बढ़ना कैसा दिखेगा?</li>
+</ol></div>
+<div class="chapter-summary"><h4>अध्याय सार — मुख्य बातें</h4><ul>
+<li>लचीलापन दर्द की अनुपस्थिति नहीं; दर्द महसूस करते हुए आगे की राह न खोना है।</li>
+<li>भावना का नाम देना अनुभव को पहचान से अलग कर सकता है।</li>
+<li>प्रोसेसिंग आगे बढ़ती है; चक्र बिना नई जानकारी के घूमता रहता है।</li>
+<li>किंत्सुगी उपयोगी रूपक है क्योंकि मरम्मत नुकसान का इतिहास नहीं मिटाती।</li>
+<li>दर्द अपने-आप विकास नहीं बनाता; विकास इस बात से जुड़ा है कि समय के साथ हम उसके साथ क्या करते हैं।</li>
+<li>संबंध वापसी का हिस्सा हो सकता है, कमजोरी का प्रमाण नहीं।</li>
+<li>लचीलापन कभी पहले जैसे लौटना नहीं, बदले हुए रूप में आगे जाना है।</li>
+<li>कम होता वापसी-समय लौटने के कौशल की प्रगति का संकेत हो सकता है।</li>
+</ul></div>
+<div class="conditioning-section"><h2>अभ्यास-वाक्य</h2><p>इन्हें कठिन क्षणों की कोमल याद की तरह पढ़ें, जल्दी बेहतर महसूस करने की माँग की तरह नहीं।</p><ul>
+<li>मुझे दर्द महसूस करने की अनुमति है, बिना दर्द को पहचान बनाए।</li>
+<li>जो यहाँ है उसका नाम लें।</li>
+<li>भावना को वास्तविक रहने दें।</li>
+<li>फिर देखें उसके चारों ओर कौन-सी कहानी जुड़ रही है।</li>
+<li>प्रोसेसिंग आगे बढ़ती है। चक्र घूमता रहता है। फर्क पहचानें।</li>
+<li>हर भावना तुरंत हल करना जरूरी नहीं।</li>
+<li>कभी अभ्यास बस अनुमति देना, साँस लेना और धीरे आगे बढ़ना है।</li>
+<li>जब सब अकेले उठाना दुनिया को छोटा कर रहा हो, संबंध चुनें।</li>
+<li>भरोसेमंद लोगों को दृष्टिकोण लौटाने दें।</li>
+<li>कठिन अनुभव मेरे इतिहास का हिस्सा हैं; उन्हें भविष्य की पूरी परिभाषा नहीं बनना है।</li>
+<li>संभलना भूलना नहीं। संभलना आगे चलना सीखना है।</li>
+<li>गिरें। महसूस करें। मरम्मत करें। लौटें।</li>
+</ul></div>
+<h2>9. अंतिम विचार</h2>
+<p>आशा हानि से अछूती नहीं हुई। वह बस जो हुआ उसे ढोते हुए भी दर्द को अपनी पूरी पहचान न बनने देने में अधिक सक्षम हुई।</p>
+<p>किंत्सुगी दरार मिटाता नहीं; वह बदलता है कि दरार किस कहानी का हिस्सा बनेगी।</p>
+<p><strong>गिरें। महसूस करें। मरम्मत करें। लौटें।</strong></p>
+<div class="nav-links"><span><a href="chapter-10-strength-through-positivity.html">← अध्याय 10: सकारात्मकता से शक्ति</a></span><span><a href="chapter-12-building-daily-practice.html">अध्याय 12: दैनिक अभ्यास बनाना →</a></span></div>
+</div></body>
+</html>

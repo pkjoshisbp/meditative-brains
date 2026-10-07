@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 7: सकारात्मकता की शारीरिक प्रक्रिया — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #b2dfdb, #80cbc4); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #00352c; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  .chemistry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 30px 0; }
+  .chem-card { border-radius: 8px; padding: 20px 22px; }
+  .chem-card.stress { background: #fde8e8; border: 1px solid #e8a0a0; }
+  .chem-card.positive { background: #e8f5e9; border: 1px solid #a0c8a0; }
+  .chem-card h5 { margin: 0 0 10px; font-size: 15px; }
+  .chem-card.stress h5 { color: #c0392b; }
+  .chem-card.positive h5 { color: #27ae60; }
+  .chem-card ul { margin: 0; padding-left: 18px; font-size: 15px; }
+  .chem-card li { margin-bottom: 6px; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+  <div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+  <div class="chapter-number">07</div>
+  <div class="chapter-title">सकारात्मकता की शारीरिक प्रक्रिया</div>
+  <div class="chapter-subtitle">भावनात्मक संतुलन के लिए शरीर को एक और रास्ते की तरह उपयोग करना</div>
+</div>
+<p>अधिकांश लोग भावनाओं को केवल मन में होने वाली चीज़ मानते हैं।</p>
+<p>लेकिन भावना शारीरिक भी होती है। वह साँस, मांसपेशियों के तनाव, मुद्रा, गति, चेहरे के भाव और शरीर की उस तैयारी में दिखाई देती है जो वह आने वाली चीज़ के बारे में करता है।</p>
+<p>यह महत्त्वपूर्ण है क्योंकि इससे आपकी अवस्था को प्रभावित करने के एक से अधिक रास्ते मिलते हैं।</p>
+<p>कभी आप विचार के रास्ते काम करते हैं। कभी शरीर आसान दरवाज़ा बन जाता है।</p>
+<div class="story-box">
+  <h4>नेहा — जब मन से पहले शरीर ने जवाब दिया</h4>
+  <p>नेहा लगभग तीस की शुरुआती उम्र में थी जब उसने अपनी चिंता के बारे में एक बात नोटिस की। परिस्थिति के बारे में सोच पूरी होने से पहले ही चिंता शरीर में दिखाई देने लगती थी।</p>
+  <p>छाती कसती। साँस छोटी होती। कंधे ऊपर उठते। हाथों में तनाव आता।</p>
+  <p>कठिन फोन कॉल, मीटिंग और पारिवारिक टकराव से पहले यह होता। कभी केवल भविष्य की समस्या की कल्पना करते हुए भी।</p>
+  <p>वह चिंता के बारे में बहुत पढ़ चुकी थी। सबसे बुरा मानने वाली सोच समझती थी। खुद को समझा सकती थी कि डर बढ़ा-चढ़ाकर है। लेकिन जब तक वह विचार से तर्क करना शुरू करती, शरीर पहले ही पैटर्न का हिस्सा बन चुका होता।</p>
+  <p>एक दिन उसके चिकित्सक ने पूछा, “जब तुम सचमुच शांत महसूस करती हो, तब शरीर में क्या अलग होता है?”</p>
+  <p>नेहा रुकी। “कंधे नीचे आते हैं। साँस आसान होती है। हाथ चीज़ों को कसकर पकड़ना बंद करते हैं। चेहरा नरम लगता है।”</p>
+  <p>चिकित्सक ने कहा, “तो कभी-कभी वहीं से शुरू करो।”</p>
+  <p>अगली तनावपूर्ण मीटिंग में नेहा ने कंधे नीचे किए, मेज़ के नीचे हाथ ढीले किए, और साँस छोड़ने को साँस लेने से थोड़ा धीमा और लंबा किया।</p>
+  <p>चिंता गायब नहीं हुई। लेकिन चक्र की गति कुछ कम हुई। इतना छोटा शारीरिक बदलाव साफ़ सोच लौटने के लिए थोड़ी जगह बना गया।</p>
+  <p>यही उपयोगी खोज थी: शरीर भी वापसी का हिस्सा बन सकता है।</p>
+</div>
+<h2>1. भावना केवल विचार नहीं है</h2>
+<p>आप भावना को केवल सोचते नहीं हैं। उसे साँस में लेते हैं। उसके चारों ओर कसते हैं। जबड़े, कंधों, हाथों, पेट और छाती में ढोते हैं।</p>
+<p>इसका अर्थ यह नहीं कि हर शारीरिक अनुभूति का कारण मनोवैज्ञानिक है। शरीर कई कारणों से तनाव में आता है, और नई, गंभीर, लगातार या चिकित्सकीय रूप से चिंताजनक तकलीफ़ को उचित चिकित्सकीय ध्यान चाहिए।</p>
+<p>यहाँ व्यावहारिक बात सीमित है: जब भावनात्मक तनाव तस्वीर का हिस्सा हो, तो शारीरिक पैटर्न उसे बनाए रखने में योगदान कर सकते हैं। इसका अर्थ है कि हस्तक्षेप करने के लिए एक और स्थान उपलब्ध है।</p>
+<div class="insight-pull"><strong>आपके भीतर की अवस्था तक पहुँचने के एक से अधिक रास्ते हैं। मन और शरीर दोनों का उपयोग करें।</strong></div>
+<h2>2. शरीर भावनात्मक चक्र का हिस्सा बन सकता है</h2>
+<p>जो व्यक्ति रोज़ चिंता करता है, वह रोज़ वही मुद्रा भी अभ्यास कर सकता है—कसा जबड़ा, उठे कंधे, तेज साँस, स्थिरता के भीतर तनाव।</p>
+<p>समय के साथ ये शारीरिक हिस्से चिंता के अनुभव का हिस्सा बन जाते हैं।</p>
+<p>इसलिए मानसिक पैटर्न रोकना, शारीरिक पैटर्न रोकने से और मजबूत हो सकता है।</p>
+<p>जबड़ा कसा है तो छोड़ें। कंधे उठे हैं तो नीचे करें। हाथ कस रहे हैं तो नरम करें। साँस तेज है तो उसे सहज होने दें।</p>
+<p>ये काम बाहरी समस्या हल नहीं करते। वे उस अवस्था को बदलते हैं जिससे आप समस्या का सामना करते हैं।</p>
+<div class="science-box">
+  <h4>विज्ञान की झलक — शरीर और भावना दोनों दिशाओं में काम करते हैं</h4>
+  <p>भावनात्मक अवस्थाओं में ध्यान, साँस, मांसपेशियों का तनाव, हृदय की गतिविधि और अन्य शारीरिक प्रणालियों में समन्वित बदलाव शामिल होते हैं। दूसरी ओर, साँस, मुद्रा, चेहरे के भाव और गति बदलना यह प्रभावित कर सकता है कि अवस्था कैसी महसूस होती है और कितनी जल्दी बढ़ती है।</p>
+  <p>असर हर व्यक्ति और परिस्थिति में समान नहीं होता। उपयोगी सीख यह है कि शरीर केवल यात्री नहीं है; वह उस प्रणाली का एक हिस्सा है जिसके साथ आप काम कर सकते हैं।</p>
+</div><h2>3. शुरुआत के सबसे सरल स्थानों में साँस एक है</h2>
+<p>जटिल गिनती जरूरी नहीं है।</p>
+<p>आरामदायक साँस लें। साँस छोड़ना थोड़ा धीमा और लंबा होने दें। बिना जोर लगाए कुछ बार दोहराएँ।</p>
+<p>लक्ष्य साँस को पूर्ण बनाना नहीं है। लक्ष्य पहले से तनावपूर्ण क्षण में तेज साँस जोड़ना बंद करना है।</p>
+<p>यदि गिनती आपको और आत्म-सचेत बनाती है, तो गिनती न करें। बस साँस थोड़ा धीमा और सहज करें।</p>
+<p>यदि जानबूझकर साँस बदलने से चक्कर, असहजता या अधिक चिंता हो, तो सामान्य साँस पर लौटें और गति या मांसपेशियों को ढीला करने जैसे दूसरे रास्ते का उपयोग करें।</p>
+<h2>4. जो तना रहने की जरूरत नहीं है उसे छोड़ें</h2>
+<p>मुद्रा की चर्चा कई बार ऐसे होती है जैसे किसी नाटकीय “आत्मविश्वासी मुद्रा” में खुद को मजबूर करना हो। यह जरूरी नहीं है।</p>
+<p>सरल निर्देश अधिक उपयोगी है: अनावश्यक तनाव हटाएँ।</p>
+<p>सीधा बैठना और अकड़ना अलग हैं। सतर्क होना और शरीर को जकड़ लेना अलग हैं।</p>
+<p>पूछें: क्या जबड़ा कसा है? कंधे ऊपर हैं? हाथ मुट्ठी में हैं? क्या मैं ऐसे बैठा हूँ जैसे अभी कुछ होने वाला है?</p>
+<p>फिर जो तनाव छोड़ा जा सकता है उसे छोड़ें, शरीर को दूसरी कठोर मुद्रा में धकेले बिना।</p>
+<h2>5. गति जकड़न को तोड़ सकती है</h2>
+<p>कभी मन बीस मिनट से उसी भावनात्मक चक्र में बैठा होता है। उस समय विचार से एक और बहस सबसे उपयोगी अगला कदम नहीं भी हो सकती।</p>
+<p>चलें। खिंचाव करें। कुछ मिनट बाहर जाएँ। कमरा बदलें। शरीर को कुछ अलग करने दें।</p>
+<p>गति समस्या मिटाती नहीं। लेकिन समस्या के चारों ओर बनी जकड़न को तोड़ सकती है।</p>
+<p>अक्सर चलने के बाद वही समस्या थोड़ी अधिक संभालने योग्य लगती है—तथ्य बदलने से नहीं, बल्कि क्योंकि अब आप उन्हीं तथ्यों से बिल्कुल उसी शारीरिक अवस्था में नहीं मिल रहे।</p>
+<div class="story-box">
+  <h4>जब और अधिक सोचना मदद करना बंद कर दे</h4>
+  <p>कठिन संदेश मिलने के बाद मेज़ पर बैठे होने की कल्पना करें। आप उसे फिर पढ़ते हैं, संभावित जवाब मन में दोहराते हैं, कंधे कसते हैं और स्क्रीन देखते रहते हैं। दस मिनट बाद समस्या बड़ी लगती है, जबकि कुछ नया हुआ ही नहीं।</p>
+  <p>उठना, पाँच मिनट चलना, हाथ ढीले करना और फिर संदेश पर लौटना समस्या हल नहीं करेगा। लेकिन चक्र को इतना रोक सकता है कि अधिक सोच-समझकर जवाब देना संभव हो जाए।</p>
+</div>
+<h2>6. अनुभूति और उसकी व्याख्या को अलग करें</h2>
+<p>शारीरिक अनुभूति बहुत जल्दी व्याख्या बन सकती है।</p>
+<p>कसी छाती बन सकती है: <em>कुछ गलत है।</em></p>
+<p>तेज़ धड़कन बन सकती है: <em>मैं इसे संभाल नहीं सकता।</em></p>
+<p>थकान बन सकती है: <em>आज मैं असफल हो रहा हूँ।</em></p>
+<p>लेकिन अनुभूति हमेशा फैसला नहीं होती। कभी वह केवल जानकारी होती है।</p>
+<p><em>मैं तनाव में हूँ। मैं थका हूँ। मेरी साँस तेज हो गई है।</em></p>
+<p>यह उस अनुभूति के चारों ओर तुरंत डरावनी कहानी बना देने से अलग है।</p>
+<p>पहले देखें कि शरीर वास्तव में क्या कर रहा है। फिर पूछें कौन-सी प्रतिक्रिया मदद करेगी।</p>
+<p>शायद धीमी साँस चाहिए। शायद चलना। शायद भोजन, पानी, विश्राम या स्क्रीन से विराम। शायद परिस्थिति सचमुच कार्रवाई चाहती हो।</p>
+<p>शरीर उपयोगी जानकारी दे सकता है, बिना पूरी कहानी खुद लिखे।</p><h2>7. शांति का अभ्यास उस समय से पहले करें जब उसकी तत्काल जरूरत पड़े</h2>
+<p>इन कौशलों का अभ्यास केवल उस समय न करें जब आप पहले ही बहुत अधिक तनाव में हों।</p>
+<p>पढ़ते समय कंधे ढीले करें। गाड़ी चलाते समय जबड़ा नोटिस करें। फोन उठाने से पहले एक धीमी साँस लें। लंबे समय बैठने के बाद कुछ मिनट चलें। बातचीत में प्रवेश करने से पहले चेहरा नरम करें।</p>
+<p>आप प्रतिक्रिया को तब परिचित बना रहे हैं जब उसकी तत्काल जरूरत नहीं है।</p>
+<div class="insight-pull"><strong>कठिन क्षण से पहले अभ्यास करें। तब कठिन क्षण के भीतर प्रतिक्रिया ढूँढ़ना आसान होगा।</strong></div>
+<h2>8. संतुलन लौटाना कार्रवाई तक पहुँचने वाला पुल है</h2>
+<p>लक्ष्य पूरा दिन स्वयं को नियंत्रित करने में बिताना नहीं है।</p>
+<p>साँस साफ सोचने में मदद कर सकती है। फिर जो करना है करें।</p>
+<p>गति मानसिक दबाव कम कर सकती है। फिर काम पर लौटें।</p>
+<p>शरीर ढीला करना अनावश्यक सक्रियता कम कर सकता है। फिर बातचीत करें।</p>
+<p>शरीर समस्या आपके लिए हल नहीं करता। वह आपको अधिक स्थिर अवस्था से समस्या का सामना करने में मदद करता है।</p>
+<div class="practice-box">
+  <h4>व्यावहारिक अभ्यास — दोनों रास्तों का उपयोग करें</h4>
+  <p><strong>शरीर को जल्दी पहचानें।</strong> तनाव सबसे पहले कहाँ दिखाई देता है?</p>
+  <p><strong>एक संकेत बदलें।</strong> साँस, जबड़ा, कंधे, हाथ, मुद्रा या गति।</p>
+  <p><strong>अनुभूति और कहानी अलग करें।</strong> अर्थ तय करने से पहले शरीर क्या कर रहा है उसका नाम दें।</p>
+  <p><strong>जकड़न में गति जोड़ें।</strong> थोड़ी चाल या स्थिति बदलना अति-चिंतन रोक सकता है।</p>
+  <p><strong>कार्रवाई में लौटें।</strong> अधिक स्थिर अवस्था का उपयोग उस चीज़ के लिए करें जिसे सचमुच ध्यान चाहिए।</p>
+  <p><strong>सामान्य क्षणों में अभ्यास करें।</strong> दबाव बढ़ने से पहले परिचय बनाएँ।</p>
+</div>
+<div class="reflection-box"><h4>चिंतन के प्रश्न</h4><ol>
+<li>भावनात्मक तनाव आपके शरीर में सबसे पहले कहाँ दिखाई देता है?</li>
+<li>कौन-सा शारीरिक संकेत आपके विचारों को अधिक डरावना बना देता है?</li>
+<li>जबड़ा, कंधे या हाथ जानबूझकर ढीले करने पर क्या बदलता है?</li>
+<li>धीमी साँस मदद करती है, या गति आपके लिए बेहतर रास्ता है?</li>
+<li>कौन-से सामान्य क्षण शारीरिक सहजता के अभ्यास के संकेत बन सकते हैं?</li>
+<li>कब आप शारीरिक अनुभूति को तुरंत परिस्थिति के बारे में निष्कर्ष मान लेते हैं?</li>
+<li>शरीर थोड़ा स्थिर होने के बाद कौन-सी उपयोगी कार्रवाई आसान हो जाती है?</li>
+</ol></div>
+<div class="chapter-summary"><h4>अध्याय सार — मुख्य बातें</h4><ul>
+<li>भावना विचार के साथ शरीर में भी व्यक्त होती है।</li>
+<li>तेज़ साँस, मांसपेशियों का तनाव और जकड़न जैसे शारीरिक पैटर्न दोहराए भावनात्मक चक्र का हिस्सा बन सकते हैं।</li>
+<li>धीमी और सहज साँस स्थिरता की ओर लौटने का एक रास्ता हो सकती है।</li>
+<li>कठोर “आत्मविश्वासी मुद्रा” बनाने से अधिक उपयोगी है अनावश्यक तनाव हटाना।</li>
+<li>गति अति-चिंतन रोक सकती है और उस शारीरिक संदर्भ को बदल सकती है जिसमें समस्या सोची जा रही है।</li>
+<li>अनुभूति जानकारी है; वह अपने-आप डरावनी व्याख्या को सिद्ध नहीं करती।</li>
+<li>सामान्य क्षणों में शारीरिक शांति का अभ्यास दबाव में उसे अधिक उपलब्ध बनाता है।</li>
+<li>संतुलन लौटाना मंज़िल नहीं; वह साफ सोच और उपयोगी कार्रवाई तक पहुँचने वाला पुल है।</li>
+</ul></div>
+<div class="conditioning-section"><h2>अभ्यास-वाक्य</h2><p>इन्हें याद की तरह उपयोग करें कि शरीर भी अभ्यास का हिस्सा है।</p><ul>
+<li>मेरा शरीर मेरे भावनात्मक जीवन का हिस्सा है।</li>
+<li>मैं उसे संतुलन की ओर लौटने का एक और रास्ता बनाता हूँ।</li>
+<li>जो तना रहने की जरूरत नहीं है उसे ढीला करता हूँ।</li>
+<li>साँस को अधिक सहज होने देता हूँ।</li>
+<li>जब मन और शरीर एक ही चक्र में फँसें तो गति का उपयोग करता हूँ।</li>
+<li>मुझे शांति को मजबूर नहीं करना; मैं ऐसी परिस्थितियाँ बनाता हूँ जिनमें शांति तक पहुँचना आसान हो।</li>
+<li>शरीर समस्या मेरे लिए हल नहीं करता; वह उसे अधिक स्थिर अवस्था से देखने में मदद करता है।</li>
+<li>मैं सामान्य क्षणों में शांति का अभ्यास करता हूँ।</li>
+<li>मैं संभलने की तत्काल जरूरत पड़ने से पहले संभलने का अभ्यास करता हूँ।</li>
+<li>मन और शरीर प्रतिस्पर्धी तरीके नहीं हैं। दोनों का उपयोग करें।</li>
+<li>विचार अवस्था की दिशा बदल सकता है। कार्रवाई अवस्था बदल सकती है। शरीर अवस्था का समर्थन कर सकता है।</li>
+<li>दोहराव पूरी प्रतिक्रिया तक लौटना आसान बनाता है।</li>
+</ul></div>
+<h2>9. अंतिम विचार</h2>
+<p>कभी संतुलन की ओर लौटने का रास्ता विचार से शुरू होता है। कभी एक धीमी साँस से।</p>
+<p>नेहा हर चिंतित क्षण से तर्क करके बाहर नहीं आई। कभी उसने पहले शरीर बदला। इससे मन को लौटने के लिए अधिक जगह मिली।</p>
+<p>जब आप दोनों रास्तों से काम करना सीखते हैं, तो भावनात्मक संतुलन अधिक व्यावहारिक बनता है, क्योंकि अब आप केवल एक मार्ग पर निर्भर नहीं रहते।</p>
+<div class="nav-links"><span><a href="chapter-06-doing-over-perfection.html">← अध्याय 6: पूर्णता से अधिक करना</a></span><span><a href="chapter-08-happiness-as-skill.html">अध्याय 8: खुशी एक कौशल के रूप में →</a></span></div>
+</div></body>
+</html>

@@ -23,10 +23,10 @@
                     <i class="fas fa-user me-2 text-primary"></i>Personal Information
                 </div>
                 <div class="card-body">
-                    @if($errors->has('name') || $errors->has('email'))
+                    @if($errors->has('name') || $errors->has('username') || $errors->has('email') || $errors->has('mobile'))
                     <div class="alert alert-danger">
                         <ul class="mb-0 ps-3">
-                            @foreach($errors->only(['name','email']) as $err)
+                            @foreach($errors->only(['name','username','email','mobile']) as $err)
                                 <li>{{ $err }}</li>
                             @endforeach
                         </ul>
@@ -40,11 +40,23 @@
                                 value="{{ old('name', $user->name) }}" required>
                             @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" name="username" class="form-control @error('username') is-invalid @enderror"
+                                value="{{ old('username', $user->username) }}" maxlength="64" placeholder="Optional username">
+                            @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label fw-semibold">Email Address</label>
                             <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
                                 value="{{ old('email', $user->email) }}" required>
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Mobile</label>
+                            <input type="text" name="mobile" class="form-control @error('mobile') is-invalid @enderror"
+                                value="{{ old('mobile', $user->mobile) }}" maxlength="20" placeholder="Optional mobile number">
+                            @error('mobile')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save me-1"></i>Save Changes
@@ -269,6 +281,44 @@
                                 <i class="fas fa-paper-plane me-1"></i>Submit Student Verification
                             </button>
                         </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-white fw-semibold text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Delete Account
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Permanently delete your Mental Fitness account and account data. This action cannot be undone.
+                    </p>
+                    @if($errors->has('delete_current_password') || $errors->has('confirm_text'))
+                        <div class="alert alert-danger">
+                            @foreach($errors->only(['delete_current_password','confirm_text']) as $err)
+                                <div>{{ $err }}</div>
+                            @endforeach
+                        </div>
+                    @endif
+                    <form method="POST" action="{{ route('account.profile.delete') }}"
+                          onsubmit="return confirm('Permanently delete your Mental Fitness account? This cannot be undone.')">
+                        @csrf
+                        @method('DELETE')
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Current Password</label>
+                                <input type="password" name="current_password" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Type DELETE to confirm</label>
+                                <input type="text" name="confirm_text" class="form-control" required autocomplete="off">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-3">
+                            <i class="fas fa-trash-alt me-1"></i>Delete My Account
+                        </button>
                     </form>
                 </div>
             </div>

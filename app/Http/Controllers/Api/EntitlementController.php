@@ -139,12 +139,18 @@ class EntitlementController extends Controller
             $product = Product::find($productId);
             if ($product) {
                 if (!$product->canUserAccessFull($user)) return response()->json(['error'=>'no_access'],403);
+                if (! $user->getPurchasedProducts()->contains('id', $product->id)) {
+                    return response()->json(['error' => 'download_requires_purchase'], 403);
+                }
                 [$disk, $filePath, $downloadName] = $this->resolveProductDownload($product, $format);
             } else {
                 // Compatibility for app releases that submitted a TTS library
                 // item ID in product_id instead of tts_audio_product_id.
                 $tts = TtsAudioProduct::active()->findOrFail($productId);
                 if (!$user->hasTtsProductAccess($tts->id) && !$user->hasActiveSubscription()) return response()->json(['error'=>'no_access'],403);
+                if (! $user->completedTtsProductPurchases()->where('tts_audio_product_id', $tts->id)->exists()) {
+                    return response()->json(['error' => 'download_requires_purchase'], 403);
+                }
                 [$disk, $filePath, $downloadName] = $this->resolveTtsDownload($tts, $format);
                 $ttsAudioProductId = $tts->id;
                 $productId = null;
@@ -152,6 +158,9 @@ class EntitlementController extends Controller
         } else {
             $tts = TtsAudioProduct::active()->findOrFail($ttsAudioProductId);
             if (!$user->hasTtsProductAccess($tts->id) && !$user->hasActiveSubscription()) return response()->json(['error'=>'no_access'],403);
+            if (! $user->completedTtsProductPurchases()->where('tts_audio_product_id', $tts->id)->exists()) {
+                return response()->json(['error' => 'download_requires_purchase'], 403);
+            }
             [$disk, $filePath, $downloadName] = $this->resolveTtsDownload($tts, $format);
         }
         if (!$filePath) return response()->json(['error'=>'file_missing'],404);

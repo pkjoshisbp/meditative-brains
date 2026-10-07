@@ -21,6 +21,7 @@ $root = dirname(__DIR__);
 $editions = [
     'US Edition'    => $root . '/ebook/practicing-happiness-us-edition',
     'India Edition' => $root . '/ebook/practicing-happiness-india-edition',
+    'Hindi Edition' => $root . '/ebook/practicing-happiness-hindi-edition',
 ];
 
 foreach ($editions as $label => $dir) {

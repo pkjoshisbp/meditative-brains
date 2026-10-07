@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>अध्याय 4: नकारात्मक ऑटोपायलट को तोड़ना — प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</title>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf8f2; color: #2c2c2c; margin: 0; padding: 0; line-height: 1.9; }
+  .page-wrapper { max-width: 820px; margin: 0 auto; padding: 40px 30px 80px; }
+  .book-header { text-align: center; border-bottom: 2px solid #c8a96e; padding-bottom: 30px; margin-bottom: 50px; }
+  .book-title { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #8a7355; margin-bottom: 8px; }
+  .chapter-number { font-size: 48px; font-weight: 300; color: #c8a96e; line-height: 1; margin-bottom: 10px; }
+  .chapter-title { font-size: 30px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; }
+  .chapter-subtitle { font-size: 18px; color: #6b6b6b; font-style: italic; }
+  h2 { font-size: 22px; color: #1a1a2e; margin-top: 50px; margin-bottom: 16px; border-left: 4px solid #c8a96e; padding-left: 14px; }
+  h3 { font-size: 18px; color: #3a3a5c; margin-top: 36px; margin-bottom: 12px; }
+  p { margin-bottom: 18px; font-size: 18.5px; }
+  blockquote { border-left: 5px solid #c8a96e; margin: 36px 0; padding: 20px 28px; background: #fffbf4; font-size: 18px; font-style: italic; color: #3a3a3a; }
+  blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: #888; }
+  .story-box { background: #f5ede0; border: 1px solid #d4a96a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .story-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #a07840; margin-bottom: 14px; margin-top: 0; }
+  .science-box { background: #edf7ed; border-left: 5px solid #4caf50; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .science-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2e7d32; margin-bottom: 14px; margin-top: 0; }
+  .practice-box { background: #f3eeff; border-left: 5px solid #7c4dff; border-radius: 4px; padding: 24px 28px; margin: 40px 0; }
+  .practice-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #5e35b1; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box { background: #fffde7; border: 1px solid #f9d84a; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .reflection-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 14px; margin-top: 0; }
+  .reflection-box ol { margin: 0; padding-left: 22px; }
+  .reflection-box li { margin-bottom: 10px; font-size: 18px; }
+  .conditioning-section { background: #1a1a2e; color: #f5e6c8; padding: 40px 36px; border-radius: 8px; margin: 50px 0; }
+  .conditioning-section h2 { color: #c8a96e; border-left: 4px solid #c8a96e; font-size: 20px; }
+  .conditioning-section p { color: #d4c4a8; font-size: 15px; margin-bottom: 10px; }
+  .conditioning-section ul { list-style: none; padding: 0; margin: 0; }
+  .conditioning-section ul li { padding: 10px 0; border-bottom: 1px solid #2e2e4e; font-size: 18px; color: #f0e0c0; font-style: italic; }
+  .conditioning-section ul li:last-child { border-bottom: none; }
+  .chapter-summary { background: #f0f4ff; border: 1px solid #b0c0e8; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .chapter-summary h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #1a237e; margin-bottom: 14px; margin-top: 0; }
+  .chapter-summary ul { margin: 0; padding-left: 22px; }
+  .chapter-summary li { margin-bottom: 8px; font-size: 18px; }
+  .insight-pull { text-align: center; font-size: 20px; font-style: italic; color: #5a3e1b; border-top: 1px solid #c8a96e; border-bottom: 1px solid #c8a96e; padding: 24px 20px; margin: 40px 0; }
+  figure { margin: 40px 0; text-align: center; }
+  figcaption { font-size: 13px; color: #888; font-style: italic; margin-top: 10px; }
+  .image-placeholder { background: linear-gradient(135deg, #c8e6c9, #a5d6a7); width: 100%; height: 280px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #1b5e20; font-style: italic; font-size: 15px; text-align: center; padding: 20px; box-sizing: border-box; }
+  .nav-links { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0d4c0; font-size: 14px; }
+  .nav-links a { color: #c8a96e; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .objection-box { border: 1px solid #e0d4c0; border-radius: 6px; padding: 20px 24px; margin: 14px 0; }
+  .objection-box strong { color: #a07840; }
+  .culture-box { background: #e8eeff; border: 1px solid #b0bcf0; border-radius: 8px; padding: 28px 32px; margin: 40px 0; }
+  .culture-box h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #2a3a8a; margin-bottom: 14px; margin-top: 0; }
+  .step-sequence { counter-reset: steps; margin: 24px 0; }
+  .step-item { display: flex; gap: 16px; margin-bottom: 20px; }
+  .step-num { min-width: 36px; height: 36px; background: #c8a96e; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; flex-shrink: 0; }
+  .step-text strong { display: block; margin-bottom: 4px; font-size: 18px; color: #1a1a2e; }
+  .step-text p { margin: 0; font-size: 15px; color: #4a4a4a; }
+  @media (max-width: 640px) {
+    body { line-height: 1.7; }
+    .page-wrapper { width: 100%; padding: 22px 14px 56px; }
+    .book-header { padding-bottom: 22px; margin-bottom: 34px; }
+    .book-title { font-size: 11px; letter-spacing: 2px; }
+    .chapter-number { font-size: 40px; }
+    .chapter-title { font-size: 26px; line-height: 1.25; }
+    .chapter-subtitle { font-size: 16px; line-height: 1.55; }
+    h2 { font-size: 20px; margin-top: 38px; padding-left: 12px; }
+    h3 { font-size: 17px; margin-top: 30px; }
+    p { font-size: 17px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding: 20px 18px; margin: 30px 0; }
+    .reflection-box ol,
+    .chapter-summary ul { padding-left: 18px; }
+    .reflection-box li,
+    .chapter-summary li,
+    .conditioning-section ul li { font-size: 16px; }
+    .conditioning-section p { font-size: 14.5px; }
+    .insight-pull { font-size: 18px; padding: 20px 14px; }
+    .image-placeholder { height: 220px; }
+    .nav-links { gap: 14px; flex-direction: column; margin-top: 42px; }
+    .comparison-grid,
+    .two-system-grid,
+    .chemistry-grid,
+    .strength-pillars { grid-template-columns: 1fr; gap: 14px; }
+    .model-comparison,
+    .comparison-strip { flex-direction: column; }
+    .comparison-strip .comp-col:first-child { border-right: 0; border-bottom: 1px solid #e0d4c0; }
+    .system-col,
+    .comparison-col,
+    .model-col,
+    .comp-col,
+    .pillar,
+    .chem-card,
+    .day-block { padding: 18px 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .page-wrapper { padding-left: 10px; padding-right: 10px; }
+    blockquote,
+    .story-box,
+    .science-box,
+    .practice-box,
+    .reflection-box,
+    .conditioning-section,
+    .chapter-summary,
+    .culture-box,
+    .objection-box { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body><div class="page-wrapper">
+<div class="book-header">
+  <div class="book-title">प्रैक्टिसिंग हैप्पीनेस | हिंदी संस्करण</div>
+<p>अध्याय चार। नकारात्मक ऑटोपायलट को तोड़ना।</p>
+<p>उन पैटर्न को बीच में रोकना जो चुपचाप आपकी शांति कम करते हैं।</p>
+<p>मैं आपको अर्जुन के बारे में बताता हूँ।</p>
+<p>अर्जुन ऐसे घर में बड़ा हुआ जहाँ चिंता को लगभग जिम्मेदारी की तरह देखा जाता था।</p>
+<p>उसकी माँ पैसों, स्वास्थ्य, रिश्तेदारों, यात्रा और लोग क्या कहेंगे—सबकी चिंता करती थीं।</p>
+<p>कोई दस मिनट देर से घर आए तो दुर्घटना की कल्पना।</p>
+<p>हल्का सिरदर्द हो तो गंभीर बीमारी का डर।</p>
+<p>यह प्रेम की कमी से नहीं था।</p>
+<p>उनके लिए चिंता करना ही परवाह करना था।</p>
+<p>मानसिक रूप से सतर्क रहना परिवार की रक्षा करना था।</p>
+<p>बिना कभी निर्णय लिए अर्जुन ने यही आदत सीख ली।</p>
+<p>वयस्क होने तक उसका मन लगातार संभावित समस्याएँ खोजता रहता।</p>
+<p>जीवन थोड़ा शांत होता तो मन खुद कोई चिंता ढूँढ़ लेता: क्या गलत हो सकता है?</p>
+<p>मैं क्या भूल रहा हूँ?</p>
+<p>अजीब बात यह थी कि चिंता उसे आदत नहीं लगती थी।</p>
+<p>वह बुद्धिमानी, व्यावहारिकता और जिम्मेदारी जैसी लगती थी।</p>
+<p>एक शाम एक करीबी मित्र ने पूछा, “क्या इतनी चिंता ने सचमुच समस्याएँ रोकी हैं, या उसने केवल समस्या आने से पहले का समय अधिक तनावपूर्ण बनाया है?”</p>
+<p>अर्जुन ने तुरंत जवाब नहीं दिया।</p>
+<p>पहली बार उसने दो चीज़ों को अलग देखा, जिन्हें अब तक एक ही समझता था।</p>
+<p>सोचना।</p>
+<p>और उपयोगी सोचना।</p>
+<p>यही कारण है कि कई पैटर्न पहचानना कठिन होते हैं।</p>
+<p>चिंता तैयारी जैसी लग सकती है।</p>
+<p>आत्म-आलोचना अनुशासन जैसी लग सकती है।</p>
+<p>टालमटोल सही समय का इंतज़ार जैसी लग सकती है।</p>
+<p>बचाव सावधानी जैसा लग सकता है।</p>
+<p>तुलना महत्वाकांक्षा जैसी लग सकती है।</p>
+<p>इसलिए किसी आदत का मूल्य केवल इस आधार पर न आँकें कि वह कितनी समझदार सुनाई देती है।</p>
+<p>देखें कि वह बार-बार क्या पैदा करती है।</p>
+<p>क्या चिंता कोई निर्णय पैदा करती है?</p>
+<p>क्या आत्म-आलोचना अगला प्रयास बेहतर करती है?</p>
+<p>क्या देरी काम आसान करती है?</p>
+<p>या मन पुराने पैटर्न को दोहरा रहा है और उसी दोहराव को उपयोगी नाम दे रहा है?</p>
+<p>एक खेत के बीच रास्ता सोचिए।</p>
+<p>पहली बार चलने पर घास मुश्किल से दबती है।</p>
+<p>सैकड़ों बार उसी मार्ग से गुजरें तो साफ रास्ता बन जाता है।</p>
+<p>रास्ता आसान इसलिए नहीं कि वह सबसे अच्छा है, बल्कि इसलिए कि वही सबसे अधिक इस्तेमाल हुआ है।</p>
+<p>विचार भी ऐसे हो सकते हैं।</p>
+<p>यदि वर्षों से अनिश्चितता के साथ चिंता आती रही है, तो चिंता बहुत जल्दी आती है।</p>
+<p>यदि आलोचना के साथ आत्म-संदेह जुड़ा रहा है, तो आत्म-संदेह तत्काल लग सकता है।</p>
+<p>तेज़ आने वाला विचार विश्वसनीय लग सकता है।</p>
+<p>लेकिन तेज़ का अर्थ सत्य नहीं होता।</p>
+<p>अक्सर तेज़ का अर्थ केवल परिचित होता है।</p>
+<p>लक्ष्य हर पहला विचार आने से रोकना नहीं है।</p>
+<p>लक्ष्य यह बदलना है कि उसके बाद क्या होता है।</p>
+<p>शुरुआत में विचार बीस मिनट चलता है, फिर आपको पता चलता है।</p>
+<p>बाद में पाँच मिनट।</p>
+<p>फिर तीस सेकंड।</p>
+<p>अंततः पैटर्न शुरू होते समय ही दिखाई देने लगता है।</p>
+<p>यह प्रगति है।</p>
+<p>विचार को आपके बाकी व्यवहार को व्यवस्थित करने के लिए कम समय मिलता है।</p>
+<p>यहाँ पाँच चरणों में एक सरल रोक है।</p>
+<p>पहला चरण।</p>
+<p>ध्यान दीजिए।</p>
+<p>“यह चिंता का चक्र है।”</p>
+<p>“यह आत्म-आलोचना है।”</p>
+<p>“यह पुराना डर वाला पैटर्न है।”</p>
+<p>पाँच मिनट देर से पहचानें, तब भी यह गिना जाता है।</p>
+<p>दूसरा चरण।</p>
+<p>पैटर्न को नाम दीजिए।</p>
+<p>नाम दूरी बनाता है।</p>
+<p>“यह फिर सबसे बुरा मान लेना है।”</p>
+<p>“यह तुलना है।”</p>
+<p>“यह इस काम से बचने की पुरानी इच्छा है।”</p>
+<p>तीसरा चरण।</p>
+<p>शारीरिक रूप से सहज हो जाइए।</p>
+<p>एक धीमी साँस लें।</p>
+<p>जबड़ा ढीला करें।</p>
+<p>कंधे नीचे करें।</p>
+<p>शरीर को पैटर्न की गति बढ़ाते रहने न दें।</p>
+<p>चौथा चरण।</p>
+<p>विचार की दिशा बदलिए।</p>
+<p>कुछ अधिक सटीक और उपयोगी चुनिए।</p>
+<p>यह कहने की जगह,</p>
+<p>“यह निश्चित रूप से खराब होगा,”</p>
+<p>कहिए,</p>
+<p>“मुझे अभी नहीं पता कि यह कैसे आगे बढ़ेगा।”</p>
+<p>यह कहने की जगह,</p>
+<p>“मैं इसे संभाल नहीं सकता,”</p>
+<p>कहिए,</p>
+<p>“अगला हिस्सा संभालता हूँ।”</p>
+<p>पाँचवाँ चरण।</p>
+<p>कार्रवाई कीजिए।</p>
+<p>यही वह हिस्सा है जिसे लोग अक्सर छोड़ देते हैं।</p>
+<p>अगले बीस मिनट उसी विचार का विश्लेषण करते मत रहिए।</p>
+<p>जीवन में लौट आइए।</p>
+<p>फोन कीजिए।</p>
+<p>दस्तावेज़ खोलिए।</p>
+<p>टहलने जाइए।</p>
+<p>संदेश का शांत होकर जवाब दीजिए।</p>
+<p>एक उपयोगी काम कीजिए।</p>
+<p>कार्रवाई मन को बताती है कि नई प्रतिक्रिया केवल एक वाक्य नहीं है।</p>
+<p>बहुत लोग टालमटोल को आलस्य कहते हैं।</p>
+<p>कभी यह खराब योजना या कम प्रेरणा हो सकती है।</p>
+<p>लेकिन कई बार यह असहज भावना से बचने की कोशिश होती है।</p>
+<p>काम अनिश्चितता, ऊब, असफलता के डर या पूर्णता से कम करने के डर को जगाता है।</p>
+<p>मन तुरंत राहत खोजता है: फोन, चाय, एक और वीडियो, या अचानक जरूरी लगने वाला कोई छोटा काम।</p>
+<p>फिर अपराध-बोध आता है, और वही मूल काम को और भारी बना देता है।</p>
+<p>बाहर निकलने का रास्ता कई बार बड़ा प्रेरणादायक भाषण नहीं, बल्कि छोटी कार्रवाई है।</p>
+<p>फाइल खोलें।</p>
+<p>पाँच मिनट काम करें।</p>
+<p>एक अनुच्छेद लिखें।</p>
+<p>एक फोन करें।</p>
+<p>जैसे धीमी साँस तनाव को रोकती है, छोटी कार्रवाई बचाव को रोक सकती है।</p>
+<p>पहले आप पैटर्न को तब पहचानते हैं जब वह पूरी शाम नियंत्रित कर चुका होता है।</p>
+<p>बाद में तीस मिनट में।</p>
+<p>फिर पाँच मिनट में।</p>
+<p>फिर शुरू होते समय।</p>
+<p>अंततः व्याख्या लगभग आते ही पकड़ में आने लगती है।</p>
+<p>यह वास्तविक प्रगति है।</p>
+<p>आप संकेत और प्रतिक्रिया के बीच की जगह बढ़ा रहे हैं।</p>
+<p>उसी जगह में अधिक चुनाव मौजूद होता है।</p>
+<p>पुराना रास्ता अभी भी दिखाई दे सकता है।</p>
+<p>आप बस दूसरे रास्ते पर अधिक बार चल रहे हैं।</p>
+<p>अब इन बातों को धीरे-धीरे सुनिए।</p>
+<p>नकारात्मक ऑटोपायलट मेरी स्थायी पहचान नहीं है।</p>
+<p>यह बार-बार अभ्यास किया गया पैटर्न है, और पैटर्न बदल सकते हैं।</p>
+<p>मुझे हर नकारात्मक विचार तुरंत खत्म करने की जरूरत नहीं है।</p>
+<p>मुझे जल्दी पहचानना, जल्दी रुकना, जल्दी दिशा बदलना और जल्दी उपयोगी कार्रवाई में लौटना सीखना है।</p>
+<p>चिंता अपने-आप जिम्मेदारी नहीं है।</p>
+<p>आत्म-आलोचना अपने-आप अनुशासन नहीं है।</p>
+<p>टालमटोल अपने-आप आलस्य नहीं है।</p>
+<p>मैं पूछता हूँ कि यह पैटर्न वास्तव में क्या पैदा कर रहा है।</p>
+<p>हर अपूर्ण रोक भी गिनी जाती है।</p>
+<p>मैं प्रगति को इस आधार पर मापता हूँ कि कितनी जल्दी पहचानता, दिशा बदलता और संभलता हूँ।</p>
+<p>पुराना रास्ता अभी भी दिखाई दे सकता है; मैं बस दूसरे रास्ते पर अधिक बार चल रहा हूँ।</p>
+<p>देखें।</p>
+<p>नाम दें।</p>
+<p>रुकें।</p>
+<p>दिशा बदलें।</p>
+<p>कार्रवाई करें।</p>
+<p>मैं अपनी स्वचालित प्रतिक्रियाएँ नहीं हूँ; मैं वह व्यक्ति हूँ जो आगे क्या होगा चुनना सीख रहा है।</p>
+<div class="nav-links"><span><a href="chapter-03-conscious-vs-subconscious.html">← अध्याय 3: सचेत और अवचेतन मन</a></span><span><a href="chapter-05-rewiring-subconscious.html">अध्याय 5: अवचेतन पैटर्न को नया रूप देना →</a></span></div>
+</div></body>
+</html>
