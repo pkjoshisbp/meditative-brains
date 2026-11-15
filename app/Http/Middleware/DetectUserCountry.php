@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 use Stevebauman\Location\Facades\Location;
 
 class DetectUserCountry
@@ -15,15 +16,19 @@ class DetectUserCountry
 
         if (
             ! session()->has('user_currency')
+            || ! session()->has('visitor_geo_resolved')
             || session('detected_client_ip') !== $clientIp
         ) {
-            [$country, $currency, $gateway] = $this->resolveGeoContext($clientIp);
+            [$country, $currency, $gateway, $region, $city] = $this->resolveGeoContext($clientIp);
 
             session([
                 'detected_client_ip' => $clientIp,
                 'user_currency'      => $currency,
                 'user_country'       => $country,
                 'payment_gateway'    => $gateway,
+                'visitor_region'     => $region,
+                'visitor_city'       => $city,
+                'visitor_geo_resolved' => true,
             ]);
         }
 
@@ -32,19 +37,30 @@ class DetectUserCountry
 
     private function resolveGeoContext(string $ip): array
     {
+        // Cache by a hash of the IP; do not persist raw IP addresses in marketing analytics.
+        // Lookup is approximate and may be unknown for VPNs, proxies or mobile networks.
         try {
-            $position = Location::get($ip);
+            $position = Cache::remember(
+                'mf_geo_' . hash('sha256', $ip),
+                now()->addHours(12),
+                fn () => Location::get($ip) ?: null
+            );
             $country = $position && $position->countryCode
-                ? strtoupper($position->countryCode)
-                : 'US';
+                ? strtoupper((string) $position->countryCode) : null;
+            $region = $position && $position->regionName
+                ? mb_substr(trim((string) $position->regionName), 0, 120) : null;
+            $city = $position && $position->cityName
+                ? mb_substr(trim((string) $position->cityName), 0, 120) : null;
         } catch (\Throwable) {
-            $country = 'US';
+            $country = null;
+            $region = null;
+            $city = null;
         }
 
         $currency = $country === 'IN' ? 'INR' : 'USD';
         $gateway = $country === 'IN' ? 'ccavenue' : 'paypal';
 
-        return [$country, $currency, $gateway];
+        return [$country, $currency, $gateway, $region, $city];
     }
 
     private function resolveClientIp(Request $request): string

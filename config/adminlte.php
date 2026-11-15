@@ -331,6 +331,7 @@ return [
             'url' => 'admin/categories',
             'icon' => 'fas fa-fw fa-folder',
         ],
+        ['text' => 'Audiobook Collections', 'url' => 'admin/audiobook-collections', 'icon' => 'fas fa-fw fa-book-open'],
         ['header' => 'TTS INTEGRATION'],
         [
             'text' => 'TTS Products',
@@ -388,6 +389,7 @@ return [
             'icon' => 'fas fa-fw fa-list-alt',
         ],
         ['header' => 'STORE MANAGEMENT'],
+        ['text' => 'Homepage Banners', 'url' => 'admin/homepage-banners', 'icon' => 'fas fa-fw fa-images'],
         [
             'text' => 'Campaign Analytics',
             'url' => 'admin/campaign-analytics',

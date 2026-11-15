@@ -4,13 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261018">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=20261018">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}?v=20261018">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=20261018">
 
     <title>@yield('title', $title ?? 'Mental Fitness Store - Premium Mental Wellness Audio')</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="@yield('description', $description ?? 'Discover premium mental wellness audio, guided affirmations, meditation tracks, sleep music, binaural beats, ebooks, and audiobooks designed to train your mind.')">
-    <meta name="keywords" content="@yield('keywords', $keywords ?? 'mental fitness, mental wellness audio, TTS affirmations, sleep music, meditation, binaural beats, solfeggio frequencies, nature sounds, happiness ebook, audiobook')">
+    <meta name="description" content="@yield('description', $description ?? 'Discover premium mental wellness audio, guided affirmations, meditation tracks, sleep audio, monaural beats, ebooks, and audiobooks designed to train your mind.')">
+    <meta name="keywords" content="@yield('keywords', $keywords ?? 'mental fitness, mental wellness audio, TTS affirmations, sleep music, meditation, monaural beats, isochronic tones, solfeggio frequencies, nature sounds, happiness ebook, audiobook')">
     
+    <link rel="canonical" href="{{ url()->current() }}">
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -62,8 +67,15 @@
             color: #fff;
         }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/flat-no-shadows.css') }}?v=20261020b">
+    <link rel="stylesheet" href="{{ asset('css/typography-20261021.css') }}?v=20261021b">
+    <link rel="stylesheet" href="{{ asset('css/square-corners-20261026.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/mental-fitness-palette-20261114.css') }}?v=1">
 </head>
-<body>
+<body class="mf-storefront">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark sticky-top storefront-navbar">
         <div class="container">
@@ -90,6 +102,8 @@
                             Home
                         </a>
                     </li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('audiobooks.*') ? 'active' : '' }}" href="{{ route('audiobooks.index') }}">Audiobooks</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('quick-buy') ? 'active' : '' }}" href="{{ route('quick-buy') }}">Quick Buy</a></li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('products') ? 'active' : '' }}" href="{{ route('products') }}">
                             Store
@@ -221,11 +235,22 @@
         @endif
     </main>
 
+    <style>
+        .mf-footer-contact li > i { flex: 0 0 18px; text-align:center; margin-top: .25em; color:#f0f2f4; }
+        .mf-footer-contact li > a, .mf-footer-contact li > span { min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+        @media (min-width: 992px) {
+            .mf-footer-columns .mf-footer-brand { flex:0 0 30%; max-width:30%; }
+            .mf-footer-columns .mf-footer-explore { flex:0 0 17%; max-width:17%; }
+            .mf-footer-columns .mf-footer-account { flex:0 0 13%; max-width:13%; }
+            .mf-footer-columns .mf-footer-company { flex:0 0 16%; max-width:16%; }
+            .mf-footer-columns .mf-footer-contact { flex:0 0 24%; max-width:24%; font-size:.93rem; }
+        }
+    </style>
     <!-- Footer -->
     <footer class="bg-dark text-light py-5 mt-5">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-4 mb-4">
+            <div class="row mf-footer-columns">
+                <div class="col-lg-4 mb-4 mf-footer-brand">
                     <div class="d-flex align-items-center mb-3">
                         <div style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0891b2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" class="me-3">
                             <i class="fas fa-brain text-white"></i>
@@ -238,6 +263,13 @@
                     <p class="mb-3">Practice happiness daily with our ebook, audiobook, affirmations, meditation audio, sleep support, and practical mind-training tools.</p>
                     <p class="small text-muted mb-3"><strong>Practicing Happiness</strong> guides the experience: emotional resilience, positive self-talk, and simple routines you can return to every day.</p>
                     <a href="{{ route('about') }}" class="footer-link small fw-semibold">Read more about our mission <i class="fas fa-arrow-right ms-1"></i></a>
+                    <div class="my-3">
+                        <div class="small fw-bold text-light mb-2">Listen on mobile or the web</div>
+                        <a href="https://play.google.com/store/apps/details?id=com.myweb.mental_fitness" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light mb-2 me-2"><i class="fab fa-google-play me-1"></i> Android — Google Play</a>
+                        <a href="{{ route('account.library') }}" class="btn btn-sm btn-outline-light mb-2"><i class="fas fa-book-open me-1"></i> My Library / Web Player</a>
+                        <a href="https://testflight.apple.com/join/BsXGCNfv" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light mb-2 me-2"><i class="fab fa-apple me-1"></i> iPhone — Install TestFlight Beta</a>
+                    </div>
+
                     <div class="d-flex gap-3">
                         <a href="#" class="text-light fs-4"><i class="fab fa-facebook"></i></a>
                         <a href="#" class="text-light fs-4"><i class="fab fa-twitter"></i></a>
@@ -247,7 +279,7 @@
                     </div>
                 </div>
                 
-                <div class="col-lg-2 col-md-4 mb-4">
+                <div class="col-lg-2 col-md-4 mb-4 mf-footer-explore">
                     <h6 class="text-primary mb-3">Explore</h6>
                     <ul class="list-unstyled">
                         <li class="mb-2"><a href="{{ route('products') }}" class="footer-link">Store</a></li>
@@ -259,7 +291,7 @@
                     </ul>
                 </div>
                 
-                <div class="col-lg-2 col-md-4 mb-4">
+                <div class="col-lg-2 col-md-4 mb-4 mf-footer-account">
                     <h6 class="text-primary mb-3">Account</h6>
                     <ul class="list-unstyled">
                         @guest
@@ -274,39 +306,40 @@
                     </ul>
                 </div>
                 
-                <div class="col-lg-2 col-md-4 mb-4">
+                <div class="col-lg-2 col-md-4 mb-4 mf-footer-company">
                     <h6 class="text-primary mb-3">Company</h6>
                     <ul class="list-unstyled">
                         <li class="mb-2"><a href="{{ route('about') }}" class="footer-link">About Us</a></li>
                         <li class="mb-2"><a href="{{ route('contact') }}" class="footer-link">Contact</a></li>
                         <li class="mb-2"><a href="{{ route('legal.privacy') }}" class="footer-link">Privacy Policy</a></li>
+                        <li class="mb-2"><a href="#cookie-settings" class="footer-link" data-mf-cookie-settings>Cookie Settings</a></li>
                         <li class="mb-2"><a href="{{ route('legal.terms') }}" class="footer-link">Terms of Service</a></li>
                         <li class="mb-2"><a href="{{ route('legal.refund') }}" class="footer-link">Refund Policy</a></li>
                         <li class="mb-2"><a href="{{ route('legal.delete-account') }}" class="footer-link">Delete Account</a></li>
                     </ul>
                 </div>
                 
-                <div class="col-lg-2">
+                <div class="col-lg-2 mf-footer-contact">
                     <h6 class="text-primary mb-3" id="contact">Contact Info</h6>
                     <ul class="list-unstyled">
-                        <li class="mb-2">
-                            <i class="fas fa-building me-2 text-muted"></i>
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="fas fa-building text-muted"></i>
                             <span class="text-light">MYWEB SOLUTIONS</span>
                         </li>
-                        <li class="mb-2">
-                            <i class="fas fa-envelope me-2"></i>
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="fas fa-envelope"></i>
                             <a href="mailto:info@mentalfitness.store" class="text-light text-decoration-none">info@mentalfitness.store</a>
                         </li>
-                        <li class="mb-2">
-                            <i class="fas fa-phone me-2"></i>
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="fas fa-phone"></i>
                             <a href="tel:+919937253528" class="text-light text-decoration-none">+91 9937253528</a>
                         </li>
-                        <li class="mb-2">
-                            <i class="fas fa-clock me-2"></i>
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="fas fa-clock"></i>
                             <span class="text-light">Mon–Sat, 10 AM–6 PM IST</span>
                         </li>
-                        <li class="mb-2">
-                            <i class="fas fa-globe me-2"></i>
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="fas fa-globe"></i>
                             <a href="https://mentalfitness.store" class="text-light text-decoration-none">mentalfitness.store</a>
                         </li>
                     </ul>

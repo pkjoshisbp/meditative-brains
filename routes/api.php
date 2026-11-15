@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\DownloadController;
 use App\Http\Controllers\Api\EntitlementController;
 use App\Http\Controllers\Api\FlutterApiController;
 use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\Api\PlaybackRecoveryController;
 use App\Http\Controllers\Api\MentalFitnessPlaylistController;
 use App\Http\Controllers\Api\MusicLibraryController;
 use App\Http\Controllers\Api\PaymentController;
@@ -158,6 +159,7 @@ Route::middleware(['auth:sanctum', 'device.limit'])->group(function () {
     Route::get('/library', [LibraryController::class, 'index'])->name('api.library.index');
     Route::get('/library/background-music', [LibraryController::class, 'backgroundMusic'])->name('api.library.background-music.index');
     Route::get('/library/audiobooks/{audiobook}', [LibraryController::class, 'audiobook'])->name('api.library.audiobooks.show');
+    Route::post('/playback/recover', [PlaybackRecoveryController::class, 'recover'])->middleware('throttle:12,1');
     Route::get('/library/products/{product}/html-content', [LibraryController::class, 'productHtmlContent'])->name('api.library.products.html-content');
     Route::get('/library/products/{product}/html/{assetPath?}', [LibraryController::class, 'productHtmlAsset'])
         ->where('assetPath', '.*')

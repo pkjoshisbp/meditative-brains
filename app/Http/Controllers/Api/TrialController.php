@@ -10,7 +10,7 @@ class TrialController extends Controller
     public function status(Request $request)
     {
         $user = $request->user();
-        $trialSub = $user->subscriptions()->where('is_trial',true)->where('status','active')->orderByDesc('ends_at')->first();
+        $trialSub = $user->subscriptions()->where('is_trial',true)->where('status','active')->where('ends_at', '>', now())->orderByDesc('ends_at')->first();
         if (!$trialSub) {
             return response()->json([
                 'is_trial' => false,
@@ -21,7 +21,7 @@ class TrialController extends Controller
             'is_trial' => true,
             'plan' => $trialSub->plan_type,
             'ends_at' => $trialSub->ends_at,
-            'days_remaining' => $trialSub->daysRemaining(),
+            'days_remaining' => max(0, (int) ceil(now()->diffInDays($trialSub->ends_at, false))),
             'role' => $user->role,
         ]);
     }

@@ -38,6 +38,7 @@
                 <h4>{{ $editingProduct ? 'Edit Product' : 'Create New Product' }}</h4>
                 
                 <form wire:submit.prevent="save">
+                    @include('livewire.admin.audiobook-product-fields')
                     <div class="row">
                         <div class="col-md-8">
                             <!-- Basic Information -->
@@ -94,6 +95,13 @@
                                     </div>
 
                                     <div class="mb-3">
+                                        <label class="form-label">Purchase Panel Description</label>
+                                        <textarea wire:model="purchase_panel_description" class="form-control @error('purchase_panel_description') is-invalid @enderror" rows="3" maxlength="1000" placeholder="A short benefit-focused message shown below the price, above Preview / Add to Cart."></textarea>
+                                        @error('purchase_panel_description') <span class="invalid-feedback">{{ $message }}</span> @enderror
+                                        <small class="text-muted">Optional, product-specific. Supports Hindi. Separate from the short description shown beside the cover.</small>
+                                    </div>
+
+                                    <div class="mb-3">
                                         <label class="form-label">Description</label>
                                         <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="4"></textarea>
                                         @error('description') <span class="invalid-feedback">{{ $message }}</span> @enderror
@@ -117,7 +125,7 @@
                                             @error('sale_price') <span class="invalid-feedback">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label">Price INR</label>
+                                            <label class="form-label">Standard Price INR</label>
                                             <div class="input-group">
                                                 <span class="input-group-text">₹</span>
                                                 <input type="text" wire:model="inr_price" class="form-control @error('inr_price') is-invalid @enderror" inputmode="decimal" placeholder="Auto">
@@ -126,7 +134,7 @@
                                             <small class="text-muted">Blank uses USD x 100.</small>
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label">Sale Price INR</label>
+                                            <label class="form-label">Discounted / Sale Price INR</label>
                                             <div class="input-group">
                                                 <span class="input-group-text">₹</span>
                                                 <input type="text" wire:model="inr_sale_price" class="form-control @error('inr_sale_price') is-invalid @enderror" inputmode="decimal" placeholder="Auto">

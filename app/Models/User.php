@@ -252,27 +252,22 @@ class User extends Authenticatable implements PasskeyUser
     /**
      * Check if user has purchased a specific product
      */
-    public function hasPurchased($productId)
+    public function purchasedProductIds(): array
     {
-        return $this->orders()
-            ->where('status', 'completed')
-            ->whereJsonContains('order_items', ['product_id' => $productId])
-            ->exists();
+        return \App\Services\ProductBundleService::purchasedIds(
+            $this->orders()->where('status', 'completed')->pluck('order_items')
+        );
     }
 
-    /**
-     * Get user's purchased products
-     */
+    public function hasPurchased($productId)
+    {
+        return in_array((int) $productId, $this->purchasedProductIds(), true);
+    }
+
     public function getPurchasedProducts()
     {
-        $orderItems = $this->orders()
-            ->where('status', 'completed')
-            ->pluck('order_items')
-            ->flatten(1);
-
-        $productIds = collect($orderItems)->pluck('product_id')->unique();
-
-        return Product::whereIn('id', $productIds)->get();
+        // Expand the immutable order snapshot; never expand today's bundle membership.
+        return Product::whereIn('id', $this->purchasedProductIds())->where('is_bundle', false)->get();
     }
 
     /**
@@ -373,8 +368,12 @@ class User extends Authenticatable implements PasskeyUser
             $plan = SubscriptionPlan::where('slug', $activeSubscription->plan_type)->first();
             if ($plan) {
                 if ($plan->includesAllTtsCategories()) {
-                    // Return all available categories from database
-                    return TtsCategory::active()->pluck('name')->toArray();
+                    // Include current TTS products and source categories, not only the legacy category table.
+                    return array_values(array_unique(array_merge(
+                        TtsCategory::active()->pluck('name')->toArray(),
+                        TtsAudioProduct::active()->pluck('category')->filter()->toArray(),
+                        TtsSourceCategory::query()->pluck('category')->filter()->toArray()
+                    )));
                 } else {
                     $categories = array_merge($categories, $plan->getIncludedTtsCategories());
                 }

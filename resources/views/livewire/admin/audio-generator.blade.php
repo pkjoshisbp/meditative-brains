@@ -63,6 +63,7 @@
                             <select wire:model.live="engine" class="form-control">
                                 <option value="azure">Azure TTS</option>
                                 <option value="vits">VITS Local</option>
+                                <option value="elevenlabs">ElevenLabs TTS</option>
                             </select>
                         </div>
                     </div>
@@ -73,6 +74,86 @@
                         <h3 class="card-title"><i class="fas fa-microphone-alt"></i> Voice Settings</h3>
                     </div>
                     <div class="card-body">
+                        @if ($engine === 'elevenlabs')
+                            <div class="alert alert-info py-2">
+                                ElevenLabs receives plain narration text, not Azure SSML. Pause markers become natural punctuation, not precisely timed silence.
+                                Accent filters native voices; accent is not a separate synthesis parameter. Choose a matching voice for the best pronunciation.
+                                @if (!config('services.elevenlabs.api_key'))
+                                    <strong>API key not configured yet.</strong> Add ELEVENLABS_API_KEY on the server before generating.
+                                @endif
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label>Language</label>
+                                    <select class="form-control" wire:model.live="elevenLanguage">
+                                        <option value="hi-IN">Hindi (India)</option>
+                                        <option value="en-IN">English (India)</option>
+                                        <option value="en-US">English (US)</option>
+                                        <option value="ta-IN">Tamil</option>
+                                        <option value="te-IN">Telugu</option>
+                                        <option value="bn-IN">Bengali</option>
+                                        <option value="gu-IN">Gujarati</option>
+                                        <option value="mr-IN">Marathi</option>
+                                        <option value="kn-IN">Kannada</option>
+                                        <option value="ml-IN">Malayalam</option>
+                                        <option value="pa-IN">Punjabi</option>
+                                        <option value="or-IN">Odia</option>
+                                        <option value="fr-FR">French</option>
+                                        <option value="es-ES">Spanish</option>
+                                        <option value="de-DE">German</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Accent (filter available voices)</label>
+                                    <select class="form-control" wire:model.live="elevenAccent">
+                                        <option value="">All accents</option>
+                                        @foreach ($elevenAccents as $accent)
+                                            <option value="{{ $accent }}">{{ ucfirst($accent) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label>ElevenLabs Model</label>
+                                    <select class="form-control" wire:model.live="elevenModel">
+                                        <option value="eleven_multilingual_v2">Multilingual v2 (long-form)</option>
+                                        <option value="eleven_v3">Eleven v3 (expressive)</option>
+                                        <option value="eleven_flash_v2_5">Flash v2.5 (economical)</option>
+                                        <option value="eleven_v4">Eleven v4</option>
+                                        <option value="eleven_v4_turbo">Eleven v4 Turbo</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <label>ElevenLabs Voice</label>
+                                    @if (count($filteredElevenVoices))
+                                        <select class="form-control mb-1" wire:model.live="elevenVoiceId">
+                                            <option value="">Select voice...</option>
+                                            @foreach ($filteredElevenVoices as $voice)
+                                                <option value="{{ $voice['voice_id'] }}">{{ $voice['name'] }} — {{ $voice['accent'] ?: 'accent unspecified' }} ({{ $voice['gender'] ?: 'unspecified' }})</option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <small class="text-muted d-block">No matching saved voices. You may enter a Voice ID manually.</small>
+                                    @endif
+                                    <input class="form-control" type="text" wire:model="elevenVoiceId" placeholder="ElevenLabs Voice ID (advanced)">
+                                    @error('elevenVoiceId') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label>Stability: {{ number_format($elevenStability, 2) }}</label>
+                                    <input type="range" min="0" max="1" step="0.05" class="custom-range" wire:model.live="elevenStability">
+                                    <small class="text-muted">Lower: more expressive; higher: more consistent</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Similarity: {{ number_format($elevenSimilarity, 2) }}</label>
+                                    <input type="range" min="0" max="1" step="0.05" class="custom-range" wire:model.live="elevenSimilarity">
+                                    <small class="text-muted">Controls how closely the output follows the selected voice</small>
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-2">Output: 44.1 kHz MP3 at 192 kbps (Creator plan), converted to M4A for the app. Pitch and volume controls are Azure-only.</div>
+                        @else
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
@@ -96,6 +177,7 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
 
                         <div class="row">
                             <div class="col-md-4">
@@ -126,6 +208,7 @@
                                 </div>
                             </div>
 
+                            @if ($engine !== 'elevenlabs')
                             <div class="col-md-4">
                                 <div class="form-group mb-2">
                                     <label class="mb-1 small font-weight-bold">Pitch</label>
@@ -177,9 +260,10 @@
                                     @endif
                                 </div>
                             </div>
+                            @endif
                         </div>
 
-                        @if (!empty($availableStyles) || !empty($availableRoles))
+                        @if ($engine !== 'elevenlabs' && (!empty($availableStyles) || !empty($availableRoles)))
                             <div class="row mt-1">
                                 @if (!empty($availableStyles))
                                     <div class="col-md-6">
@@ -211,7 +295,7 @@
                             </div>
                         @endif
 
-                        @if (!empty($tailoredScenarios) || !empty($voicePersonalities))
+                        @if ($engine !== 'elevenlabs' && (!empty($tailoredScenarios) || !empty($voicePersonalities)))
                             <div class="callout callout-info py-2 px-3 mt-2 mb-0">
                                 @if (!empty($tailoredScenarios))
                                     <div><strong>Best suited for:</strong> {{ implode(', ', $tailoredScenarios) }}</div>
@@ -240,6 +324,9 @@
                     @error('audioText') <span class="text-danger">{{ $message }}</span> @enderror
 
                     <small class="form-text text-muted">
+                        @if ($engine === 'elevenlabs')
+                            ElevenLabs: Azure SSML tags and custom rate/pitch/volume markers are removed; pause markers become punctuation. Global speed is applied where supported.
+                        @else
                         Supported examples:
                         <code>[pause:500]</code>,
                         <code>[silence:1000]</code>,
@@ -248,6 +335,7 @@
                         <code>[volume:110%]text[/volume]</code>,
                         <code>**strong emphasis**</code>.
                         The complete textarea is generated as one audio clip; line breaks are preserved.
+                        @endif
                     </small>
                 </div>
 

@@ -42,11 +42,33 @@ class CartController extends Controller
         return view('cart', compact('cartItems', 'total'));
     }
 
+    public function continueCheckout(Request $request)
+    {
+        // The customer has explicitly entered the checkout funnel, even if
+        // authentication is required before initiating payment.
+        try {
+            app(\App\Services\MarketingTracker::class)->record('InitiateCheckout', [
+                'checkout_step' => 'authentication',
+            ], null, null, $request->user());
+        } catch (\Throwable $e) {
+            Log::warning('Checkout analytics failed', ['error' => $e->getMessage()]);
+        }
+
+        if (auth()->check()) return redirect()->route('cart');
+        $request->session()->put('url.intended', route('cart'));
+        return redirect()->route('login');
+    }
+
     public function add(Request $request)
     {
         $request->validate(['product_id' => 'required|integer|exists:products,id']);
 
         $product = Product::findOrFail($request->product_id);
+        abort_unless($product->canBePurchased(), 422, 'This product is not available for purchase yet.');
+        $conflict = $this->findBundleOverlap([$product->id]);
+        if ($conflict) {
+            return back()->with('error', $conflict);
+        }
         $pricing = $this->studentPricing->forRegularProduct($product, auth()->user());
 
         if (auth()->check()) {
@@ -66,12 +88,84 @@ class CartController extends Controller
             $count = count($cart);
         }
 
+        // Track successful additions regardless of whether the caller uses a form or JSON.
+        try {
+            app(\App\Services\MarketingTracker::class)->record('AddToCart', [
+                'content_name' => $product->name,
+                'content_ids' => [(string) $product->id],
+                'content_type' => 'product',
+            ], null, null, $request->user());
+        } catch (\Throwable $e) {
+            Log::warning('AddToCart analytics failed', ['error' => $e->getMessage()]);
+        }
+
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return redirect()->route('cart')->with('message', '"'.$product->name.'" added to cart!');
+        }
+
         return response()->json([
             'success' => true,
             'message' => "\"{$product->name}\" added to cart!",
             'cart_count' => $count,
             'student_pricing' => $pricing['student_applied'],
         ]);
+    }
+
+    public function addMultiple(Request $request)
+    {
+        $data = $request->validate(['product_ids' => 'required|array|min:1|max:80', 'product_ids.*' => 'required|integer|distinct|exists:products,id']);
+        $products = Product::whereIn('id', $data['product_ids'])->get();
+        foreach ($products as $product) {
+            abort_unless($product->canBePurchased(), 422, 'A selected product is unavailable.');
+        }
+        $conflict = $this->findBundleOverlap($products->pluck('id')->all());
+        if ($conflict) {
+            return back()->with('error', $conflict);
+        }
+        foreach ($products as $product) {
+            $pricing = $this->studentPricing->forRegularProduct($product, auth()->user());
+            if (auth()->check()) {
+                auth()->user()->cartItems()->updateOrCreate(
+                    ['product_id' => $product->id],
+                    ['quantity' => 1, 'price' => $pricing['final_usd']]
+                );
+            } else {
+                $cart = session()->get('cart', []);
+                $cart[$product->id] = ['name' => $product->name, 'price' => $pricing['final_usd'], 'quantity' => 1];
+                session()->put('cart', $cart);
+            }
+            try {
+                app(\App\Services\MarketingTracker::class)->record('AddToCart', [
+                    'content_name' => $product->name, 'content_ids' => [(string)$product->id], 'content_type' => 'product',
+                ], null, null, $request->user());
+            } catch (\Throwable $e) {
+                Log::warning('Quick buy tracking failed', ['error' => $e->getMessage()]);
+            }
+        }
+        return redirect()->route('cart')->with('message', $products->count().' items added to cart.');
+    }
+
+    /**
+     * Stop a bundle and any of its included products appearing together,
+     * whether the clash is within a batch or against an existing cart.
+     */
+    private function findBundleOverlap(array $incomingIds): ?string
+    {
+        $existingIds = auth()->check()
+            ? auth()->user()->cartItems()->pluck('product_id')->all()
+            : array_keys(session()->get('cart', []));
+        $allIds = array_values(array_unique(array_map('intval', array_merge($incomingIds, $existingIds))));
+        if (count($allIds) < 2) return null;
+
+        $bundles = Product::whereIn('id', $allIds)->where('is_bundle', true)
+            ->with('bundleItems:id')->get();
+        foreach ($bundles as $bundle) {
+            $includedIds = $bundle->bundleItems->pluck('id')->map(fn($id) => (int)$id)->all();
+            if (array_intersect($includedIds, $allIds)) {
+                return 'This cart includes a collection bundle and an audiobook already included in that collection. Remove one of them before adding.';
+            }
+        }
+        return null;
     }
 
     public function remove(Request $request)
@@ -576,7 +670,7 @@ class CartController extends Controller
         if (auth()->check()) {
             return auth()->user()->cartItems()->with('product.category')->get()->map(function ($item) {
                 return $this->hydrateCartItemPrices($item);
-            });
+            })->filter(fn ($item) => $item->product && $item->product->canBePurchased())->values();
         }
 
         $sessionCart = session()->get('cart', []);
@@ -585,7 +679,7 @@ class CartController extends Controller
             $product = Product::with('category')->find($id);
             $pricing = $product ? $this->studentPricing->forRegularProduct($product, auth()->user()) : null;
 
-            return $product ? $this->hydrateCartItemPrices((object) [
+            return $product && $product->canBePurchased() ? $this->hydrateCartItemPrices((object) [
                 'product' => $product,
                 'product_id' => $id,
                 'quantity' => $item['quantity'] ?? 1,
@@ -712,6 +806,8 @@ class CartController extends Controller
     private function buildOrderItems(Collection $cartItems, string $currency): array
     {
         return $cartItems->map(function ($item) use ($currency) {
+            abort_unless($item->product && $item->product->canBePurchased(), 422, 'An item is no longer available for purchase.');
+            $snapshot = app(\App\Services\ProductBundleService::class)->snapshot($item->product);
             $quantity = max(1, (int) ($item->quantity ?? 1));
             $unitPrice = $this->resolveItemPriceForCurrency($item, $currency);
 
@@ -721,7 +817,7 @@ class CartController extends Controller
                 'quantity' => $quantity,
                 'price' => $unitPrice,
                 'total' => round($unitPrice * $quantity, 2),
-            ];
+            ] + $snapshot;
         })->values()->all();
     }
 

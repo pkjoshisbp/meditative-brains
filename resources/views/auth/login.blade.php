@@ -3,11 +3,12 @@
 @section('title', 'Login — Mental Fitness Store')
 
 @section('content')
-<div class="min-vh-100 d-flex align-items-stretch" style="background: linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">
+<link rel="stylesheet" href="{{ asset('css/mf-auth-20261114.css') }}?v=1">
+<div class="mf-auth min-vh-100 d-flex align-items-stretch" style="background: linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">
     <!-- Left panel - branding -->
-    <div class="d-none d-lg-flex col-lg-6 flex-column align-items-center justify-content-center p-5 text-white" style="background:linear-gradient(160deg,#064e3b 0%,#065f46 40%,#0c4a6e 100%);">
+    <div class="mf-auth-brand d-none d-lg-flex col-lg-6 flex-column align-items-center justify-content-center p-5 text-white" style="background:linear-gradient(160deg,#064e3b 0%,#065f46 40%,#0c4a6e 100%);">
         <div class="text-center">
-            <div class="mb-4" style="width:88px;height:88px;background:rgba(255,255,255,0.15);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto;backdrop-filter:blur(10px);">
+            <div class="mf-brand-emblem mb-4" style="width:88px;height:88px;background:rgba(255,255,255,0.15);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto;backdrop-filter:blur(10px);">
                 <i class="fas fa-brain fa-3x"></i>
             </div>
             <h1 class="display-5 fw-bold mb-3">Mental<span style="color:#34d399">Fitness</span></h1>
@@ -15,28 +16,28 @@
 
             <div class="row g-4 text-start">
                 <div class="col-6">
-                    <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+                    <div class="mf-brand-feature p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
                         <i class="fas fa-headphones fa-2x text-success mb-2"></i>
                         <h6 class="fw-bold">Premium Audio</h6>
-                        <small class="opacity-75">Affirmations, sleep music & healing frequencies</small>
+                        <small class="opacity-75">Audiobooks and mindful listening</small>
                     </div>
                 </div>
                 <div class="col-6">
-                    <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+                    <div class="mf-brand-feature p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
                         <i class="fas fa-brain fa-2x text-info mb-2"></i>
                         <h6 class="fw-bold">Science-Based</h6>
-                        <small class="opacity-75">Backed by neuroscience research</small>
+                        <small class="opacity-75">Practical reflections for daily life</small>
                     </div>
                 </div>
                 <div class="col-6">
-                    <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+                    <div class="mf-brand-feature p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
                         <i class="fas fa-mobile-alt fa-2x text-warning mb-2"></i>
                         <h6 class="fw-bold">Mobile App</h6>
                         <small class="opacity-75">Android & iOS with offline mode</small>
                     </div>
                 </div>
                 <div class="col-6">
-                    <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+                    <div class="mf-brand-feature p-3 rounded-3" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
                         <i class="fas fa-infinity fa-2x text-purple mb-2" style="color:#a78bfa"></i>
                         <h6 class="fw-bold">Unlimited Access</h6>
                         <small class="opacity-75">Full library with subscription</small>
@@ -47,9 +48,9 @@
     </div>
 
     <!-- Right panel - login form -->
-    <div class="col-12 col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5">
-        <div class="w-100" style="max-width:420px;">
-            <div class="text-center mb-5 d-lg-none">
+    <div class="mf-auth-form-column col-12 col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5">
+        <div class="mf-auth-form-card w-100" style="max-width:420px;">
+            <div class="mf-auth-mobile-brand text-center mb-5 d-lg-none">
                 <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
                     <div style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0891b2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-brain text-white"></i>
@@ -58,6 +59,7 @@
                 </a>
             </div>
 
+            <a class="mf-auth-back" href="{{ request('from') === 'start-free' ? route('mental-fitness.start-free') : route('home') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ request('from') === 'start-free' ? 'Back to 30-day free offer' : 'Back to Home' }}</a>
             <h2 class="fw-bold text-white mb-1">Welcome back</h2>
             <p style="color:#94a3b8;" class="mb-4">Sign in to continue your wellness journey</p>
 
@@ -140,7 +142,7 @@
 
                 <p class="text-center mb-0" style="color:#94a3b8;">
                     Don't have an account?
-                    <a href="{{ route('register') }}" class="text-info fw-semibold text-decoration-none">Create one free</a>
+                    <a href="{{ route('register') }}{{ request('from') === 'start-free' ? '?from=start-free' : '' }}" class="text-info fw-semibold text-decoration-none">Create one free</a>
                 </p>
             </form>
 
@@ -172,7 +174,7 @@
                 <div class="mb-4 d-flex align-items-center">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="trust_device" id="trust_device" value="1" {{ old('trust_device') ? 'checked' : '' }}>
-                        <label class="form-check-label text-muted" for="trust_device">Remember this browser for OTP login</label>
+                        <label class="form-check-label text-light" for="trust_device">Remember this browser for OTP login</label>
                     </div>
                 </div>
 

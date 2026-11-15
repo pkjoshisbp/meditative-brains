@@ -18,7 +18,22 @@ class EntitlementController extends Controller
         $musicSummary = $user->getMusicAccessSummary();
         $ttsSummary = $user->getTtsAccessSummary();
         $deviceCount = $user->devices()->count();
+        // Prefer a currently active entitlement; trials must not inherit the paid 10-day grace period.
+        $latestSubscription = $user->subscriptions()->active()
+            ->orderBy('is_trial')->orderByDesc('ends_at')->first()
+            ?? $user->subscriptions()->where('is_trial', false)
+                ->whereNotNull('ends_at')->orderByDesc('ends_at')->first();
+        $expiresAt = $latestSubscription?->ends_at;
+        $graceUntil = ($latestSubscription && !$latestSubscription->is_trial)
+            ? $expiresAt?->copy()->addDays(10) : null;
         return response()->json([
+            'subscription' => [
+                'expires_at' => $expiresAt?->toIso8601String(),
+                'grace_until' => $graceUntil?->toIso8601String(),
+                'in_grace' => $expiresAt && $graceUntil && now()->greaterThan($expiresAt) && now()->lessThanOrEqualTo($graceUntil),
+                'renewal_required' => $expiresAt ? now()->greaterThan($expiresAt) : false,
+                'server_time' => now()->toIso8601String(),
+            ],
             'music' => $musicSummary,
             'tts' => $ttsSummary,
             'device_limit' => $user->effectiveDeviceLimit(),

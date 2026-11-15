@@ -50,6 +50,7 @@ class ProductCatalog extends Component
     public function addToCart($productId)
     {
         $product = Product::findOrFail($productId);
+        abort_unless($product->canBePurchased(), 422, 'This product is not available for purchase yet.');
         
         if (auth()->check()) {
             // Add to user's cart
@@ -80,6 +81,7 @@ class ProductCatalog extends Component
     public function render()
     {
         $query = Product::with(['category', 'media'])
+            ->whereNull('catalogue_key')->where('is_bundle', false)
             ->where('is_active', true);
 
         // Apply search filter
@@ -141,6 +143,7 @@ class ProductCatalog extends Component
         ];
 
         return view('livewire.product-catalog', [
+            'collections' => ProductCategory::active()->where('is_audiobook_collection', true)->ordered()->get(),
             'products' => $products,
             'categories' => $categories,
             'audioFeatureOptions' => $audioFeatureOptions,

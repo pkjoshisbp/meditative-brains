@@ -62,7 +62,20 @@ class TtsTrackController extends Controller
 
     private function payload(TtsMotivationMessage $track, Request $request, $categoryLookup): array
     {
-        $audioUrls = collect($track->audio_urls ?? [])->filter()->values();
+        // Stored signed URLs can expire long before the track is played.
+        // Re-sign known encrypted paths per API request instead of returning stale links.
+        $audioSecurity = app(\App\Services\AudioSecurityService::class);
+        $audioUrls = collect($track->audio_urls ?? [])->map(function ($url) use ($audioSecurity) {
+            if (!is_string($url) || trim($url) === '') return null;
+            $path = parse_url($url, PHP_URL_PATH);
+            if ($path !== '/audio/signed-stream') return $url;
+            $query = [];
+            parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $query);
+            $encoded = $query['path'] ?? null;
+            $decoded = is_string($encoded) ? base64_decode($encoded, true) : false;
+            if (!$decoded || !str_starts_with($decoded, 'audio/encrypted/')) return $url;
+            return $audioSecurity->generateSignedUrl($decoded, null, 1440);
+        })->filter()->values();
         $user = $request->user();
         $sourceCategoryName = $track->sourceCategory?->category ?? '';
         $categoryName = $sourceCategoryName;

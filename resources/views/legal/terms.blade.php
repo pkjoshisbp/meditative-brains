@@ -21,9 +21,9 @@
 
             <h2>3. Digital Downloads &amp; Audio Access</h2>
             <ul>
-                <li><strong>PDF eBooks</strong> are delivered as downloadable files to your registered email and account.</li>
-                <li><strong>Audio products</strong> are streamed through the Mental Fitness Store mobile/desktop application only. Direct download links are not provided.</li>
-                <li><strong>Bundle purchases</strong> include both a PDF eBook download and audio access via the app.</li>
+                <li><strong>PDF eBooks</strong> can be downloaded from your registered customer account after purchase; HTML editions may also be read online.</li>
+                <li><strong>Audio products</strong> can be listened to through the Mental Fitness mobile app or the customer web panel after signing in. Direct downloadable audio files (such as MP3s) are not supplied.</li>
+                <li><strong>Bundle purchases</strong> include the purchased ebook/PDF for reading and PDF download, plus listening access through the app or customer web panel.</li>
             </ul>
 
             <h2>4. Subscription Plans</h2>
@@ -31,7 +31,7 @@
             <p>Subscriptions renew automatically unless cancelled at least 24 hours before the renewal date.</p>
 
             <h2>5. Pricing &amp; Currency</h2>
-            <p>Prices are displayed in USD ($) for international users and in Indian Rupees (₹) for users in India. The applicable exchange rate is $1 = ₹100 as set by the store. We accept PayPal for international payments and CCAvenue for Indian payments.</p>
+            <p>Prices are displayed in USD ($) for international users and in Indian Rupees (₹) for users in India. We accept PayPal for international payments and CCAvenue for Indian payments.</p>
 
             <h2>6. Refund Policy</h2>
             <p>Due to the digital nature of our products, all sales are final. If you experience a technical issue preventing access to your purchased product, please contact us within 7 days of purchase at <a href="mailto:support@mentalfitness.store">support@mentalfitness.store</a>.</p>

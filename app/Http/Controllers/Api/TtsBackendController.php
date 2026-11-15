@@ -939,6 +939,9 @@ class TtsBackendController extends Controller
         if (!$user) {
             return response()->json(['error' => 'Authentication required'], 401);
         }
+        if (!$user->hasMusicLibraryAccess()) {
+            return response()->json(['success' => true, 'tracks' => [], 'variants' => ['original' => []], 'total' => 0, 'access_required' => true]);
+        }
 
         $tracks = app(BackgroundMusicService::class)->listTracks();
         $collections = [
@@ -975,6 +978,7 @@ class TtsBackendController extends Controller
     {
         $user = Auth::user();
         if (!$user) return response()->json(['error' => 'Authentication required'], 401);
+        if (!$user->hasMusicLibraryAccess()) return response()->json(['error' => 'Music subscription required'], 403);
         if (!in_array($variant, ['original','encrypted'])) return response()->json(['error'=>'invalid_variant'],422);
         $path = storage_path('app/bg-music/'.$variant.'/'.$file);
         if (!is_file($path)) return response()->json(['error'=>'not_found'],404);

@@ -1,4 +1,9 @@
 <div>
+@if($savedBookId && collect($chapters)->contains(fn ($ch) => in_array($ch['status'] ?? '', ['queued', 'generating'], true)))
+    <div wire:poll.15s="refreshGenerationStatus" class="alert alert-info py-2 mb-2">
+        <i class="fas fa-spinner fa-spin"></i> Audiobook audio is processing on the server. You can leave this page; progress will update when you return.
+    </div>
+@endif
 @php
     $isCurrentAudioVariant = $isCurrentAudioVariant ?? true;
 @endphp
@@ -100,35 +105,16 @@
 
         {{-- Load saved book --}}
         @if (!empty($savedBooks))
+        @include('livewire.admin.audiobook-collection-picker')
         <div class="row mt-2">
             <div class="col-md-6">
-                <div class="input-group input-group-sm">
-                    <div class="input-group-prepend">
-                        <span class="input-group-text"><i class="fas fa-folder-open"></i> Load</span>
-                    </div>
-                    <select class="form-control" wire:change="loadBook($event.target.value)">
-                        <option value="">— Select a saved book —</option>
-                        @foreach ($savedBooks as $group)
-                            <optgroup label="{{ $group['book_title'] ?? 'Untitled' }}">
-                                @foreach (($group['variants'] ?? []) as $sb)
-                                    <option value="{{ $sb['id'] }}"
-                                        {{ ($savedBookId ?? 0) === ($sb['id'] ?? 0) ? 'selected' : '' }}>
-                                        {{ $sb['label'] ?? ($sb['summary'] ?? 'Default variant') }}
-                                    </option>
-                                @endforeach
-                            </optgroup>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div class="col-md-3">
                 <input type="text" wire:model.blur="publicSpeakerName"
                        class="form-control form-control-sm"
                        placeholder="Public speaker name, e.g. Davis">
                 <small class="text-muted">Public-facing alias for the selected internal voice.</small>
             </div>
             @if ($savedBookId)
-                <div class="col-md-3 d-flex align-items-start justify-content-between">
+                <div class="col-md-6 d-flex align-items-start justify-content-between">
                     <small class="text-success mt-1"><i class="fas fa-check-circle"></i> Saved</small>
                     <button type="button"
                             class="btn btn-sm btn-outline-danger"
@@ -234,12 +220,22 @@
     <div class="col-md-3">
         <div class="card card-secondary">
             <div class="card-header py-2">
-                <h3 class="card-title"><i class="fas fa-list-ol"></i> Chapters</h3>
+                <h3 class="card-title"><i class="fas fa-list-ol"></i> Book chapters</h3>
                 <div class="card-tools">
                     <button class="btn btn-xs btn-primary" wire:click="addChapter">
                         <i class="fas fa-plus"></i> Add
                     </button>
                 </div>
+            </div>
+            <div class="px-2 py-1 border-bottom small text-muted">
+                Audiobook: <strong>{{ $bookTitle }}</strong>
+            </div>
+            <div class="px-2 py-1 border-bottom d-flex justify-content-between align-items-center">
+                <small class="text-muted">Select pending chapters for batch generation</small>
+                <button type="button" class="btn btn-xs btn-outline-info" wire:click="refreshGenerationStatus" title="Fetch latest generation status"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="px-2 py-1 border-bottom small text-muted" title="Estimated Unicode characters sent to ElevenLabs; local pauses excluded">
+                ElevenLabs input total: <strong>{{ number_format($totalSpeechCharacters) }}</strong> characters
             </div>
             <div class="card-body p-0" style="max-height:620px; overflow-y:auto;">
                 <ul class="list-group list-group-flush">
@@ -250,12 +246,14 @@
                                 'done'      => 'success',
                                 'error'     => 'danger',
                                 'generating'=> 'warning',
+                                'queued'    => 'info',
                                 default     => 'secondary',
                             };
                             $statusIcon = match($ch['status']) {
                                 'done'      => 'check-circle',
                                 'error'     => 'times-circle',
                                 'generating'=> 'spinner fa-spin',
+                                'queued'    => 'clock',
                                 default     => 'circle',
                             };
                         @endphp
@@ -266,6 +264,10 @@
                             wire:click="setActiveChapter({{ $ch['id'] }})">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div class="d-flex align-items-center" style="min-width:0;">
+                                    <input type="checkbox" class="mr-2 flex-shrink-0" value="{{ $ch['id'] }}"
+                                           wire:model.live="selectedChapterIds" onclick="event.stopPropagation()"
+                                           @disabled(!in_array($ch['status'], ['pending', 'error'], true))
+                                           title="Select this pending chapter for background generation">
                                     <i class="fas fa-{{ $statusIcon }} text-{{ $isActive ? 'white' : $statusColor }} mr-2 flex-shrink-0"
                                        style="font-size:0.8rem;"></i>
                                     <span class="text-truncate" style="font-size:0.85rem;">
@@ -297,6 +299,7 @@
                                     @endif
                                 </div>
                             </div>
+                            <div class="mt-1"><small class="{{ $isActive ? 'text-white-50' : 'text-muted' }}">{{ number_format($chapterCharacterCounts[$i] ?? 0) }} Unicode chars (TTS estimate)</small></div>
                             @if ($isCurrentAudioVariant && $ch['status'] === 'done' && $ch['audio_url'])
                                 <div class="mt-1">
                                     <small class="{{ $isActive ? 'text-white-50' : 'text-muted' }}">
@@ -317,6 +320,13 @@
                 </ul>
             </div>
             <div class="card-footer p-2">
+                <button class="btn btn-sm btn-success btn-block mb-2"
+                        wire:click="generateSelectedChapters"
+                        wire:loading.attr="disabled" wire:target="generateSelectedChapters"
+                        @disabled(count($selectedChapterIds) === 0)
+                        wire:confirm="Queue only the selected pending chapters for audio generation?">
+                    <i class="fas fa-play-circle"></i> Generate Selected ({{ count($selectedChapterIds) }})
+                </button>
                 <button class="btn btn-xs btn-outline-secondary btn-block"
                         wire:click="resetAllGenerated"
                         wire:confirm="Reset all chapters to pending? Generated audio links will be cleared.">
@@ -334,13 +344,18 @@
             {{-- Chapter editor card --}}
             <div class="card card-primary card-outline">
                 <div class="card-header py-2">
+                    <div class="small text-muted mb-1">Chapter {{ $activeIndex + 1 }} of {{ count($chapters) }} in {{ $bookTitle }}</div>
                     <div class="d-flex align-items-center">
                         <i class="fas fa-edit mr-2 text-primary"></i>
                         <input type="text"
+                               wire:key="chapter-title-{{ $savedBookId ?? 'draft' }}-{{ $editorDraftToken }}-{{ $ch['id'] }}"
+                               value="{{ $ch['title'] }}"
+                               aria-label="Chapter title"
                                wire:model.blur="chapters.{{ $activeIndex }}.title"
                                class="form-control form-control-sm font-weight-bold mr-3"
                                style="max-width:320px;"
                                placeholder="Chapter title">
+                        <span class="badge badge-info mr-2" title="Estimated Unicode characters in ElevenLabs speech input; local pauses removed">{{ number_format($chapterCharacterCounts[$activeIndex] ?? 0) }} chars</span>
                         <div class="ml-auto d-flex align-items-center">
                             {{-- Status badge --}}
                             @php
@@ -348,6 +363,7 @@
                                     'done'       => ['success', 'check-circle', 'Done'],
                                     'error'      => ['danger',  'times-circle', 'Error'],
                                     'generating' => ['warning', 'spinner fa-spin', 'Generating…'],
+                                    'queued'      => ['info', 'clock', 'Queued'],
                                     default      => ['secondary','circle', 'Pending'],
                                 };
                             @endphp
@@ -621,6 +637,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                                 <label class="mb-1 small font-weight-bold">Engine</label>
                                 <select wire:model.live="engine" class="form-control form-control-sm">
                                     <option value="azure">Azure TTS</option>
+                                    <option value="elevenlabs">ElevenLabs</option>
                                     <option value="vits">VITS Local</option>
                                 </select>
                             </div>
@@ -639,14 +656,55 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                             <div class="form-group mb-2">
                                 <label class="mb-1 small font-weight-bold">Speaker Voice</label>
                                 <select wire:model.live="speaker" class="form-control form-control-sm">
-                                    @foreach ($speakers as $spk)
-                                        <option value="{{ $spk }}">{{ $spk }}</option>
-                                    @endforeach
+                                    @if($engine === 'elevenlabs')
+                                        @foreach ($filteredElevenVoices as $voice)
+                                            <option value="{{ $voice['voice_id'] }}">{{ $voice['name'] }} ({{ $voice['accent'] ?: 'accent unspecified' }})</option>
+                                        @endforeach
+                                    @else
+                                        @foreach ($speakers as $spk)
+                                            <option value="{{ $spk }}">{{ $spk }}</option>
+                                        @endforeach
+                                    @endif
                                 </select>
                             </div>
                         </div>
                     </div>
 
+                    @if($engine === 'elevenlabs')
+                        <div class="row">
+                            <div class="col-md-3 form-group mb-2">
+                                <label class="small font-weight-bold">Accent (voice filter)</label>
+                                <select wire:model.live="elevenAccent" class="form-control form-control-sm">
+                                    <option value="">All accents</option>
+                                    @foreach($elevenAccents as $accent)
+                                        <option value="{{ $accent }}">{{ ucfirst($accent) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-3 form-group mb-2">
+                                <label class="small font-weight-bold">ElevenLabs Model</label>
+                                <select wire:model="elevenModel" class="form-control form-control-sm">
+                                    <option value="eleven_multilingual_v2">Multilingual v2</option>
+                                    <option value="eleven_v3">v3</option>
+                                    <option value="eleven_flash_v2_5">Flash v2.5</option>
+                                    <option value="eleven_v4">v4</option>
+                                    <option value="eleven_v4_turbo">v4 Turbo</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 form-group mb-2">
+                                <label class="small font-weight-bold">Stability (0–1)</label>
+                                <input type="number" min="0" max="1" step="0.05" wire:model="elevenStability" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-3 form-group mb-2">
+                                <label class="small font-weight-bold">Similarity (0–1)</label>
+                                <input type="number" min="0" max="1" step="0.05" wire:model="elevenSimilarity" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mb-2">Accent filters voice profiles; it does not transform a voice. End-of-line pauses are inserted locally during chapter compilation.</small>
+                        @if(empty($filteredElevenVoices))
+                            <div class="alert alert-warning py-1">No ElevenLabs voices available. Check the API key and Voices Read permission.</div>
+                        @endif
+                    @endif
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group mb-2">
@@ -672,6 +730,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                                 @endif
                             </div>
                         </div>
+                        @if($engine !== 'elevenlabs')
                         <div class="col-md-3">
                             <div class="form-group mb-2">
                                 <label class="mb-1 small font-weight-bold">Pitch</label>
@@ -749,9 +808,10 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                                 </div>
                             </div>
                         @endif
+                        @endif {{-- Azure-specific controls --}}
                     </div>
 
-                    @if (!empty($tailoredScenarios) || !empty($voicePersonalities))
+                    @if($engine !== 'elevenlabs' && (!empty($tailoredScenarios) || !empty($voicePersonalities)))
                         <div class="callout callout-info py-2 px-3 mt-2 mb-0">
                             @if (!empty($tailoredScenarios))
                                 <div><strong>Best suited for:</strong> {{ implode(', ', $tailoredScenarios) }}</div>
@@ -765,6 +825,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                 </div>
                 <div class="card-footer py-2">
                     <button wire:click="generateChapter({{ $ch['id'] }})"
+                            @disabled(in_array($ch['status'], ['queued', 'generating'], true))
                             wire:loading.attr="disabled"
                             wire:target="generateChapter,generateChapterForce"
                             class="btn btn-primary mr-2">
@@ -776,6 +837,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                         </span>
                     </button>
                     <button wire:click="generateChapterForce({{ $ch['id'] }})"
+                            @disabled(in_array($ch['status'], ['queued', 'generating'], true))
                             wire:loading.attr="disabled"
                             wire:target="generateChapter,generateChapterForce"
                             wire:confirm="Regenerate EVERY section in this chapter using the TTS engine and overwrite the existing chapter audio?"
@@ -868,7 +930,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                 <i class="fas fa-layer-group mr-1"></i> Saved Audiobook Versions
             </h3>
             <small class="text-muted d-block mt-1">
-                Load a version, copy text between versions with explicit source → destination labels, or select versions for deletion.
+                This list follows the collection filter above. Load a version, copy text between versions with explicit source → destination labels, or select versions for deletion.
             </small>
         </div>
         <button type="button"
@@ -898,7 +960,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($savedBooks as $group)
+                    @foreach ($visibleSavedBooks as $group)
                         @foreach (($group['variants'] ?? []) as $sb)
                             @php $isLoadedVariant = (int) ($savedBookId ?? 0) === (int) ($sb['id'] ?? 0); @endphp
                             <tr class="{{ $isLoadedVariant ? 'table-primary' : '' }}"
@@ -911,6 +973,7 @@ Supported: [pause:800]  [silence:500]  [personality:Warm]…[/personality]  **bo
                                 </td>
                                 <td class="align-middle">
                                     <strong>{{ $sb['book_title'] ?? ($group['book_title'] ?? 'Untitled') }}</strong>
+                                    <div class="small text-info">{{ $sb['collection_name'] ?? 'Standalone & other audiobooks' }}</div>
                                     @if (!empty($sb['book_author']))
                                         <div class="small text-muted">{{ $sb['book_author'] }}</div>
                                     @endif

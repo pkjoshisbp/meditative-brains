@@ -1,0 +1,5 @@
+/* Public storefront: squared editorial surfaces */
+:root{--bs-border-radius:0;--bs-border-radius-sm:0;--bs-border-radius-lg:0;--bs-border-radius-xl:0;--bs-border-radius-xxl:0;--bs-border-radius-pill:0}
+body :is(.card,.btn,.badge,.alert,.modal-content,.dropdown-menu,.form-control,.form-select,.input-group,.accordion-item,.accordion-button,.toast,.list-group-item,.carousel,.carousel-inner,.carousel-item,.progress,.offcanvas,.nav-pills .nav-link),body :is(.ph-page,.mf-collections) *{border-radius:0!important}
+body :is(.ph-page,.mf-collections) *::before,body :is(.ph-page,.mf-collections) *::after{border-radius:0!important}
+body :is(.ph-page,.mf-collections) :is(button,input,select,textarea){border-radius:0!important}

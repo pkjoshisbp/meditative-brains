@@ -71,7 +71,7 @@ class AccountController extends Controller
 
         if ($activePlan?->includesMusicLibrary()) {
             $subscriptionProducts = Product::with(['category', 'media', 'linkedAudiobook.chapters'])
-                ->where('is_active', true)
+                ->where('is_active', true)->where('is_bundle', false)
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get();
@@ -858,9 +858,8 @@ class AccountController extends Controller
         $user = Auth::user();
 
         $hasRegularAccess = Product::where('linked_audiobook_id', $audiobook->id)
-            ->where('is_active', true)
             ->get()
-            ->contains(fn (Product $product) => $user->hasMusicProductAccess($product->id));
+            ->contains(fn (Product $product) => ($product->is_active || $user->hasPurchased($product->id)) && $user->hasMusicProductAccess($product->id));
 
         $hasTtsAccess = TtsAudioProduct::active()
             ->where('linked_audiobook_id', $audiobook->id)

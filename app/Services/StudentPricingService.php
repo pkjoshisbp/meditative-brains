@@ -40,9 +40,9 @@ class StudentPricingService
         $baseUsd = (float) ($product->price ?? 0);
         $baseInr = (float) (($product->inr_price ?? null) ?: ($baseUsd * CurrencyHelper::USD_TO_INR));
         $publicUsd = (float) ($product->sale_price ?? $product->price ?? 0);
-        $publicInr = $product->sale_price !== null
-            ? (float) (($product->inr_sale_price ?? null) ?: ($publicUsd * CurrencyHelper::USD_TO_INR))
-            : $baseInr;
+        $publicInr = $product->inr_sale_price !== null
+            ? (float) $product->inr_sale_price
+            : ($product->sale_price !== null ? $publicUsd * CurrencyHelper::USD_TO_INR : $baseInr);
 
         return $this->buildPriceData(
             $baseUsd,
@@ -97,15 +97,26 @@ class StudentPricingService
             ? (float) $plan->intro_student_inr_price
             : $plan->student_inr_price;
 
+        // New all-access subscribers prepay two months in USD, too.
+        $usdIntroEligible = $plan->slug === 'premium-all-access'
+            && $user
+            && ! $user->subscriptions()->where('is_trial', false)->exists();
+        $publicUsd = $usdIntroEligible
+            ? round($baseUsd * max(1, (int) ($plan->intro_months ?: 2)), 2)
+            : $baseUsd;
+
         $data = $this->buildPriceData(
             $baseUsd,
             $baseInr,
-            $baseUsd,
+            $publicUsd,
             $publicInr,
             $plan->student_price,
             $studentInr,
             $user
         );
+        $data['usd_intro_applied'] = (bool) $usdIntroEligible;
+        $data['coverage_months_usd'] = $usdIntroEligible ? max(1, (int) ($plan->intro_months ?: 2)) : 1;
+        $data['renewal_usd'] = $baseUsd;
 
         $data['intro_applied'] = (bool) $introEligible;
         $data['coverage_months'] = $introEligible ? max(1, (int) ($plan->intro_months ?: 1)) : 1;

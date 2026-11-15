@@ -47,6 +47,7 @@ class PaymentController extends Controller
         ]);
 
         $product = Product::findOrFail($request->product_id);
+        abort_unless($product->canBePurchased(), 422, 'This product is not available for purchase yet.');
 
         // Check if user already owns this product
         if ($user->hasMusicProductAccess($product->id)) {

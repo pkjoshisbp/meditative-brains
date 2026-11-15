@@ -70,8 +70,55 @@ use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
 Route::post('/marketing/event', [MarketingEventController::class, 'store'])->middleware('throttle:120,1')->name('marketing.event');
 Route::post('/marketing/consent', [MarketingEventController::class, 'consent'])->middleware('throttle:30,1')->name('marketing.consent');
 
+Route::post('/products/{product}/reviews', [\App\Http\Controllers\ProductReviewController::class, 'store'])->middleware(['auth','throttle:5,1'])->name('products.reviews.store');
+
+// Audiobook collections: draft metadata is browsable; purchase gates are enforced server-side.
+Route::get('/audiobooks', [\App\Http\Controllers\AudiobookCollectionController::class, 'index'])->name('audiobooks.index');
+Route::get('/audiobooks/collections/{slug}', [\App\Http\Controllers\AudiobookCollectionController::class, 'collection'])->name('audiobooks.collection');
+Route::get('/audiobooks/books/{key}', [\App\Http\Controllers\AudiobookCollectionController::class, 'book'])->name('audiobooks.book');
+
+// Focused landing page for the broader Mental Fitness collection campaign.
+Route::get('/discover-mental-fitness', function () {
+    $edition = session('user_currency') === 'INR' ? 'en-IN' : 'en-US';
+    $collections = \App\Models\ProductCategory::active()
+        ->where('is_audiobook_collection', true)
+        ->with(['products' => fn ($q) => $q->where('is_bundle', false)
+            ->where('edition_language', $edition)->orderBy('sort_order')])
+        ->ordered()->get();
+    return view('pages.discover-mental-fitness', compact('collections', 'edition'));
+})->name('mental-fitness.discover');
+
+// Dedicated 30-day free access campaign. Registration is handled by the existing secure form.
+Route::get('/start-free', function () {
+    return view('pages.start-free');
+})->name('mental-fitness.start-free');
+
 // Frontend Routes
 Route::get('/', Homepage::class)->name('home');
+Route::get('/practicing-happiness', function () {
+    $products = \App\Models\Product::whereIn('slug', [
+        'practicing-happiness-en-in-audio', 'practicing-happiness-en-in-ebook', 'practicing-happiness-en-in-bundle',
+        'practicing-happiness-en-us-audio', 'practicing-happiness-en-us-ebook', 'practicing-happiness-en-us-bundle',
+        'practicing-happiness-hi-audio', 'practicing-happiness-hi-ebook', 'practicing-happiness-hi-bundle',
+    ])->get()->keyBy('slug');
+
+    return view('pages.practicing-happiness', [
+        'products' => $products,
+        'membership' => \App\Models\SubscriptionPlan::findOrFail(3),
+    ]);
+})->name('practicing-happiness.landing');
+Route::get('/quick-buy', function () {
+    $collections = \App\Models\ProductCategory::where('is_active', true)
+        ->where('is_audiobook_collection', true)
+        ->with(['products' => fn($q) => $q->where('is_active', true)->with('bundleItems')->orderBy('sort_order')])
+        ->orderBy('sort_order')->get();
+    $tts = \App\Models\Product::with('category')->where('is_active', true)->whereNull('catalogue_key')
+        ->where('is_bundle', false)->where(function($q) {
+            $q->where('audio_type', 'tts')->orWhereHas('category',
+                fn($c) => $c->where('name','like','%TTS%')->orWhere('name','like','%Affirmation%'));
+        })->orderBy('sort_order')->limit(80)->get();
+    return view('pages.quick-buy', compact('collections','tts'));
+})->name('quick-buy');
 Route::get('/products', ProductCatalog::class)->name('products');
 Route::get('/products/{slug}', ProductDetail::class)->name('products.show');
 // Ebook assets are gated to admins. Book content is served to buyers/subscribers
@@ -134,7 +181,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         return view('admin.dashboard', compact('azureUsage'));
     })->name('dashboard');
 
+    Route::get('/product-reviews', [\App\Http\Controllers\ProductReviewController::class, 'index'])->name('product-reviews.index');
+    Route::post('/product-reviews/offline', [\App\Http\Controllers\ProductReviewController::class, 'storeOffline'])->name('product-reviews.offline');
+    Route::patch('/product-reviews/{review}', [\App\Http\Controllers\ProductReviewController::class, 'moderate'])->name('product-reviews.moderate');
     Route::get('/categories', CategoryManager::class)->name('categories');
+    Route::get('/audiobook-collections', CategoryManager::class)->name('audiobook-collections');
     Route::get('/products', ProductManager::class)->name('products');
     Route::get('/products-simple', ProductManagerSimple::class)->name('products.simple');
     Route::get('/test', TestComponent::class)->name('test');
@@ -190,6 +241,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/soundscape-presets/reorder', [DynamicSoundscapePresetController::class, 'reorder'])->name('soundscape-presets.reorder');
 
     // Store Management
+    Route::get('/homepage-banners', [\App\Http\Controllers\Admin\HomepageBannerController::class, 'index'])->name('homepage-banners');
+    Route::post('/homepage-banners', [\App\Http\Controllers\Admin\HomepageBannerController::class, 'store'])->name('homepage-banners.save');
+    Route::delete('/homepage-banners/{id}', [\App\Http\Controllers\Admin\HomepageBannerController::class, 'destroy'])->name('homepage-banners.delete');
+
     Route::get('/campaign-analytics', CampaignAnalytics::class)->name('campaign-analytics');
     Route::get('/content-updates', ContentAnnouncementManager::class)->name('content-updates');
     Route::get('/orders', OrderManager::class)->name('orders');
@@ -420,14 +475,33 @@ Route::post('/delete-account', function (Request $request) {
     return redirect()->route('legal.delete-account')->with('delete_account_success', true);
 })->name('legal.delete-account.send');
 Route::get('/contact', function () {
+    session(['contact_form_started_at' => time()]);
     return view('pages.contact');
 })->name('contact');
 Route::post('/contact', function (Request $request) {
+    $limiter = app(\Illuminate\Cache\RateLimiter::class);
+    $limitKey = 'contact-form:' . sha1($request->ip());
+    if ($limiter->tooManyAttempts($limitKey, 3)) {
+        abort(429, 'Too many contact requests. Please try again later.');
+    }
+    $startedAt = (int) session('contact_form_started_at', 0);
+    if (!$startedAt || time() - $startedAt < 4 || time() - $startedAt > 7200) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'message' => 'Please reload the contact page and try again.',
+        ]);
+    }
+    $message = (string) $request->input('message', '');
+    if (preg_match('~(?:telegra\.ph|telegram\.me|t\.me)/~i', $message) ||
+        preg_match_all('~(?:https?://|www\.)\S+~i', $message) > 1) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'message' => 'Please remove promotional links from your message.',
+        ]);
+    }
     $request->validate([
         'name' => 'required|string|max:100',
         'email' => 'required|email|max:150',
-        'subject' => 'required|string|max:150',
-        'message' => 'required|string|max:2000',
+        'subject' => 'required|in:Technical Support,Billing Enquiry,Product Question,Subscription,Other',
+        'message' => 'required|string|min:15|max:2000',
         'website' => 'max:0',
         'math_answer' => ['required', 'numeric', function ($attribute, $value, $fail) {
             if ((int) $value !== (int) session('contact_math_ans')) {
@@ -439,6 +513,8 @@ Route::post('/contact', function (Request $request) {
         'website.max' => 'Spam detected.',
         'math_answer.required' => 'Please answer the spam check question.',
     ]);
+    $limiter->hit($limitKey, 3600);
+    session()->forget(['contact_form_started_at', 'contact_math_ans']);
     Mail::raw(
         "Name: {$request->name}\nEmail: {$request->email}\nSubject: {$request->subject}\n\n{$request->message}",
         function ($m) use ($request) {
@@ -484,7 +560,9 @@ Route::get('/blog/{slug}', function ($slug) {
 
 // Cart
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::get('/cart/continue', [CartController::class, 'continueCheckout'])->name('cart.continue');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/add-multiple', [CartController::class, 'addMultiple'])->name('cart.add-multiple');
 Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
 Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::middleware(['auth'])->group(function () {

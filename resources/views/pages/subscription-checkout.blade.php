@@ -83,12 +83,12 @@
                         </div>
                     @endif
 
-                    @if($isIndia && $billingInterval === 'monthly' && ($pricing['intro_applied'] ?? false))
+                    @if($billingInterval === 'monthly' && (($isIndia && ($pricing['intro_applied'] ?? false)) || (!$isIndia && ($pricing['usd_intro_applied'] ?? false))))
                         <div class="small text-muted mb-1">
-                            Covers the first {{ $pricing['coverage_months'] ?? 2 }} months.
+                            Covers the first {{ $isIndia ? ($pricing['coverage_months'] ?? 2) : ($pricing['coverage_months_usd'] ?? 2) }} months.
                         </div>
                         <div class="small text-success fw-semibold mb-3">
-                            Then ₹{{ number_format($pricing['renewal_inr'] ?? 290, 0) }}/month on renewal.
+                            Then {{ $currencySymbol }}{{ $isIndia ? number_format($pricing['renewal_inr'] ?? 290, 0) : number_format($pricing['renewal_usd'] ?? 9.99, 2) }}/month on renewal.
                         </div>
                     @else
                         <div class="small text-muted mb-3">{{ $periodLabel }}</div>

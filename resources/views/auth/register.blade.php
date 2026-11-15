@@ -3,51 +3,52 @@
 @section('title', 'Create Account — Mental Fitness Store')
 
 @section('content')
-<div class="min-vh-100 d-flex align-items-stretch" style="background: linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">
+<link rel="stylesheet" href="{{ asset('css/mf-auth-20261114.css') }}?v=1">
+<div class="mf-auth min-vh-100 d-flex align-items-stretch" style="background: linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">
     <!-- Left panel - branding -->
-    <div class="d-none d-lg-flex col-lg-6 flex-column align-items-center justify-content-center p-5 text-white" style="background:linear-gradient(160deg,#312e81 0%,#4c1d95 40%,#1e3a5f 100%);">
+    <div class="mf-auth-brand d-none d-lg-flex col-lg-6 flex-column align-items-center justify-content-center p-5 text-white" style="background:linear-gradient(160deg,#312e81 0%,#4c1d95 40%,#1e3a5f 100%);">
         <div class="text-center">
-            <div class="mb-4" style="width:88px;height:88px;background:rgba(255,255,255,0.15);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto;backdrop-filter:blur(10px);">
+            <div class="mf-brand-emblem mb-4" style="width:88px;height:88px;background:rgba(255,255,255,0.15);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto;backdrop-filter:blur(10px);">
                 <i class="fas fa-brain fa-3x"></i>
             </div>
             <h1 class="display-5 fw-bold mb-3">Start Your Journey</h1>
-            <p class="lead opacity-75 mb-5">Join thousands who've transformed their mental wellness with our audio tools.</p>
+            <p class="lead opacity-75 mb-5">Begin with 30 days of free listening and online reading. Discover what helps you feel more confident, calm and fulfilled.</p>
 
             <div class="text-start">
                 <div class="d-flex align-items-start mb-4">
-                    <div class="me-3 flex-shrink-0" style="width:40px;height:40px;background:rgba(52,211,153,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <div class="me-3 flex-shrink-0" class="mf-brand-check" style="width:40px;height:40px;background:rgba(52,211,153,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-check text-success"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Free account, no credit card needed</h6>
-                        <small class="opacity-75">Start exploring with our free plan immediately</small>
+                        <small class="opacity-75">Your 30-day audio and online reading trial starts when you register.</small>
                     </div>
                 </div>
                 <div class="d-flex align-items-start mb-4">
-                    <div class="me-3 flex-shrink-0" style="width:40px;height:40px;background:rgba(96,165,250,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <div class="me-3 flex-shrink-0" class="mf-brand-check" style="width:40px;height:40px;background:rgba(96,165,250,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-check text-info"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Access premium mental wellness audio</h6>
-                        <small class="opacity-75">Affirmations, sleep music, binaural beats & more</small>
+                        <small class="opacity-75">Audiobooks, mindful listening and reflective reading</small>
                     </div>
                 </div>
                 <div class="d-flex align-items-start mb-4">
-                    <div class="me-3 flex-shrink-0" style="width:40px;height:40px;background:rgba(251,191,36,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <div class="me-3 flex-shrink-0" class="mf-brand-check" style="width:40px;height:40px;background:rgba(251,191,36,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-check text-warning"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Mobile app for Android & iOS</h6>
-                        <small class="opacity-75">Listen anywhere, even offline</small>
+                        <small class="opacity-75">Use the same account on the web and supported apps</small>
                     </div>
                 </div>
                 <div class="d-flex align-items-start">
-                    <div class="me-3 flex-shrink-0" style="width:40px;height:40px;background:rgba(167,139,250,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <div class="me-3 flex-shrink-0" class="mf-brand-check" style="width:40px;height:40px;background:rgba(167,139,250,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-check" style="color:#a78bfa"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Personalised mental wellness plan</h6>
-                        <small class="opacity-75">Curated tracks based on your goals</small>
+                        <small class="opacity-75">Discover content that supports your everyday well-being</small>
                     </div>
                 </div>
             </div>
@@ -55,9 +56,9 @@
     </div>
 
     <!-- Right panel - register form -->
-    <div class="col-12 col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5">
-        <div class="w-100" style="max-width:420px;">
-            <div class="text-center mb-5 d-lg-none">
+    <div class="mf-auth-form-column col-12 col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5">
+        <div class="mf-auth-form-card w-100" style="max-width:420px;">
+            <div class="mf-auth-mobile-brand text-center mb-5 d-lg-none">
                 <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
                     <div style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0891b2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-brain text-white"></i>
@@ -66,8 +67,9 @@
                 </a>
             </div>
 
+            <a class="mf-auth-back" href="{{ request('from') === 'start-free' ? route('mental-fitness.start-free') : route('home') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ request('from') === 'start-free' ? 'Back to 30-day free offer' : 'Back to Home' }}</a>
             <h2 class="fw-bold text-white mb-1">Create your account</h2>
-            <p style="color:#94a3b8;" class="mb-4">Free forever — upgrade anytime</p>
+            <p style="color:#94a3b8;" class="mb-4">30 days of full audio access — free. No credit card or automatic renewal.</p>
 
             @if ($errors->any())
                 <div class="alert alert-danger">
@@ -170,7 +172,7 @@
                 </p>
                 <p class="text-center mt-3 mb-0" style="color:#94a3b8;">
                     Already have an account?
-                    <a href="{{ route('login') }}" class="text-info fw-semibold text-decoration-none">Sign in</a>
+                    <a href="{{ route('login') }}{{ request('from') === 'start-free' ? '?from=start-free' : '' }}" class="text-info fw-semibold text-decoration-none">Sign in</a>
                 </p>
             </form>
         </div>

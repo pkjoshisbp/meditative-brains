@@ -24,7 +24,7 @@
             </ul>
             <h3>1.2 Information Collected Automatically</h3>
             <ul>
-                <li>IP address (used to determine your country for pricing and payment gateway selection)</li>
+                <li>IP address (used to estimate country, state and city for pricing, payment routing and aggregated campaign reporting; city/state estimates may be inaccurate, especially on mobile networks or VPNs)</li>
                 <li>Browser type and device information</li>
                 <li>Pages visited and time spent on the Site</li>
                 <li>Purchase and subscription history</li>
@@ -34,14 +34,14 @@
             <ul>
                 <li>To create and manage your account</li>
                 <li>To process payments and deliver purchased products</li>
-                <li>To determine your location for correct currency display (INR/USD) and payment routing</li>
+                <li>To estimate your country, state and city for correct currency display (INR/USD), payment routing and aggregated visitor-location reports. We do not request GPS coordinates or precise addresses for these reports.</li>
                 <li>To send order confirmations and important account notifications</li>
                 <li>To improve our products and services</li>
                 <li>To comply with legal obligations</li>
             </ul>
 
             <h2>3. Cookies</h2>
-            <p>We use session cookies to maintain your login session, remember your currency preference (INR/USD), and improve your browsing experience. We do not use third-party advertising cookies.</p>
+            <p>We use essential session cookies to maintain your login session and remember your currency preference (INR/USD). With your optional consent, we also enable Google Analytics and Meta Pixel for website measurement and advertising campaign reporting. You can accept or reject optional analytics through the cookie notice and change your choice later through Cookie Settings. Approximate IP-based location may be processed by a geolocation service to determine region and city; the marketing dashboard stores only the estimated location, not a GPS coordinate.</p>
 
             <h2>4. Payment Processing</h2>
             <p>Payments are processed by:</p>

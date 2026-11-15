@@ -72,6 +72,7 @@ class AudiobookChapterChunkService
                 'hash' => $hash,
                 'trailing_silence_ms' => $trailingSilenceMs,
                 'audio_trailing_silence_ms' => $audioTrailingSilenceMs,
+                'audio_settings_fingerprint' => $matched['audio_settings_fingerprint'] ?? null,
                 'audio_path' => $audioPath,
                 'status' => ($audioPath || $isSilenceOnly) ? 'done' : 'pending',
             ];
@@ -117,6 +118,16 @@ class AudiobookChapterChunkService
         $sync = $this->synchroniseChapter($chapter, false);
         $manifest = $sync['manifest'];
         $forceChunkNumbers = array_map('intval', $forceChunkNumbers);
+        $elevenSettingsHash = ($voiceOptions['engine'] ?? '') === 'elevenlabs'
+            ? sha1(implode('|', [
+                $voiceOptions['speaker'] ?? '', $voiceOptions['model'] ?? '',
+                $voiceOptions['stability'] ?? '', $voiceOptions['similarity'] ?? '',
+                $voiceOptions['prosodyRate'] ?? '',
+            ]))
+            : null;
+        $settingsChanged = $elevenSettingsHash !== null && collect($manifest)->contains(
+            fn ($entry) => ($entry['audio_settings_fingerprint'] ?? '') !== $elevenSettingsHash
+        );
 
         if ($manifest === []) {
             throw new \RuntimeException('No section content available for this chapter.');
@@ -125,6 +136,7 @@ class AudiobookChapterChunkService
         if (
             $forceChunkNumbers === []
             && !$sync['chapterDirty']
+            && !$settingsChanged
             && $chapter->status === 'done'
             && $chapter->audio_path
             && Storage::disk('local')->exists($chapter->audio_path)
@@ -144,17 +156,43 @@ class AudiobookChapterChunkService
         $inputPaths = [];
         $chunkCategory = $this->chunkCategory($book, $chapter);
 
+        // Fetch Azure sections in small parallel HTTP batches. File conversion and
+        // chapter concatenation remain ordered, and unchanged chunks remain cached.
+        $azureParallel = [];
+        if (($voiceOptions['engine'] ?? $book->engine ?? '') === 'azure') {
+            $azureItems = [];
+            foreach ($manifest as $index => $entry) {
+                $chunkNumber = $index + 1;
+                $force = in_array($chunkNumber, $forceChunkNumbers, true);
+                $silent = trim((string) ($entry['speech_text'] ?? '')) === ''
+                    && (int) ($entry['trailing_silence_ms'] ?? 0) > 0;
+                $needs = $force || empty($entry['audio_path']) || ($entry['status'] ?? 'pending') !== 'done';
+                if ($needs && !$silent) {
+                    $azureItems[$index] = [
+                        'text' => $entry['speech_text'],
+                        'forceRegenerate' => $force,
+                    ];
+                }
+            }
+            if ($azureItems !== []) {
+                $azureParallel = $this->tts->generateAzureParallel($azureItems, array_merge($voiceOptions, [
+                    'storageType' => 'audiobook', 'category' => $chunkCategory,
+                ]), 3);
+            }
+        }
+
         foreach ($manifest as $index => $entry) {
             $chunkNumber = $index + 1;
             $forceRegenerate = in_array($chunkNumber, $forceChunkNumbers, true);
             $isSilenceOnly = trim((string) ($entry['speech_text'] ?? '')) === ''
                 && (int) ($entry['trailing_silence_ms'] ?? 0) > 0;
             $needsGeneration = $forceRegenerate
+                || ($elevenSettingsHash !== null && ($entry['audio_settings_fingerprint'] ?? '') !== $elevenSettingsHash)
                 || empty($entry['audio_path'])
                 || ($entry['status'] ?? 'pending') !== 'done';
 
             if ($needsGeneration && !$isSilenceOnly) {
-                $result = $this->tts->generateForMessage($entry['speech_text'], array_merge($voiceOptions, [
+                $result = $azureParallel[$index] ?? $this->tts->generateForMessage($entry['speech_text'], array_merge($voiceOptions, [
                     'storageType' => 'audiobook',
                     'category' => $chunkCategory,
                     'forceRegenerate' => $forceRegenerate,
@@ -162,6 +200,7 @@ class AudiobookChapterChunkService
 
                 $entry['audio_path'] = $result['relativePath'];
                 $entry['audio_trailing_silence_ms'] = 0;
+                $entry['audio_settings_fingerprint'] = $elevenSettingsHash;
                 $entry['status'] = 'done';
                 $generatedChunkNumbers[] = $chunkNumber;
             }
@@ -204,6 +243,18 @@ class AudiobookChapterChunkService
         $chapter->status = 'done';
         $chapter->save();
 
+        // Timing is derived after successful audio compilation and chapter save.
+        // A failure here must not break a valid audiobook or replace its old timeline.
+        try {
+            if (!app(AudiobookSpeechTimelineService::class)->generate($chapter, $manifest)) {
+                \Illuminate\Support\Facades\Log::warning('Audiobook timeline unavailable', ['chapter_id' => $chapter->id]);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Audiobook timeline failed', [
+                'chapter_id' => $chapter->id, 'error' => $e->getMessage(),
+            ]);
+        }
+
         return [
             'audio_url' => $signedUrl,
             'generatedChunkNumbers' => $generatedChunkNumbers,
@@ -219,6 +270,20 @@ class AudiobookChapterChunkService
         ), fn (string $segment) => $segment !== ''));
 
         return implode("\n\n", $segments);
+    }
+
+    /** Estimated Unicode characters in the actual ElevenLabs speech requests (excluding local pauses). */
+    public function estimateElevenLabsCharacters(string $content): int
+    {
+        $total = 0;
+        $eleven = app(ElevenLabsTtsService::class);
+        foreach ($this->splitIntoChunks($content) as $chunk) {
+            $speech = $this->splitTrailingSilence($chunk['text'])['speechText'];
+            if ($speech !== '') {
+                $total += mb_strlen($eleven->prepareText($speech), 'UTF-8');
+            }
+        }
+        return $total;
     }
 
     public function usesSsml(TtsAudiobookChapter $chapter): bool
@@ -316,6 +381,9 @@ class AudiobookChapterChunkService
             $voiceOptions['speakerPersonality'] ?? '',
             $voiceOptions['expressionStyle'] ?? '',
             $voiceOptions['prosodyRate'] ?? '',
+            $voiceOptions['model'] ?? '',
+            $voiceOptions['stability'] ?? '',
+            $voiceOptions['similarity'] ?? '',
             $voiceOptions['prosodyPitch'] ?? '',
             $voiceOptions['prosodyVolume'] ?? '',
         ])), 0, 8);
@@ -373,6 +441,7 @@ class AudiobookChapterChunkService
                 'hash' => $this->chunkHash($speechText),
                 'trailing_silence_ms' => $trailingSilenceMs,
                 'audio_trailing_silence_ms' => $audioTrailingSilenceMs,
+                'audio_settings_fingerprint' => $entry['audio_settings_fingerprint'] ?? null,
                 'audio_path' => $audioPath,
                 'status' => $status,
             ];

@@ -10,6 +10,14 @@
         </div>
     @endif
 
+    @if($collections->isNotEmpty())
+    <section class="mb-4" aria-label="Audiobook collections">
+     <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 fw-bold mb-0">Audiobook collections</h2><a href="{{ route('audiobooks.index') }}">Explore all →</a></div>
+     <div class="row g-3">@foreach($collections as $collection)
+      <div class="col-sm-6 col-xl-3"><a class="d-block h-100 border rounded-3 p-3 text-decoration-none text-dark" style="background:#f0f5ef" href="{{ route('audiobooks.collection',$collection->slug) }}"><strong>{{ $collection->name }}</strong><span class="d-block small mt-2">{{ $collection->tagline }}</span><span class="d-block small mt-3">5 titles · Explore collection →</span></a></div>
+     @endforeach</div>
+    </section>
+    @endif
     <div class="row">
         <!-- Filters Sidebar -->
         <div class="col-lg-3 mb-4">
@@ -158,11 +166,12 @@
                                             $isIndia = session('user_currency') === 'INR';
                                             $pricing = $product->getStudentPriceData(auth()->user());
                                             $hasDiscount = $pricing['student_applied'] || $product->hasDiscount();
+                                            $hasInrDiscount = $pricing['final_inr'] < $pricing['base_inr'];
                                             $priceInr = $pricing['base_inr'];
                                             $salePriceInr = $pricing['final_inr'];
                                         @endphp
                                         @if($isIndia)
-                                            @if($hasDiscount)
+                                            @if($hasInrDiscount)
                                                 <span class="h6 text-primary">&#8377;{{ number_format($salePriceInr, 0) }}</span>
                                                 <span class="text-muted text-decoration-line-through ms-1">&#8377;{{ number_format($priceInr, 0) }}</span>
                                             @else

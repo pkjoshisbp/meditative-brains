@@ -1,0 +1,15 @@
+/* Flat Mental Fitness UI. The intentionally non-matching ID in :not()
+   gives this rule enough specificity to override Bootstrap's !important
+   shadow utilities, including on hover and focus. */
+html body *:not(#mf-no-shadow-override),
+html body *:not(#mf-no-shadow-override)::before,
+html body *:not(#mf-no-shadow-override)::after {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    text-shadow: none !important;
+}
+/* Removing shadow focus rings must not remove keyboard accessibility. */
+html body :is(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid #2563eb !important;
+    outline-offset: 2px;
+}

@@ -636,6 +636,12 @@ class TtsWebSocketServer implements MessageComponentInterface
 
     private function handleAttentionGuideAudio(ConnectionInterface $conn, array $payload): void
     {
+        $user = ($this->clients[$conn] ?? [])['user'] ?? null;
+        if (! $user || ! $user->hasActiveSubscription()) {
+            $this->sendError($conn, 'Active subscription required for Attention Guide audio.');
+            return;
+        }
+
         $text     = $payload['text']     ?? '';
         $language = $this->tts->normaliseLanguageCode($payload['language'] ?? 'en-US');
         $speaker  = $payload['speaker']  ?? 'en-US-AriaNeural';
@@ -778,8 +784,29 @@ class TtsWebSocketServer implements MessageComponentInterface
         $book['speaker_display_name'] = $displaySpeaker;
         $book['speaker'] = $displaySpeaker;
 
+        // Enrich the actual websocket catalogue response used by Flutter.
+        // Store products supply the collection and edition relationship.
+        $linkedProduct = Product::with('category')
+            ->where('linked_audiobook_id', $book['id'] ?? 0)
+            ->whereHas('category', fn ($q) => $q->where('is_audiobook_collection', true))
+            ->orderBy('id')->first();
+        $book['collection'] = $linkedProduct && $linkedProduct->category ? [
+            'id' => $linkedProduct->category->id,
+            'name' => $linkedProduct->category->name,
+            'slug' => $linkedProduct->category->slug,
+            'edition' => $linkedProduct->edition_language ?: ($book['language'] ?? ''),
+            'title_key' => $linkedProduct->catalogue_key ?: 'audiobook-'.($book['id'] ?? 0),
+        ] : null;
+
         if (empty($book['chapters'])) return $book;
         $book['chapters'] = array_map(function (array $ch) {
+            // Cached timing from the original generated speech segments.
+            $timelineFile = storage_path('app/audiobook-speech-timelines/'.(int) ($ch['id'] ?? 0).'.json');
+            if (is_file($timelineFile)) {
+                $timeline = json_decode(file_get_contents($timelineFile), true);
+                $ch['speech_timeline'] = $timeline['segments'] ?? [];
+            }
+
             $existingPath = is_string($ch['audio_path'] ?? null)
                 ? trim((string) $ch['audio_path'])
                 : '';

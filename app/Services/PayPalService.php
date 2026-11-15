@@ -57,6 +57,8 @@ class PayPalService
      */
     public function createProductOrder(User $user, Product $product, array $options = [])
     {
+        abort_unless($product->canBePurchased(), 422, 'This product is not available for purchase yet.');
+        $bundleSnapshot = app(ProductBundleService::class)->snapshot($product);
         $price = $this->studentPricing->forRegularProduct($product, $user)['final_usd'];
         $affiliateData = $this->affiliateService->attributionData($price, $user);
         
@@ -113,7 +115,7 @@ class PayPalService
                             'quantity' => 1,
                             'price' => $price,
                             'total' => $price
-                        ]
+                        ] + $bundleSnapshot
                     ]
                 ]);
 
@@ -287,14 +289,17 @@ class PayPalService
      */
     public function processProductPurchase($paypalOrderId, User $user, Product $product)
     {
+        // Bind fulfillment to the authenticated purchaser and saved order item before capture.
+        $order = Order::where('payment_transaction_id', $paypalOrderId)->where('user_id', $user->id)->first();
+        $item = collect($order?->order_items ?? [])->first(fn($i)=>(int)($i['product_id']??0)===(int)$product->id);
+        if (! $order || ! $item) return ['success'=>false,'error'=>'The product does not match this order.'];
+        if ($order->status === 'completed') return ['success'=>true,'order'=>$order,'access_granted'=>true];
         $captureResult = $this->captureOrder($paypalOrderId);
-        
-        if (!$captureResult['success']) {
-            return $captureResult;
+        if (! $captureResult['success']) return $captureResult;
+        if (round((float)$captureResult['amount'],2) !== round((float)$order->total_amount,2)) {
+            return ['success'=>false,'error'=>'Payment amount does not match the order.'];
         }
-
-        // Update order status
-        $order = Order::where('payment_transaction_id', $paypalOrderId)->first();
+        // Membership remains the server-side snapshot stored when the order was created.
         if ($order) {
             $order->update([
                 'status' => 'completed',
@@ -350,9 +355,10 @@ class PayPalService
 
         // Calculate subscription dates
         $startsAt = now();
-        $endsAt = $billingInterval === 'yearly' 
+        $pricing = $this->studentPricing->forSubscriptionPlan($plan, $user, $billingInterval);
+        $endsAt = $billingInterval === 'yearly'
             ? $startsAt->copy()->addYear()
-            : $startsAt->copy()->addMonth();
+            : $startsAt->copy()->addMonths((int) ($pricing['coverage_months_usd'] ?? 1));
 
         $price = $this->studentPricing->forSubscriptionPlan($plan, $user, $billingInterval)['final_usd'];
         if ($promoCode) {

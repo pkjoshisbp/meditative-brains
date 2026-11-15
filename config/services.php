@@ -44,6 +44,11 @@ return [
         'currency' => env('AZURE_TTS_CURRENCY', 'USD'),
     ],
 
+    'elevenlabs' => [
+        'api_key' => env('ELEVENLABS_API_KEY', ''),
+        'default_model' => env('ELEVENLABS_MODEL', 'eleven_multilingual_v2'),
+    ],
+
     'vastai_xtts' => [
         'url'    => env('VASTAI_XTTS_URL', ''),
         'secret' => env('VASTAI_XTTS_SECRET', ''),

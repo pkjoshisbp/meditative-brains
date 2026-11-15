@@ -142,16 +142,28 @@ class AudioSecurityService
      */
     private function truncateAudioContent($audioContent, $lengthSeconds)
     {
-        // This is a simplified approach - in production, use FFmpeg
-        // For now, we'll calculate approximate bytes based on typical MP3 bitrates
-        $approximateBytesPerSecond = 16000; // Rough estimate for 128kbps MP3
-        $maxBytes = $lengthSeconds * $approximateBytesPerSecond;
-        
-        if (strlen($audioContent) > $maxBytes) {
-            return substr($audioContent, 0, $maxBytes);
+        // Trim by actual playback time, not MP3 byte count. Bitrates vary considerably.
+        $input = tempnam(sys_get_temp_dir(), 'mf_audio_in_');
+        $output = tempnam(sys_get_temp_dir(), 'mf_audio_out_');
+        if ($input === false || $output === false) {
+            throw new \RuntimeException('Could not create preview temporary files.');
         }
-        
-        return $audioContent;
+        try {
+            file_put_contents($input, $audioContent);
+            $command = '/usr/bin/ffmpeg -nostdin -hide_banner -loglevel error -y'
+                . ' -i ' . escapeshellarg($input)
+                . ' -t ' . (int) $lengthSeconds
+                . ' -vn -codec:a libmp3lame -b:a 96k -f mp3 '
+                . escapeshellarg($output) . ' 2>&1';
+            exec($command, $messages, $exitCode);
+            if ($exitCode !== 0 || !is_file($output) || filesize($output) < 1000) {
+                throw new \RuntimeException('FFmpeg could not create a valid audio preview: ' . implode(' ', $messages));
+            }
+            return file_get_contents($output);
+        } finally {
+            @unlink($input);
+            @unlink($output);
+        }
     }
 
     /**

@@ -24,6 +24,7 @@ class Product extends Model implements HasMedia
         'slug',
         'description',
         'short_description',
+        'purchase_panel_description',
         'price',
         'sale_price',
         'inr_price',
@@ -55,10 +56,13 @@ class Product extends Model implements HasMedia
         'downloads',
         'average_rating',
         'total_reviews',
-        'category_id'
+        'category_id', 'is_bundle', 'is_purchasable', 'editorial_ready', 'catalogue_key', 'display_title', 'edition_language'
     ];
 
     protected $casts = [
+        'is_bundle' => 'boolean',
+        'is_purchasable' => 'boolean',
+        'editorial_ready' => 'boolean',
         'audio_features' => 'array',
         'linked_audiobook_id' => 'integer',
         'related_audio_product_id' => 'integer',
@@ -77,7 +81,74 @@ class Product extends Model implements HasMedia
     {
         return SlugOptions::create()
             ->generateSlugsFrom('name')
-            ->saveSlugsTo('slug');
+            ->saveSlugsTo('slug')
+            ->doNotGenerateSlugsOnUpdate();
+    }
+
+
+    public function bundleItems()
+    {
+        return $this->belongsToMany(self::class, 'product_bundle_items', 'bundle_product_id', 'included_product_id')
+            ->withPivot('position')->orderBy('product_bundle_items.position');
+    }
+
+    public function containingBundles()
+    {
+        return $this->belongsToMany(self::class, 'product_bundle_items', 'included_product_id', 'bundle_product_id');
+    }
+
+    public function editionLabel(): string
+    {
+        return $this->edition_language === 'en-US' ? 'English (US)' : 'English (India)';
+    }
+
+    public function canBePurchased(): bool
+    {
+        return $this->purchaseBlockers() === [];
+    }
+
+    /** Shared by storefront, cart, API payments, and the admin release checklist. */
+    public function purchaseBlockers(bool $includeSwitches = true): array
+    {
+        $issues = [];
+        if ($includeSwitches && ! $this->is_active) $issues[] = 'Product is not active.';
+        if ($includeSwitches && ! $this->is_purchasable) $issues[] = 'Purchasing is disabled.';
+        if ($issues) return $issues;
+        // Existing music and Practicing Happiness products keep their current release rules.
+        if (! $this->catalogue_key && ! $this->is_bundle) return [];
+        if ((float) $this->price <= 0 || (float) $this->inr_price <= 0
+            || ($this->sale_price !== null && (float) $this->sale_price <= 0)
+            || ($this->inr_sale_price !== null && (float) $this->inr_sale_price <= 0)) {
+            $issues[] = 'Set positive USD and INR prices before release.';
+        }
+        if (! $this->category?->is_active) $issues[] = 'Collection is hidden.';
+        if ($this->is_bundle) {
+            $items = $this->bundleItems()->get();
+            try {
+                app(\App\Services\ProductBundleService::class)->validateComposition($this, $items->modelKeys());
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                $issues[] = 'Bundle membership is incomplete or invalid.';
+            }
+            foreach ($items as $item) {
+                if ($item->is_bundle || ! $item->canBePurchased()) {
+                    $issues[] = 'Every included audiobook must be ready for purchase.';
+                    break;
+                }
+            }
+            return array_values(array_unique($issues));
+        }
+        if (! $this->editorial_ready) $issues[] = 'Final editorial approval is pending.';
+        $book = $this->linkedAudiobook;
+        if (! $book || $book->language !== $this->edition_language) {
+            $issues[] = 'Link the matching narration edition.';
+        } else {
+            $chapters = $book->chapters;
+            if ($chapters->count() !== 8 || $chapters->contains(fn ($c) =>
+                $c->status !== 'done' || ! $c->audio_path || ! Storage::disk('local')->exists($c->audio_path))) {
+                $issues[] = 'All eight chapter recordings must be ready.';
+            }
+        }
+        return $issues;
     }
 
     public function category()
@@ -150,7 +221,25 @@ class Product extends Model implements HasMedia
             return null;
         }
 
-        return $audiobook->resolvePreviewUrl() ?: null;
+        // Serve a separately encrypted 150-second sample whenever available.
+        // Never expose the complete chapter's signed URL to non-buyers.
+        if ($audiobook->preview_audio_path && Storage::disk('local')->exists($audiobook->preview_audio_path)) {
+            return app(AudioSecurityService::class)->generateSignedUrl(
+                $audiobook->preview_audio_path,
+                null,
+                15
+            );
+        }
+
+        $chapter = $audiobook->resolvePreviewChapter();
+        if ($chapter && $chapter->audio_path && Storage::disk('local')->exists($chapter->audio_path)) {
+            return app(AudioSecurityService::class)->generateSignedUrl(
+                $chapter->audio_path,
+                min(180, max(120, (int) ($this->preview_duration ?: 150)))
+            );
+        }
+
+        return null;
     }
 
     public function isPdfOnlyBook(): bool
@@ -205,10 +294,12 @@ class Product extends Model implements HasMedia
 
     public function scopeSearch($query, $search)
     {
-        return $query->whereFullText(['name', 'description', 'tags'], $search)
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('tags', 'like', "%{$search}%");
+        return $query->where(function ($q) use ($search) {
+            $q->whereFullText(['name', 'description', 'tags'], $search)
+                ->orWhere('name', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%")
+                ->orWhere('tags', 'like', "%{$search}%");
+        });
     }
 
     public function registerMediaCollections(): void
@@ -292,10 +383,7 @@ class Product extends Model implements HasMedia
         }
 
         // Check individual purchase
-        return $user->orders()
-            ->where('status', 'completed')
-            ->whereJsonContains('order_items', ['product_id' => $this->id])
-            ->exists();
+        return $user->hasMusicProductAccess($this->id);
     }
 
     /**

@@ -1,0 +1,57 @@
+/* Mental Fitness public storefront palette – 2026-11-14.
+   Shared visual colors only; all customer flows and admin styles remain unchanged. */
+:root{
+  --mf-ink:#143b2a;--mf-muted:#53695c;--mf-green:#145439;
+  --mf-orange:#e98611;--mf-cream:#fffaf0;--mf-sage:#eaf3e9;
+  --bs-primary:#145439;--bs-primary-rgb:20,84,57;
+  --bs-success:#32745a;--bs-success-rgb:50,116,90;
+  --bs-body-color:#143b2a;--bs-link-color:#145439;--bs-link-hover-color:#d67a0a;
+}
+html body.mf-storefront{background:#fbfcf8;color:var(--mf-ink)}
+body.mf-storefront .storefront-navbar{
+  background:#fff!important;border-bottom:1px solid #e1ebe2!important;
+}
+body.mf-storefront .storefront-navbar .navbar-brand,
+body.mf-storefront .storefront-navbar .nav-link,
+body.mf-storefront .storefront-navbar .dropdown-toggle{color:#143b2a!important}
+body.mf-storefront .storefront-navbar .nav-link:hover,
+body.mf-storefront .storefront-navbar .nav-link.active{color:#d67a0a!important}
+body.mf-storefront .storefront-navbar .navbar-brand .fw-bold span{color:#145439!important}
+body.mf-storefront .storefront-navbar .navbar-brand small{color:#607365!important}
+body.mf-storefront .storefront-navbar .navbar-brand .logo-container>div{background:#145439!important;border-radius:10px!important}
+body.mf-storefront .storefront-navbar .navbar-toggler{border:1px solid #c5d8c9}
+body.mf-storefront .storefront-navbar .navbar-toggler-icon{
+  background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23143b2a' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+body.mf-storefront .storefront-navbar .dropdown-menu{background:#fffdf8;border:1px solid #dfe9df}
+body.mf-storefront .storefront-navbar .dropdown-item{color:#143b2a}
+body.mf-storefront .storefront-navbar .dropdown-item:hover{background:#eaf3e9;color:#145439}
+body.mf-storefront a:not(.btn):not(.mff-button){--bs-link-color:#145439}
+body.mf-storefront .btn-primary,
+body.mf-storefront .btn-success,
+body.mf-storefront a.btn-primary,
+body.mf-storefront button.btn-primary{
+  background-color:#e98611!important;border-color:#e98611!important;color:#fff!important;
+}
+body.mf-storefront .btn-primary:hover,
+body.mf-storefront .btn-success:hover{background-color:#cb6f07!important;border-color:#cb6f07!important;color:#fff!important}
+body.mf-storefront .btn-outline-primary{color:#145439!important;border-color:#145439!important}
+body.mf-storefront .btn-outline-primary:hover{background:#145439!important;color:white!important}
+body.mf-storefront .text-primary{color:#145439!important}
+body.mf-storefront .bg-primary{background-color:#145439!important}
+body.mf-storefront .border-primary{border-color:#145439!important}
+body.mf-storefront .badge.bg-primary{background-color:#145439!important}
+body.mf-storefront input:focus,body.mf-storefront select:focus,body.mf-storefront textarea:focus{border-color:#8ab99c}
+body.mf-storefront :is(h1,h2,h3,h4,h5,h6){letter-spacing:-.02em}
+body.mf-storefront footer.bg-dark{
+  background:#103d2b!important;color:#e6f1e8!important;
+  border-top:3px solid #e98611;
+}
+body.mf-storefront footer.bg-dark .footer-link{color:#e6f1e8!important}
+body.mf-storefront footer.bg-dark .footer-link:hover{color:#ffc477!important}
+body.mf-storefront footer.bg-dark .text-muted{color:#c3d4c7!important}
+body.mf-storefront footer.bg-dark .logo-container>div{background:#145439!important}
+body.mf-storefront:has(.mff) footer{margin-top:0!important}
+/* The campaign's softer editorial surfaces intentionally override the older square-corner rule. */
+body.mf-storefront .mff :is(.mff-offer,.mff-tile,.mff-step,.mff-button){border-radius:15px!important}
+body.mf-storefront .mff .mff-button{border-radius:10px!important}

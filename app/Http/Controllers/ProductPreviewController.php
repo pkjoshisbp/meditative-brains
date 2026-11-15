@@ -24,7 +24,9 @@ class ProductPreviewController extends Controller
             'product_id' => 'required|exists:products,id'
         ]);
 
-        $product = Product::with(['linkedAudiobook.chapters'])->findOrFail($request->product_id);
+        $product = Product::with(['linkedAudiobook.chapters'])
+            ->where('is_active', true)
+            ->findOrFail($request->product_id);
 
         $previewUrl = $product->resolvePreviewUrl();
         if (!$previewUrl) {

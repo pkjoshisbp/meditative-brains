@@ -31,3 +31,5 @@ Broadcast::channel('remote-player.device.{userId}.{deviceUuid}', function ($user
         ->where('device_uuid', $deviceUuid)
         ->exists();
 });
+
+Broadcast::channel('admin.campaign-analytics', fn ($user) => $user->isAdmin());

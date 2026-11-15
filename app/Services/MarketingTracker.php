@@ -38,9 +38,10 @@ class MarketingTracker
         $visit = $this->currentVisit($user);
         $identity = $sourceType && $sourceId ? [
             'event_name' => $name, 'source_type' => $sourceType, 'source_id' => $sourceId,
-        ] : ['event_id' => $eventId ?: (string) Str::uuid()];
+        ] : ['event_id' => $eventId ?: (string) Str::uuid(), 'event_name' => $name];
 
         $event = MarketingEvent::firstOrCreate($identity, [
+            'event_name' => $name,
             'visit_id' => optional($visit)->id,
             'user_id' => optional($user)->getAuthIdentifier(),
             'event_id' => $eventId ?: (string) Str::uuid(),
@@ -50,7 +51,7 @@ class MarketingTracker
             'properties' => $properties,
         ]);
 
-        if ($event->wasRecentlyCreated && optional($visit)->consent_status === 'accepted') {
+        if ($event->wasRecentlyCreated && optional($visit)->consent_status === 'accepted' && !in_array($name, ['EngagedVisit','ScrollDepth','PageExit','ActiveTime','BrowserReady','PageDomReady','PageLoadComplete','PageLoadDelayed8s','PageVisible5s','VideoLanguageSelect','VideoPreviewOpen','VideoPreviewClose','FreeTrialCtaClick','VideoPreviewPlay','VideoPreviewQuarter','VideoPreviewHalf','VideoPreviewThreeQuarter','VideoPreviewComplete','SampleRead', 'WelcomeAudioPlay', 'WelcomeAudioQuarter', 'WelcomeAudioHalf', 'WelcomeAudioThreeQuarter', 'WelcomeAudioComplete', 'WelcomePopupShown', 'WelcomePopupClosed', 'WelcomePopupPlayClick', 'WelcomePopupCTA', 'WelcomePopupExitOpen'], true)) {
             $this->sendToMeta($event, $visit, $user);
         }
 

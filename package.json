@@ -14,6 +14,7 @@
         "vite": "^5.0.0"
     },
     "dependencies": {
-        "@laravel/passkeys": "^0.2.0"
+        "@laravel/passkeys": "^0.2.0",
+        "pusher-js": "^8.6.0"
     }
 }

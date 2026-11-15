@@ -19,9 +19,17 @@ class ProductManager extends AdminComponent
     protected string $pageTitle = 'Product Manager';
     protected string $pageHeader = 'Product Manager';
 
+    public $is_bundle = false;
+    public $is_purchasable = true;
+    public $editorial_ready = false;
+    public $catalogue_key = '';
+    public $display_title = '';
+    public $edition_language = '';
+    public $bundle_item_ids = [];
     public $name = '';
     public $description = '';
     public $short_description = '';
+    public $purchase_panel_description = '';
     public $price = '';
     public $sale_price = '';
     public $inr_price = '';
@@ -80,9 +88,18 @@ class ProductManager extends AdminComponent
     public function rules()
     {
         return [
+            'is_bundle' => 'boolean',
+            'is_purchasable' => 'boolean',
+            'editorial_ready' => 'boolean',
+            'catalogue_key' => ['nullable','string','max:200','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', \Illuminate\Validation\Rule::unique('products','catalogue_key')->where('edition_language',$this->edition_language)->ignore($this->editingProduct)],
+            'display_title' => 'nullable|string|max:255',
+            'edition_language' => 'nullable|in:en-IN,en-US',
+            'bundle_item_ids' => 'array',
+            'bundle_item_ids.*' => 'integer|distinct|exists:products,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'short_description' => 'nullable|string|max:500',
+            'purchase_panel_description' => 'nullable|string|max:1000',
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0',
             'inr_price' => 'nullable|numeric|min:0',
@@ -114,6 +131,8 @@ class ProductManager extends AdminComponent
     public function mount()
     {
         $this->resetForm();
+        $this->filterCategory = request()->integer('collection') ?: '';
+        if (request()->integer('edit')) $this->edit(request()->integer('edit'));
     }
 
     public function updatingSearch()
@@ -128,9 +147,17 @@ class ProductManager extends AdminComponent
 
     public function resetForm()
     {
+        $this->is_bundle = false;
+        $this->is_purchasable = true;
+        $this->editorial_ready = false;
+        $this->catalogue_key = '';
+        $this->display_title = '';
+        $this->edition_language = '';
+        $this->bundle_item_ids = [];
         $this->name = '';
         $this->description = '';
         $this->short_description = '';
+        $this->purchase_panel_description = '';
         $this->price = '';
         $this->sale_price = '';
         $this->inr_price = '';
@@ -192,9 +219,17 @@ class ProductManager extends AdminComponent
     {
         $product = Product::with('category')->findOrFail($productId);
         $this->editingProduct = $product->id;
+        $this->is_bundle = $product->is_bundle;
+        $this->is_purchasable = $product->is_purchasable;
+        $this->editorial_ready = $product->editorial_ready;
+        $this->catalogue_key = $product->catalogue_key ?? '';
+        $this->display_title = $product->display_title ?? '';
+        $this->edition_language = $product->edition_language ?? '';
+        $this->bundle_item_ids = $product->bundleItems->modelKeys();
         $this->name = $product->name;
         $this->description = $product->description;
         $this->short_description = $product->short_description;
+        $this->purchase_panel_description = $product->purchase_panel_description ?? '';
         $this->price = $product->price;
         $this->sale_price = $product->sale_price;
         $this->inr_price = $product->inr_price;
@@ -240,9 +275,13 @@ class ProductManager extends AdminComponent
         }
 
         $data = [
+            'is_bundle' => $this->is_bundle, 'is_purchasable' => $this->is_purchasable,
+            'editorial_ready' => $this->editorial_ready, 'catalogue_key' => $this->catalogue_key ?: null,
+            'display_title' => $this->display_title ?: null, 'edition_language' => $this->edition_language ?: null,
             'name' => $this->name,
             'description' => $this->description,
             'short_description' => $this->short_description,
+            'purchase_panel_description' => $this->purchase_panel_description,
             'price' => (float) $this->price,
             'sale_price' => $this->sale_price !== '' ? (float) $this->sale_price : null,
             'inr_price' => $this->inr_price !== '' ? (float) $this->inr_price : null,
@@ -270,6 +309,25 @@ class ProductManager extends AdminComponent
             'html_book_url' => $this->html_book_url ?: null,
         ];
 
+        $candidate = $this->editingProduct ? Product::findOrFail($this->editingProduct) : new Product;
+        if ($candidate->exists && $candidate->is_bundle !== (bool) $this->is_bundle) {
+            $this->addError('is_bundle', 'Create a separate product to change between an individual book and a bundle.');
+            return;
+        }
+        $candidate->fill($data);
+        if ($this->catalogue_key || $this->is_bundle) {
+            if (! $this->display_title || ! $this->edition_language || ! $this->catalogue_key) {
+                $this->addError('catalogue_key', 'Collection products need a display title, stable title key, and narration edition.');
+                return;
+            }
+            if ($this->is_bundle) {
+                app(\App\Services\ProductBundleService::class)->validateComposition($candidate, $this->bundle_item_ids);
+                $data['linked_audiobook_id'] = null;
+            } elseif (! $candidate->linkedAudiobook || $candidate->linkedAudiobook->language !== $this->edition_language) {
+                $this->addError('linked_audiobook_id', 'Choose the audiobook matching the narration edition.');
+                return;
+            }
+        }
         $audioService = app(AudioSecurityService::class);
 
         // Handle file uploads with encryption
@@ -325,6 +383,7 @@ class ProductManager extends AdminComponent
             }
         }
 
+        \Illuminate\Support\Facades\DB::transaction(function () use ($data, $uploadedPdf) {
         if ($this->editingProduct) {
             $product = Product::findOrFail($this->editingProduct);
             
@@ -342,16 +401,22 @@ class ProductManager extends AdminComponent
             $product->update($data);
             session()->flash('message', $uploadedPdf ? 'Product updated successfully. PDF book attached.' : 'Product updated successfully!');
         } else {
-            Product::create($data);
+            $product = Product::create($data);
             session()->flash('message', $uploadedPdf ? 'Product created successfully. PDF book attached.' : 'Product created successfully!');
         }
 
+        if ($product->is_bundle) app(\App\Services\ProductBundleService::class)->sync($product, $this->bundle_item_ids);
+        });
         $this->resetForm();
     }
 
     public function delete($productId)
     {
         $product = Product::findOrFail($productId);
+        if ($product->catalogue_key || $product->is_bundle) {
+            session()->flash('error', 'Deactivate collection products instead of deleting them, to preserve purchased libraries.');
+            return;
+        }
         
         // Delete associated files
         if ($product->preview_file) {
@@ -366,6 +431,13 @@ class ProductManager extends AdminComponent
         
         $product->delete();
         session()->flash('message', 'Product deleted successfully!');
+    }
+
+    public function moveBundleItem(int $index, int $direction): void
+    {
+        $target=$index+($direction<0?-1:1);
+        if(!isset($this->bundle_item_ids[$index],$this->bundle_item_ids[$target]))return;
+        [$this->bundle_item_ids[$index],$this->bundle_item_ids[$target]]=[$this->bundle_item_ids[$target],$this->bundle_item_ids[$index]];
     }
 
     public function cancel()
@@ -406,6 +478,11 @@ class ProductManager extends AdminComponent
             ->get(['id', 'name']);
 
         return [
+            'bundleCandidates' => Product::where('is_bundle', false)->whereNotNull('catalogue_key')
+                ->when($this->category_id, fn($q)=>$q->where('category_id',$this->category_id))
+                ->when($this->edition_language, fn($q)=>$q->where('edition_language',$this->edition_language))
+                ->orderBy('sort_order')->get(),
+            'savedReleaseChecks' => $this->editingProduct ? Product::find($this->editingProduct)?->purchaseBlockers(false) : null,
             'products' => $products,
             'categories' => $categories,
             'audiobooks' => $audiobooks,

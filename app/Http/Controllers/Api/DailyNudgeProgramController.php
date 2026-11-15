@@ -12,6 +12,7 @@ use App\Services\MentalFitnessPlaylistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class DailyNudgeProgramController extends Controller
@@ -20,6 +21,7 @@ class DailyNudgeProgramController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $started = microtime(true);
         $programs = DailyNudgeProgram::query()
             ->where('user_id', $request->user()->id)
             ->with(['blocks.product', 'blocks.playlist.products', 'blocks.playlist.layers'])
@@ -27,7 +29,9 @@ class DailyNudgeProgramController extends Controller
             ->get()
             ->map(fn (DailyNudgeProgram $program) => $this->programPayload($program, $request->user()));
 
-        return response()->json(['data' => $programs]);
+        $response = response()->json(['data' => $programs]);
+        Log::info('Daily Nudges API timing', ['duration_ms' => round((microtime(true) - $started) * 1000), 'bytes' => strlen($response->getContent())]);
+        return $response;
     }
 
     public function store(Request $request): JsonResponse

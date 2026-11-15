@@ -42,6 +42,15 @@ return [
             'after_commit' => false,
         ],
 
+        // Separate long-running audiobook synthesis from ordinary web/queue jobs.
+        'audiobook' => [
+            'driver' => 'database',
+            'table' => 'jobs',
+            'queue' => 'audiobook',
+            'retry_after' => 3900,
+            'after_commit' => true,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => 'localhost',

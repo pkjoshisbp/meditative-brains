@@ -15,11 +15,14 @@ class TtsAudiobook extends Model
         'public_speaker_name',
         'speaker_style', 'speaker_personality', 'expression_style',
         'prosody_rate', 'prosody_pitch', 'prosody_volume',
+        'eleven_model', 'eleven_stability', 'eleven_similarity',
         'preview_chapter_number', 'preview_audio_path', 'preview_audio_url',
         'has_background_music', 'background_music_track', 'background_music_volume', 'tts_audio_volume',
     ];
 
     protected $casts = [
+        'eleven_stability' => 'float',
+        'eleven_similarity' => 'float',
         'preview_chapter_number' => 'integer',
         'has_background_music' => 'boolean',
         'background_music_volume' => 'float',

@@ -6,6 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use App\Models\Subscription;
+use App\Models\SubscriptionPlan;
+use App\Models\TrialEvent;
+use App\Services\AccessControlService;
 use Illuminate\Support\Facades\Validator;
 
 class RegisterController extends Controller
@@ -72,10 +77,36 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        return User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+        // Free 30-day launch offer: grant once, on verified form registration only.
+        // No card, no recurring payment, and no change to existing paid memberships.
+        return DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+            ]);
+            $plan = SubscriptionPlan::where('slug', 'premium-all-access')->where('is_active', true)->firstOrFail();
+            $start = now();
+            $end = $start->copy()->addDays(30);
+            $subscription = Subscription::create([
+                'user_id' => $user->id,
+                'plan_type' => $plan->slug,
+                'price' => 0,
+                'status' => 'active',
+                'starts_at' => $start,
+                'ends_at' => $end,
+                'auto_renew' => false,
+                'is_trial' => true,
+                'payment_method' => 'free_trial',
+            ]);
+            app(AccessControlService::class)->grantSubscriptionAccess($user, $plan, $end, (string) $subscription->id);
+            TrialEvent::create([
+                'user_id' => $user->id,
+                'event_type' => 'started',
+                'plan_type' => $plan->slug,
+                'meta' => ['ends_at' => $end->toIso8601String(), 'source' => 'website_registration'],
+            ]);
+            return $user;
+        });
     }
 }

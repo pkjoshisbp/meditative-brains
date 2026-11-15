@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\TtsAudioProduct;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Response;
@@ -14,6 +15,9 @@ class SitemapController extends Controller
         $staticUrls = collect([
             $this->makeEntry(route('home'), now(), 'daily', '1.0'),
             $this->makeEntry(route('products'), now(), 'daily', '0.9'),
+            $this->makeEntry(route('practicing-happiness.landing'), now(), 'weekly', '0.9'),
+            $this->makeEntry(route('quick-buy'), now(), 'weekly', '0.8'),
+            $this->makeEntry(route('audiobooks.index'), now(), 'weekly', '0.8'),
             $this->makeEntry(route('subscription'), now(), 'weekly', '0.8'),
             $this->makeEntry(route('about'), now(), 'monthly', '0.7'),
             $this->makeEntry(route('blog'), now(), 'weekly', '0.8'),
@@ -56,10 +60,31 @@ class SitemapController extends Controller
                 '0.7'
             ));
 
+        // Public collection and audiobook detail routes are separate from product purchase URLs.
+        $audiobookCollections = ProductCategory::query()->active()
+            ->where('is_audiobook_collection', true)
+            ->whereNotNull('slug')->get(['slug', 'updated_at'])
+            ->map(fn (ProductCategory $category): array => $this->makeEntry(
+                route('audiobooks.collection', ['slug' => $category->slug]),
+                $category->updated_at, 'weekly', '0.8'
+            ));
+
+        $audiobookBooks = Product::query()->active()
+            ->where('is_bundle', false)->where('edition_language', 'en-IN')
+            ->whereNotNull('catalogue_key')
+            ->whereHas('category', fn ($q) => $q->active()->where('is_audiobook_collection', true))
+            ->get(['catalogue_key', 'updated_at'])
+            ->map(fn (Product $product): array => $this->makeEntry(
+                route('audiobooks.book', ['key' => $product->catalogue_key]),
+                $product->updated_at, 'weekly', '0.8'
+            ));
+
         $items = $staticUrls
             ->concat($blogUrls)
             ->concat($productUrls)
             ->concat($audioExperienceUrls)
+            ->concat($audiobookCollections)
+            ->concat($audiobookBooks)
             ->unique('loc')
             ->values();
 

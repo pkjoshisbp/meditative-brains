@@ -12,11 +12,13 @@ use App\Services\AudioSecurityService;
 use App\Services\BackgroundMusicService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class LibraryController extends Controller
 {
     public function index(Request $request)
     {
+        $requestStarted = microtime(true);
         $user = $request->user();
         $subscription = $user->subscriptions()->active()->latest()->first();
         $plan = $subscription
@@ -26,7 +28,7 @@ class LibraryController extends Controller
         $regularProducts = $user->getPurchasedProducts()
             ->load(['category', 'media', 'linkedAudiobook.chapters'])
             ->merge($plan?->includesMusicLibrary()
-                ? Product::with(['category', 'media', 'linkedAudiobook.chapters'])->where('is_active', true)->get()
+                ? Product::with(['category', 'media', 'linkedAudiobook.chapters'])->where('is_active', true)->where('is_bundle', false)->get()
                 : collect())
             ->unique('id')
             ->values();
@@ -40,16 +42,46 @@ class LibraryController extends Controller
             ->unique('id')
             ->values();
 
-        return response()->json([
+        // The iOS Ebooks screen uses this library listing. Multiple purchased
+        // formats and bundles often point to the exact same HTML ebook. Keep
+        // one accessible entry per source file without changing any purchases,
+        // download permissions, or the underlying product records.
+        $entries = $regularProducts
+            ->map(fn (Product $product) => ['type' => 'product', 'model' => $product])
+            ->merge($ttsProducts->map(fn (TtsAudioProduct $product) => ['type' => 'tts', 'model' => $product]));
+        $preferredByHtml = [];
+        foreach ($entries as $entry) {
+            $product = $entry['model'];
+            $key = $product->html_book_path ?: $product->html_book_url;
+            if (! $key) continue;
+            // Prefer an ebook-only product, and prefer a mobile-PDF option when
+            // available. Only compare products this user is already entitled to.
+            $score = ($entry['type'] === 'product' ? 100 : 0)
+                + (($product->content_type ?? '') === 'pdf_book' ? 30 : 0)
+                + (! empty($product->mobile_pdf_file_path) ? 20 : 0);
+            if (! isset($preferredByHtml[$key]) || $score > $preferredByHtml[$key]['score']) {
+                $preferredByHtml[$key] = ['entry' => $entry, 'score' => $score];
+            }
+        }
+        $entries = $entries->filter(function ($entry) use ($preferredByHtml) {
+            $product = $entry['model'];
+            $key = $product->html_book_path ?: $product->html_book_url;
+            if (! $key) return true;
+            $preferred = $preferredByHtml[$key]['entry'];
+            return $entry['type'] === $preferred['type'] && $product->id === $preferred['model']->id;
+        })->values();
+
+        $response = response()->json([
             'subscription' => $subscription ? [
                 'plan_type' => $subscription->plan_type,
                 'ends_at' => $subscription->ends_at?->toIso8601String(),
             ] : null,
-            'items' => $regularProducts
-                ->map(fn (Product $product) => $this->regularProductPayload($product, $request))
-                ->merge($ttsProducts->map(fn (TtsAudioProduct $product) => $this->ttsProductPayload($product, $request)))
-                ->values(),
+            'items' => $entries->map(fn ($entry) => $entry['type'] === 'product'
+                ? $this->regularProductPayload($entry['model'], $request)
+                : $this->ttsProductPayload($entry['model'], $request))->values(),
         ]);
+        Log::info('Library API timing', ['endpoint' => 'library', 'duration_ms' => round((microtime(true) - $requestStarted) * 1000), 'bytes' => strlen($response->getContent())]);
+        return $response;
     }
 
     public function productHtmlContent(Request $request, int $product)
@@ -100,9 +132,8 @@ class LibraryController extends Controller
     {
         $user = $request->user();
         $hasRegularProduct = Product::where('linked_audiobook_id', $audiobook->id)
-            ->where('is_active', true)
             ->get()
-            ->contains(fn (Product $product) => $user->hasMusicProductAccess($product->id));
+            ->contains(fn (Product $product) => ($product->is_active || $user->hasPurchased($product->id)) && $user->hasMusicProductAccess($product->id));
         $hasTtsProduct = TtsAudioProduct::active()
             ->where('linked_audiobook_id', $audiobook->id)
             ->get()
@@ -115,6 +146,9 @@ class LibraryController extends Controller
 
     public function backgroundMusic(Request $request)
     {
+        if (!$request->user()->hasMusicLibraryAccess()) {
+            return response()->json(['success' => true, 'tracks' => [], 'count' => 0, 'access_required' => true]);
+        }
         $tracks = app(BackgroundMusicService::class)->listTracks();
 
         return response()->json([
@@ -320,11 +354,39 @@ class LibraryController extends Controller
         return null;
     }
 
+    private function audiobookCollectionPayload(TtsAudiobook $audiobook): ?array
+    {
+        // Collection membership belongs to the linked store product, not the
+        // narrator or audiobook title. Exclude generic product categories.
+        $product = Product::with('category')->where('linked_audiobook_id', $audiobook->id)
+            ->whereHas('category', fn ($query) => $query->where('is_audiobook_collection', true))
+            ->orderBy('id')->first();
+        if (!$product || !$product->category) return null;
+        return [
+            'id' => $product->category->id,
+            'name' => $product->category->name,
+            'slug' => $product->category->slug,
+            'edition' => $product->edition_language ?: $audiobook->language,
+            'title_key' => $product->catalogue_key ?: 'audiobook-'.$audiobook->id,
+        ];
+    }
+
+    private function chapterSpeechTimeline(int $chapterId): array
+    {
+        static $memo = [];
+        if (array_key_exists($chapterId, $memo)) return $memo[$chapterId];
+        $path = storage_path('app/audiobook-speech-timelines/'.$chapterId.'.json');
+        if (!is_file($path)) return $memo[$chapterId] = [];
+        $data = json_decode(file_get_contents($path), true);
+        return $memo[$chapterId] = (is_array($data) && is_array($data['segments'] ?? null) ? $data['segments'] : []);
+    }
+
     private function audiobookPayload(TtsAudiobook $audiobook): array
     {
         $audiobook->loadMissing('chapters');
 
         return [
+            'collection' => $this->audiobookCollectionPayload($audiobook),
             'id' => $audiobook->id,
             'title' => $audiobook->book_title,
             'author' => $audiobook->book_author,
@@ -336,6 +398,7 @@ class LibraryController extends Controller
             'chapters' => $audiobook->chapters
                 ->filter(fn (TtsAudiobookChapter $chapter) => ($chapter->status === 'done' || $chapter->status === null) && ($chapter->audio_path || $chapter->audio_url))
                 ->map(fn (TtsAudiobookChapter $chapter) => [
+                    'speech_timeline' => $this->chapterSpeechTimeline($chapter->id),
                     'id' => $chapter->id,
                     'chapter_number' => $chapter->chapter_number,
                     'title' => $chapter->title,
@@ -388,6 +451,7 @@ class LibraryController extends Controller
 
     private function htmlContentResponse(?string $htmlBookPath, ?string $htmlBookUrl)
     {
+        $started = microtime(true);
         if ($htmlBookUrl && ! $htmlBookPath) {
             return response()
                 ->json(['external_url' => $htmlBookUrl, 'html_version' => null])
@@ -399,13 +463,15 @@ class LibraryController extends Controller
         $path = $this->resolveBookAssetPath($htmlBookPath);
         abort_unless($path && is_file($path), 404);
 
-        return response()
+        $response = response()
             ->json([
                 'html' => file_get_contents($path),
                 'asset_base_path' => dirname($htmlBookPath),
                 'html_version' => $this->htmlBookVersion($htmlBookPath),
             ])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+        Log::info('Library API timing', ['endpoint' => 'html-content', 'duration_ms' => round((microtime(true) - $started) * 1000), 'bytes' => strlen($response->getContent())]);
+        return $response;
     }
 
     private function htmlAssetResponse(?string $htmlBookPath, ?string $assetPath)
@@ -480,6 +546,9 @@ class LibraryController extends Controller
         }
 
         $bookRoot = dirname($indexPath);
+        // Per-request memoization avoids repeat scans without filesystem cache permissions.
+        static $versions = [];
+        if (isset($versions[$bookRoot])) return $versions[$bookRoot];
         $parts = [];
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($bookRoot, \FilesystemIterator::SKIP_DOTS)
@@ -503,7 +572,7 @@ class LibraryController extends Controller
 
         sort($parts);
 
-        return substr(hash('sha256', implode('|', $parts)), 0, 20);
+        return $versions[$bookRoot] = substr(hash('sha256', implode('|', $parts)), 0, 20);
     }
 
     private function isPathInsideBookFolder(string $resolvedPath, string $htmlBookPath): bool

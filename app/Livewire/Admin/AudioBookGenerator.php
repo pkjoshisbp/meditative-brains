@@ -7,13 +7,17 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use App\Models\TtsAudiobook;
 use App\Models\TtsAudiobookChapter;
+use App\Jobs\GenerateAudiobookChapter;
 use App\Services\AudiobookChapterChunkService;
+use App\Services\AudiobookCollectionGrouping;
 use App\Services\BackgroundMusicService;
 use App\Services\TtsAudioGeneratorService;
 use App\Services\AudioSecurityService;
 use App\Services\AzureVoiceCatalogService;
+use App\Services\ElevenLabsTtsService;
 use App\WebSocket\TtsWebSocketServer;
 
 class AudioBookGenerator extends Component
@@ -40,6 +44,8 @@ class AudioBookGenerator extends Component
 
     // Which chapter is open in the editor
     public ?int $activeChapterId = null;
+    public bool $lazySavedChapters = false;
+    public string $editorDraftToken = '';
 
     // Editor tab: 'plain' or 'ssml'
     public string $activeTab = 'ssml';
@@ -50,6 +56,13 @@ class AudioBookGenerator extends Component
     public string $speaker     = 'en-GB-AdaMultilingualNeural';
     public string $speakerStyle = '';
     public string $speakerPersonality = '';
+    public string $elevenModel = 'eleven_multilingual_v2';
+    public float $elevenStability = 0.55;
+    public float $elevenSimilarity = 0.75;
+    public string $elevenAccent = '';
+    public array $elevenVoices = [];
+    public array $filteredElevenVoices = [];
+    public array $elevenAccents = [];
     public string $prosodyRate  = 'medium';
     public string $prosodyPitch = 'medium';
     public string $prosodyVolume = 'medium';
@@ -76,7 +89,9 @@ class AudioBookGenerator extends Component
     public array $voicePersonalities      = [];
     public array $tailoredScenarios       = [];
     public array $savedBooks              = []; // list for load dropdown
+    public string $collectionFilter        = '';
     public array $selectedVariantIds      = []; // bulk actions in saved-variant table
+    public array $selectedChapterIds     = []; // pending chapters selected for background generation
     public string $previewChapterNumber   = '';
     public string $customPreviewAudioPath = '';
     public string $customPreviewAudioUrl  = '';
@@ -114,6 +129,7 @@ class AudioBookGenerator extends Component
 
     private function loadSavedBooksList(): void
     {
+        $memberships = app(AudiobookCollectionGrouping::class)->membershipByBookId();
         $this->savedBooks = TtsAudiobook::select(
                 'id',
                 'book_title',
@@ -137,13 +153,15 @@ class AudioBookGenerator extends Component
             ->orderByDesc('updated_at')
             ->get()
             ->groupBy('book_title')
-            ->map(function ($books, $title) {
+            ->map(function ($books, $title) use ($memberships) {
                 return [
                     'book_title' => $title,
                     'variants' => $books->map(fn (TtsAudiobook $book) => [
                         'id' => $book->id,
                         'book_title' => $book->book_title,
                         'book_author' => $book->book_author,
+                        'language' => $book->language,
+                        ...($memberships[$book->id] ?? AudiobookCollectionGrouping::OTHER),
                         'label' => $book->variantAdminLabel(),
                         'summary' => $book->variantSummary(),
                     ])->values()->toArray(),
@@ -151,6 +169,18 @@ class AudioBookGenerator extends Component
             })
             ->values()
             ->toArray();
+
+        if ($this->collectionFilter !== '' && !collect($this->savedBooks)
+            ->flatMap(fn ($group) => $group['variants'])
+            ->contains('collection_key', $this->collectionFilter)) {
+            $this->collectionFilter = '';
+        }
+    }
+
+    public function updatedCollectionFilter(): void
+    {
+        // Filtering must not switch books, discard editor text or retain hidden bulk selections.
+        $this->selectedVariantIds = [];
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -169,8 +199,52 @@ class AudioBookGenerator extends Component
         $this->refreshSpeakers();
     }
 
+    public function updatedEngine(): void
+    {
+        if ($this->engine === 'elevenlabs') {
+            $this->speakerStyle = '';
+            $this->speakerPersonality = '';
+            $this->loadElevenVoices();
+        } else {
+            $this->refreshSpeakers();
+        }
+    }
+
+    private function loadElevenVoices(): void
+    {
+        $this->elevenVoices = app(ElevenLabsTtsService::class)->voices();
+        $this->refreshElevenVoices();
+    }
+
+    private function refreshElevenVoices(): void
+    {
+        $language = strtolower(explode('-', $this->language)[0]);
+        $native = array_values(array_filter($this->elevenVoices, fn ($v) => ($v['language'] ?? '') === $language));
+        $pool = $native ?: $this->elevenVoices;
+        $this->elevenAccents = array_values(array_unique(array_filter(array_column($pool, 'accent'))));
+        sort($this->elevenAccents);
+        if ($this->elevenAccent !== '' && !in_array($this->elevenAccent, $this->elevenAccents, true)) {
+            $this->elevenAccent = '';
+        }
+        $this->filteredElevenVoices = array_values(array_filter($pool, fn ($v) =>
+            $this->elevenAccent === '' || ($v['accent'] ?? '') === $this->elevenAccent
+        ));
+        if (!in_array($this->speaker, array_column($this->filteredElevenVoices, 'voice_id'), true)) {
+            $this->speaker = (string) ($this->filteredElevenVoices[0]['voice_id'] ?? '');
+        }
+    }
+
+    public function updatedElevenAccent(): void
+    {
+        $this->refreshElevenVoices();
+    }
+
     private function refreshSpeakers(): void
     {
+        if ($this->engine === 'elevenlabs') {
+            $this->refreshElevenVoices();
+            return;
+        }
         $catalog = app(AzureVoiceCatalogService::class);
         $this->speakers = $catalog->speakerNamesForLanguage($this->language);
 
@@ -183,6 +257,11 @@ class AudioBookGenerator extends Component
 
     private function refreshVoiceMetadata(): void
     {
+        if ($this->engine === 'elevenlabs') {
+            $this->availableStyles = $this->availableRoles = $this->voicePersonalities = $this->tailoredScenarios = [];
+            $this->speakerStyle = $this->speakerPersonality = $this->expressionStyle = '';
+            return;
+        }
         $meta = app(AzureVoiceCatalogService::class)->metadata($this->language, $this->speaker);
 
         $this->availableStyles = $meta['styles'];
@@ -261,11 +340,54 @@ class AudioBookGenerator extends Component
     // Chapter management
     // ─────────────────────────────────────────────────────────────────
 
+    private function editorDraftKey(int $id): string
+    {
+        return 'audiobook:editor:' . $this->editorDraftToken . ':' . $id;
+    }
+
+    private function parkActiveChapter(): void
+    {
+        if (!$this->lazySavedChapters || $this->activeChapterId === null) return;
+        $index = collect($this->chapters)->search(fn ($ch) => $ch['id'] === $this->activeChapterId);
+        if ($index === false) return;
+
+        Cache::put($this->editorDraftKey($this->activeChapterId), [
+            'plain_content' => $this->chapters[$index]['plain_content'] ?? '',
+            'ssml_content' => $this->chapters[$index]['ssml_content'] ?? '',
+        ], now()->addHours(12));
+        $this->chapters[$index]['plain_content'] = '';
+        $this->chapters[$index]['ssml_content'] = '';
+    }
+
     public function setActiveChapter(int $id): void
     {
-        $this->activeChapterId  = $id;
-        $this->activeTab        = 'ssml';
+        if (!collect($this->chapters)->contains(fn ($ch) => $ch['id'] === $id)) return;
+        if ($this->activeChapterId !== $id) {
+            $this->parkActiveChapter();
+            $this->activeChapterId = $id;
+            $this->openActiveChapterContent();
+        }
+        $this->activeTab = 'ssml';
         $this->chapterSaveStatus = '';
+    }
+
+    private function openActiveChapterContent(): void
+    {
+        if (!$this->lazySavedChapters || !$this->savedBookId || $this->activeChapterId === null) return;
+        $index = collect($this->chapters)->search(fn ($ch) => $ch['id'] === $this->activeChapterId);
+        if ($index === false) return;
+
+        $content = Cache::get($this->editorDraftKey($this->activeChapterId));
+        if ($content === null) {
+            $record = TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
+                ->where('chapter_number', $index + 1)->first(['plain_content', 'ssml_content']);
+            $content = [
+                'plain_content' => $record->plain_content ?? '',
+                'ssml_content' => $record->ssml_content ?? '',
+            ];
+        }
+        $this->chapters[$index]['plain_content'] = (string) ($content['plain_content'] ?? '');
+        $this->chapters[$index]['ssml_content'] = (string) ($content['ssml_content'] ?? '');
     }
 
     public function setActiveTab(string $tab): void
@@ -286,6 +408,7 @@ class AudioBookGenerator extends Component
             'audio_url'     => null,
             'error'         => null,
         ];
+        $this->parkActiveChapter();
         $this->activeChapterId = $maxId + 1;
         $this->syncResolvedPreview();
     }
@@ -293,12 +416,16 @@ class AudioBookGenerator extends Component
     public function removeChapter(int $id): void
     {
         if (count($this->chapters) <= 1) return;
+        if ($this->activeChapterId !== $id) $this->parkActiveChapter();
         $this->chapters = collect($this->chapters)
             ->filter(fn($c) => $c['id'] !== $id)
             ->values()
             ->toArray();
         if ($this->activeChapterId === $id) {
             $this->activeChapterId = $this->chapters[0]['id'] ?? null;
+            if ($this->activeChapterId !== null) $this->openActiveChapterContent();
+        } else {
+            $this->openActiveChapterContent();
         }
         $this->syncResolvedPreview();
     }
@@ -346,6 +473,8 @@ class AudioBookGenerator extends Component
             return;
         }
 
+        $this->lazySavedChapters = false;
+        $this->editorDraftToken = '';
         $this->chapters = [];
         foreach ($files as $i => $file) {
             $content = file_get_contents("{$ttsDir}/{$file}");
@@ -644,42 +773,20 @@ class AudioBookGenerator extends Component
 
     private function generateChapterInternal(int $id, bool $forceChunks): void
     {
-        $index = collect($this->chapters)->search(fn($c) => $c['id'] === $id);
+        $index = collect($this->chapters)->search(fn ($c) => $c['id'] === $id);
         if ($index === false) return;
 
-        $chapter = $this->chapters[$index];
-        $content = !empty(trim($chapter['ssml_content']))
-            ? $chapter['ssml_content']
-            : $chapter['plain_content'];
-
-        if (empty(trim($content))) {
-            $this->chapters[$index]['status'] = 'error';
-            $this->chapters[$index]['error']  = 'No content to generate audio from.';
-            return;
-        }
-
-        $this->chapters[$index]['status'] = 'generating';
-        $this->chapters[$index]['error']  = null;
-        $this->generatingChapterId        = $id;
-
         try {
-            set_time_limit(300); // Allow up to 5 min for large chapters
-
-            // Save only book/voice metadata here. Never write chapter text from
-            // Livewire state during generation because the browser may hold stale
-            // chapter content after a canonical/server-side sync.
+            // Chapter text is authoritative in the database. Preserve it when
+            // saving voice metadata, even if this browser holds an old copy.
             $this->_persistBook(false, false);
-
-            $book = TtsAudiobook::find($this->savedBookId);
-            $chapterRecord = TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
+            $book = TtsAudiobook::findOrFail($this->savedBookId);
+            $chapterRecord = TtsAudiobookChapter::where('audiobook_id', $book->id)
                 ->where('chapter_number', $index + 1)
                 ->first();
 
-            // For a genuinely new/unsaved book there may be no chapter row yet.
-            // In that one case create only the chapter being generated. Existing
-            // rows are always treated as authoritative and are never overwritten
-            // from potentially stale browser state.
-            if ($book && !$chapterRecord) {
+            if (!$chapterRecord) {
+                $chapter = $this->chapters[$index];
                 $chapterRecord = new TtsAudiobookChapter();
                 $chapterRecord->audiobook_id = $book->id;
                 $chapterRecord->chapter_number = $index + 1;
@@ -692,63 +799,106 @@ class AudioBookGenerator extends Component
                 $chapterRecord->refresh();
             }
 
-            if (!$book || !$chapterRecord) {
-                throw new \RuntimeException('Unable to load the saved chapter record before generation.');
+            if (trim((string) ($chapterRecord->ssml_content ?: $chapterRecord->plain_content)) === '') {
+                throw new \RuntimeException('No saved chapter content to generate.');
             }
 
-            $result = app(AudiobookChapterChunkService::class)->generateChapterAudio(
-                $book,
-                $chapterRecord,
-                $this->currentAudioGenerationOptions(),
-                $forceChunks ? range(1, max(count($chapterRecord->chunk_manifest ?? []), 1)) : []
-            );
-
-            // Update Livewire state
-            $this->chapters[$index]['status']    = 'done';
-            $this->chapters[$index]['audio_url'] = $result['audio_url'];
-            $this->chapters[$index]['error']     = null;
-
-            // Persist chapter audio to MySQL
-            if ($this->savedBookId) {
-                TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
-                    ->where('chapter_number', $index + 1)
-                    ->update([
-                        'audio_url'  => $result['audio_url'],
-                        'status'     => 'done',
-                    ]);
+            // Prevent duplicate credit-consuming API calls on double clicks,
+            // refreshes and simultaneous admin sessions.
+            if (in_array($chapterRecord->status, ['queued', 'generating'], true)) {
+                $this->chapters[$index]['status'] = $chapterRecord->status;
+                return;
             }
 
-            $book->touch();
-            TtsWebSocketServer::touchCatalogVersion($book->language, 'audiobook.chapter.updated');
+            $chapterRecord->status = 'queued';
+            $chapterRecord->save();
 
-                    $this->syncResolvedPreview();
-        } catch (\Exception $e) {
+            try {
+                GenerateAudiobookChapter::dispatch(
+                    $book->id, $chapterRecord->id,
+                    $this->currentAudioGenerationOptions(), $forceChunks
+                );
+            } catch (\Throwable $dispatchError) {
+                $chapterRecord->update(['status' => 'error']);
+                throw $dispatchError;
+            }
+
+            $this->chapters[$index]['status'] = 'queued';
+            $this->chapters[$index]['error'] = null;
+            $this->importStatus = 'success:Audio generation queued on the server. You may navigate away and return.';
+        } catch (\Throwable $e) {
             $this->chapters[$index]['status'] = 'error';
-            $this->chapters[$index]['error']  = $e->getMessage();
-            \Log::error('AudioBook chapter generation error', ['chapter_id' => $id, 'message' => $e->getMessage()]);
-        } finally {
-            $this->generatingChapterId = null;
+            $this->chapters[$index]['error'] = $e->getMessage();
+            \Log::error('Audiobook chapter queue error', ['chapter_id' => $id, 'message' => $e->getMessage()]);
         }
     }
 
-    /**
-     * Generate audio for every pending/errored chapter in sequence.
-     * Note: this runs in a single PHP request — suitable for admin use.
-     */
+    /** Refresh background-job status without replacing unsaved editor text. */
+    public function refreshGenerationStatus(): void
+    {
+        if (!$this->savedBookId || !$this->isCurrentAudioVariantLoaded()) return;
+
+        $stored = TtsAudiobookChapter::where('audiobook_id', $this->savedBookId)
+            ->get()->keyBy('chapter_number');
+
+        $changed = false;
+        foreach ($this->chapters as $index => &$chapter) {
+            $record = $stored->get($index + 1);
+            if (!$record) continue;
+
+            $newStatus = $record->status ?: 'pending';
+            $oldStatus = $chapter['status'] ?? 'pending';
+            if ($newStatus === $oldStatus && ($newStatus !== 'done' || !empty($chapter['audio_url']))) {
+                continue;
+            }
+
+            $audioUrl = $newStatus === 'done' ? $this->freshChapterAudioUrl($record) : null;
+            $chapter['status'] = $newStatus === 'done' && !$audioUrl ? 'error' : $newStatus;
+            $chapter['audio_url'] = $audioUrl;
+            $changed = true;
+        }
+        unset($chapter);
+        if ($changed) $this->syncResolvedPreview();
+    }
+
+    /** Queue only explicitly selected pending/error chapters. Completed audio is preserved. */
+    public function generateSelectedChapters(): void
+    {
+        $this->refreshGenerationStatus();
+        $selected = array_values(array_unique(array_map('intval', $this->selectedChapterIds)));
+        if ($selected === []) {
+            $this->importStatus = 'error:Select one or more pending chapters first.';
+            return;
+        }
+
+        $queued = 0;
+        foreach ($this->chapters as $chapter) {
+            if (in_array((int) $chapter['id'], $selected, true)
+                && in_array($chapter['status'], ['pending', 'error'], true)) {
+                $this->generateChapterInternal($chapter['id'], false);
+                $queued++;
+            }
+        }
+        $this->selectedChapterIds = [];
+        $this->importStatus = $queued > 0
+            ? "success:Queued {$queued} selected chapters. Processing continues on the server."
+            : 'error:No selected chapters are pending or failed. Completed and active chapters were skipped.';
+    }
+
+    /** Queue every pending or failed chapter, independently of the browser tab. */
     public function generateAll(): void
     {
+        $this->refreshGenerationStatus();
         foreach ($this->chapters as $chapter) {
-            if (in_array($chapter['status'], ['pending', 'error'])) {
+            if (in_array($chapter['status'], ['pending', 'error'], true)) {
                 $this->generateChapterInternal($chapter['id'], false);
             }
         }
     }
 
-    /**
-     * Regenerate audio for ALL chapters, even those already done (overwrite).
-     */
     public function generateAllForce(): void
     {
+        $this->refreshGenerationStatus();
         foreach ($this->chapters as $chapter) {
             $this->generateChapterInternal($chapter['id'], true);
         }
@@ -771,6 +921,10 @@ class AudioBookGenerator extends Component
      */
     public function saveChapterContent(int $id): void
     {
+        if ($this->lazySavedChapters && $id !== $this->activeChapterId) {
+            $this->chapterSaveStatus = 'error:Select this chapter before saving its text.';
+            return;
+        }
         $index = collect($this->chapters)->search(fn($c) => $c['id'] === $id);
         if ($index === false) return;
 
@@ -807,6 +961,9 @@ class AudioBookGenerator extends Component
                     'prosody_rate'        => $this->prosodyRate,
                     'prosody_pitch'       => $this->prosodyPitch,
                     'prosody_volume'      => $this->prosodyVolume,
+                    'eleven_model'        => $this->engine === 'elevenlabs' ? $this->elevenModel : null,
+                    'eleven_stability'    => $this->engine === 'elevenlabs' ? $this->elevenStability : null,
+                    'eleven_similarity'   => $this->engine === 'elevenlabs' ? $this->elevenSimilarity : null,
                     'preview_chapter_number' => $this->previewChapterNumber !== '' ? (int) $this->previewChapterNumber : null,
                     'preview_audio_path'  => $this->customPreviewAudioPath ?: null,
                     'preview_audio_url'   => $this->customPreviewAudioUrl ?: null,
@@ -839,6 +996,12 @@ class AudioBookGenerator extends Component
                 $this->chapters[$index]['error'] = null;
             }
 
+            if ($this->lazySavedChapters) {
+                Cache::forget($this->editorDraftKey($id));
+                $this->chapters[$index]['speech_chars'] = $this->cachedSpeechCharacters(
+                    $ch['ssml_content'] ?: $ch['plain_content']
+                );
+            }
             $this->chapterSaveStatus = 'success:' . $id;
             $this->loadSavedBooksList();
             $this->syncResolvedPreview();
@@ -1072,6 +1235,9 @@ class AudioBookGenerator extends Component
                 'prosody_rate'        => $this->prosodyRate,
                 'prosody_pitch'       => $this->prosodyPitch,
                 'prosody_volume'      => $this->prosodyVolume,
+                'eleven_model'        => $this->engine === 'elevenlabs' ? $this->elevenModel : null,
+                'eleven_stability'    => $this->engine === 'elevenlabs' ? $this->elevenStability : null,
+                'eleven_similarity'   => $this->engine === 'elevenlabs' ? $this->elevenSimilarity : null,
                 'preview_chapter_number' => $this->previewChapterNumber !== '' ? (int) $this->previewChapterNumber : null,
                 'preview_audio_path'  => $this->customPreviewAudioPath ?: null,
                 'preview_audio_url'   => $this->customPreviewAudioUrl ?: null,
@@ -1100,8 +1266,10 @@ class AudioBookGenerator extends Component
             ]);
 
             $chapterRecord->title = $ch['title'];
-            $chapterRecord->plain_content = $ch['plain_content'];
-            $chapterRecord->ssml_content = $ch['ssml_content'];
+            if (!$this->lazySavedChapters || $ch['id'] === $this->activeChapterId) {
+                $chapterRecord->plain_content = $ch['plain_content'];
+                $chapterRecord->ssml_content = $ch['ssml_content'];
+            }
 
             if (!$chapterRecord->exists) {
                 $chapterRecord->status = $ch['status'] === 'done' ? 'done' : 'pending';
@@ -1118,6 +1286,12 @@ class AudioBookGenerator extends Component
                 $chunkService->synchroniseChapter($chapterRecord);
             }
 
+            if ($this->lazySavedChapters && $ch['id'] === $this->activeChapterId) {
+                Cache::forget($this->editorDraftKey($ch['id']));
+                $this->chapters[$i]['speech_chars'] = $this->cachedSpeechCharacters(
+                    $ch['ssml_content'] ?: $ch['plain_content']
+                );
+            }
             $this->chapters[$i]['status'] = $chapterRecord->status;
             $freshAudioUrl = $this->freshChapterAudioUrl($chapterRecord);
             $this->chapters[$i]['audio_url'] = $freshAudioUrl !== '' ? $freshAudioUrl : null;
@@ -1133,6 +1307,9 @@ class AudioBookGenerator extends Component
                 return;
             }
 
+            $this->selectedChapterIds = [];
+            $this->lazySavedChapters = true;
+            $this->editorDraftToken = (string) Str::uuid();
             $this->savedBookId     = $book->id;
             $this->loadedVariantSignature = $this->voiceSignatureFor($book->engine, $book->language, $book->speaker);
             $this->bookTitle       = $book->book_title;
@@ -1142,6 +1319,13 @@ class AudioBookGenerator extends Component
             $this->speaker         = $book->speaker;
             $this->publicSpeakerName = $book->public_speaker_name ?? '';
             $this->engine          = $book->engine;
+            $this->elevenModel = $book->eleven_model ?: 'eleven_multilingual_v2';
+            $this->elevenStability = (float) ($book->eleven_stability ?? 0.55);
+            $this->elevenSimilarity = (float) ($book->eleven_similarity ?? 0.75);
+            $this->elevenAccent = '';
+            if ($this->engine === 'elevenlabs') {
+                $this->loadElevenVoices();
+            }
             $this->speakerStyle       = $book->speaker_style       ?? '';
             $this->speakerPersonality = $book->speaker_personality ?? '';
             $this->expressionStyle    = $book->expression_style    ?? '';
@@ -1164,9 +1348,10 @@ class AudioBookGenerator extends Component
                     return [
                         'id'            => $i + 1,
                         'title'         => $ch->title,
-                        'plain_content' => $ch->plain_content ?? '',
-                        'ssml_content'  => $ch->ssml_content ?? '',
-                        'status'        => ($ch->status === 'done' && $audioUrl !== '') ? 'done' : 'pending',
+                        'plain_content' => '',
+                        'ssml_content'  => '',
+                        'speech_chars'  => $this->cachedSpeechCharacters($ch->ssml_content ?: $ch->plain_content ?: ''),
+                        'status'        => $ch->status === 'done' && $audioUrl === '' ? 'error' : ($ch->status ?: 'pending'),
                         'audio_url'     => $audioUrl !== '' ? $audioUrl : null,
                         'error'         => null,
                     ];
@@ -1174,6 +1359,7 @@ class AudioBookGenerator extends Component
                 ->toArray();
 
             $this->activeChapterId = $this->chapters[0]['id'] ?? null;
+            if ($this->activeChapterId !== null) $this->openActiveChapterContent();
             $this->refreshSpeakers();
             $this->loadBgMusicFiles();
             $this->syncResolvedPreview();
@@ -1442,6 +1628,8 @@ class AudioBookGenerator extends Component
         });
 
         $this->savedBookId = null;
+        $this->lazySavedChapters = false;
+        $this->editorDraftToken = '';
         $this->loadedVariantSignature = null;
         $this->loadSavedBooksList();
 
@@ -1473,8 +1661,33 @@ class AudioBookGenerator extends Component
     // Render
     // ─────────────────────────────────────────────────────────────────
 
+    private function cachedSpeechCharacters(string $content): int
+    {
+        if (trim($content) === '') return 0;
+        return Cache::remember(
+            'audiobook:eleven-chars:v2:' . hash('sha256', $content),
+            now()->addDay(),
+            fn () => app(AudiobookChapterChunkService::class)->estimateElevenLabsCharacters($content)
+        );
+    }
+
     public function render()
     {
+        $collectionGroups = app(AudiobookCollectionGrouping::class)->groups($this->savedBooks);
+        $visibleCollectionGroups = array_values(array_filter($collectionGroups,
+            fn ($group) => $this->collectionFilter === '' || $group['key'] === $this->collectionFilter));
+        $visibleSavedBooks = collect($this->savedBooks)->map(function ($group) {
+            $group['variants'] = array_values(array_filter($group['variants'],
+                fn ($variant) => $this->collectionFilter === '' || $variant['collection_key'] === $this->collectionFilter));
+            return $group;
+        })->filter(fn ($group) => $group['variants'] !== [])->values()->all();
+        $loadedSavedVariant = collect($collectionGroups)->flatMap(fn ($group) => $group['variants'])
+            ->firstWhere('id', $this->savedBookId);
+        $selectedBookVisible = collect($visibleCollectionGroups)->flatMap(fn ($group) => $group['variants'])
+            ->contains('id', $this->savedBookId);
+        $visibleBookCount = array_sum(array_column($visibleCollectionGroups, 'books_count'));
+        $visibleNarrationCount = array_sum(array_column($visibleCollectionGroups, 'variants_count'));
+
         $activeIndex = collect($this->chapters)
             ->search(fn($c) => $c['id'] === $this->activeChapterId);
 
@@ -1484,9 +1697,20 @@ class AudioBookGenerator extends Component
             ? collect($this->chapters)->whereIn('status', ['pending', 'error'])->count()
             : count($this->chapters);
         $totalCount     = count($this->chapters);
+        $chapterCharacterCounts = array_map(function ($chapter) {
+            if (array_key_exists('speech_chars', $chapter)) return (int) $chapter['speech_chars'];
+            $content = trim((string) ($chapter['ssml_content'] ?? '')) !== ''
+                ? (string) $chapter['ssml_content']
+                : (string) ($chapter['plain_content'] ?? '');
+            return $this->cachedSpeechCharacters($content);
+        }, $this->chapters);
+        $totalSpeechCharacters = array_sum($chapterCharacterCounts);
 
         return view('livewire.admin.audio-book-generator', compact(
-            'activeIndex', 'doneCount', 'pendingCount', 'totalCount', 'isCurrentAudioVariant'
+            'activeIndex', 'doneCount', 'pendingCount', 'totalCount', 'isCurrentAudioVariant',
+            'chapterCharacterCounts', 'totalSpeechCharacters',
+            'collectionGroups', 'visibleCollectionGroups', 'visibleSavedBooks', 'loadedSavedVariant',
+            'selectedBookVisible', 'visibleBookCount', 'visibleNarrationCount'
         ))->layout('components.layouts.admin', [
             'title' => 'Audiobook Generator',
         ]);
@@ -1518,6 +1742,9 @@ class AudioBookGenerator extends Component
             'language' => $this->language,
             'speaker' => $this->speaker,
             'engine' => $this->engine,
+            'model' => $this->engine === 'elevenlabs' ? $this->elevenModel : null,
+            'stability' => $this->engine === 'elevenlabs' ? $this->elevenStability : null,
+            'similarity' => $this->engine === 'elevenlabs' ? $this->elevenSimilarity : null,
             'speakerStyle' => $this->speakerStyle ?: null,
             'speakerPersonality' => $this->speakerPersonality ?: null,
             'expressionStyle' => $this->expressionStyle ?: null,

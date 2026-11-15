@@ -157,9 +157,8 @@ function initialiseLoginPasskeys() {
 		return;
 	}
 
-	Passkeys.autofill().catch(() => {
-		// Ignore autofill failures. The explicit sign-in button remains available.
-	});
+	// Do not invoke passkey autofill at page load: it may request verification
+	// options before the customer has entered an account identifier.
 
 	loginButton.addEventListener('click', async () => {
 		const identifier = identifierInput?.value.trim() || '';

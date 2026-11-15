@@ -7,6 +7,7 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/js/app.js',
+                'resources/js/campaign-analytics-realtime.js',
             ],
             refresh: true,
         }),

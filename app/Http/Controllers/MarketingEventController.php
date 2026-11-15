@@ -12,7 +12,7 @@ class MarketingEventController extends Controller
     public function store(Request $request, MarketingTracker $tracker): JsonResponse
     {
         $data = $request->validate([
-            'event_name' => ['required', Rule::in(['ViewContent', 'AddToCart', 'InitiateCheckout', 'Lead'])],
+            'event_name' => ['required', Rule::in(['ViewContent', 'AddToCart', 'InitiateCheckout', 'Lead', 'PreviewPlay', 'PreviewAttempt', 'BrowserReady', 'PageDomReady', 'PageLoadComplete', 'PageLoadDelayed8s', 'PageVisible5s', 'VideoLanguageSelect', 'VideoPreviewOpen', 'VideoPreviewClose', 'FreeTrialCtaClick', 'VideoPreviewPlay', 'VideoPreviewQuarter', 'VideoPreviewHalf', 'VideoPreviewThreeQuarter', 'VideoPreviewComplete', 'PracticeSelection', 'SelectEdition', 'BuyIntent', 'OfferExplore', 'EngagedVisit', 'ScrollDepth', 'PageExit', 'ActiveTime', 'SampleRead', 'WelcomeAudioPlay', 'WelcomeAudioQuarter', 'WelcomeAudioHalf', 'WelcomeAudioThreeQuarter', 'WelcomeAudioComplete', 'WelcomePopupShown', 'WelcomePopupClosed', 'WelcomePopupPlayClick', 'WelcomePopupCTA', 'WelcomePopupExitOpen'])],
             'event_id' => ['nullable', 'uuid'],
             'value' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'currency' => ['nullable', 'string', 'size:3'],
@@ -20,7 +20,20 @@ class MarketingEventController extends Controller
             'properties.content_name' => ['nullable', 'string', 'max:190'],
             'properties.content_ids' => ['nullable', 'array', 'max:20'],
             'properties.content_type' => ['nullable', 'string', 'max:40'],
+            'properties.language' => ['nullable', Rule::in(['en','hi'])],
+            'properties.from_language' => ['nullable', Rule::in(['en','hi'])],
+            'properties.format' => ['nullable', 'string', 'max:40'],
+            'properties.placement' => ['nullable', 'string', 'max:60'],
+            'properties.seconds_played' => ['nullable', 'integer', 'min:0', 'max:86400'],
         ]);
+
+        // ActiveTime reports only seconds from a visible, recently active page.
+        // Do not accept arbitrary properties or payloads for this internal metric.
+        if ($data['event_name'] === 'ActiveTime') {
+            $data['value'] = min(20, max(0, (float) ($data['value'] ?? 0)));
+            if ($data['value'] < 1) return response()->json(['ok' => true, 'ignored' => true]);
+            $data['properties'] = [];
+        }
 
         $event = $tracker->record(
             $data['event_name'],

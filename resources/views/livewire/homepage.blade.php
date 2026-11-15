@@ -1,31 +1,160 @@
 <div>
-<!-- Hero Section -->
-<section class="hero-section text-white py-5" style="background: linear-gradient(135deg, #064e3b 0%, #065f46 35%, #0c4a6e 100%); min-height: 420px;">
-    <div class="container">
-        <div class="row align-items-center min-vh-50">
-            <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">Train Your Mind with Premium Audio, Ebooks, and Audiobooks</h1>
-                <p class="lead mb-4">Discover mental wellness audio, daily affirmations, sleep music, meditation tracks, healing frequencies, and the <strong>Practicing Happiness</strong> ebook and audiobook designed for emotional resilience and daily mind training.</p>
-                <div class="d-flex gap-3 flex-wrap">
-                    <a href="{{ route('products') }}" class="btn btn-light btn-lg">
-                        <i class="fas fa-music me-2"></i>Browse Store
-                    </a>
-                    <a href="{{ route('about') }}" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-book-open me-2"></i>About Practicing Happiness
-                    </a>
-                </div>
+<!-- Responsive mental fitness hero slider -->
+<section class="mf-hero" aria-label="Mental fitness highlights" data-mf-hero>
+  <div class="mf-hero-track">
+    @foreach ($heroBanners as $index => $slide)
+      <article class="mf-hero-slide {{ $index === 0 ? 'is-active' : '' }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}" data-mf-slide>
+        <picture class="mf-hero-picture">
+          <source media="(max-width: 767px)" srcset="{{ asset($slide['mobile']) }}">
+          <img src="{{ asset($slide['desktop']) }}" alt="" width="1600" height="720" {{ $index === 0 ? 'fetchpriority=high' : 'loading=lazy' }}>
+        </picture>
+        @if(($slide['mode']??'overlay') !== 'complete')<div class="mf-hero-shade"></div>@endif
+        <div class="container mf-hero-inner {{ ($slide['mode']??'overlay') === 'complete' ? 'mf-complete' : '' }}">
+          @if(($slide['mode']??'overlay') === 'complete')
+          <div class="mf-complete-links">
+             <a href="{{ $slide['button1_url'] ?: route('products') }}" aria-label="{{ $slide['button1_text'] ?: 'Browse Store' }}"></a>
+             <a href="{{ $slide['button2_url'] ?: route('about') }}" aria-label="{{ $slide['button2_text'] ?: 'Explore Practicing Happiness' }}"></a>
+          </div>
+          @else
+          <div class="mf-hero-copy">
+            <p class="mf-hero-eyebrow">MENTAL FITNESS · TRAIN YOUR MIND</p>
+            <h1 class="mf-hero-title">{{ Str::before($slide['title'], $slide['accent']) }}<span>{{ $slide['accent'] }}</span></h1>
+            <p class="mf-hero-intro">{{ $slide['intro'] }}</p>
+            <p class="mf-hero-detail">{{ $slide['detail'] }}</p>
+            <div class="mf-hero-actions">
+              <a class="btn btn-light btn-lg" href="{{ $slide['button1_url'] ?: route('products') }}"><i class="fas fa-music me-2"></i> {{ $slide['button1_text'] ?: 'Browse Store' }}</a>
+              <a class="btn btn-outline-light btn-lg" href="{{ $slide['button2_url'] ?: route('about') }}"><i class="fas fa-book-open me-2"></i> {{ $slide['button2_text'] ?: 'Explore Practicing Happiness' }}</a>
             </div>
-            <div class="col-lg-6 text-center">
-                <div class="hero-image mt-4 mt-lg-0">
-                    <div class="position-relative d-inline-block">
-                        <i class="fas fa-brain fa-8x text-white" style="opacity:0.15;"></i>
-                        <i class="fas fa-bolt position-absolute" style="top:44%;left:50%;transform:translate(-50%,-50%);font-size:3.5rem;color:#34d399;filter:drop-shadow(0 0 18px rgba(52,211,153,0.55));"></i>
-                    </div>
-                </div>
-            </div>
+          </div>
+          @endif
         </div>
+      </article>
+    @endforeach
+  </div>
+  @if($heroBanners->count() > 1)
+  <div class="mf-hero-controls" aria-label="Slideshow controls">
+    <button type="button" class="mf-hero-arrow" data-mf-prev aria-label="Previous slide">‹</button>
+    <div class="mf-hero-dots">
+      @foreach($heroBanners as $i => $slide)
+       <button type="button" class="{{ $i === 0 ? 'is-active' : '' }}" data-mf-dot="{{ $i }}" aria-label="Show {{ $slide['title'] }} slide" @if($i === 0) aria-current="true" @endif></button>
+      @endforeach
     </div>
+    <button type="button" class="mf-hero-arrow" data-mf-next aria-label="Next slide">›</button>
+  </div>
+  @endif
 </section>
+@include('livewire.partials.campaign-welcome')
+
+<section class="container my-4" aria-label="Discover Mental Fitness">
+  <div style="background:#f0f7f1;border:1px solid #d2e5d6;display:flex;gap:22px;align-items:center;padding:17px;flex-wrap:wrap">
+    <a href="{{ route('mental-fitness.discover') }}" style="flex:0 1 350px;min-width:230px;max-width:100%;position:relative" aria-label="Watch the free Mental Fitness introduction">
+      <img src="{{ asset('videos/mental-fitness-discovery-v1-poster.jpg') }}" alt="Peaceful mountain lake, Mental Fitness introductory video" width="640" height="360" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover">
+      <span aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#14583ee6;border-radius:50%;width:57px;height:57px;color:white;display:flex;align-items:center;justify-content:center;font-size:23px">▶</span>
+    </a>
+    <div style="flex:1 1 300px">
+      <div style="font-size:.76rem;font-weight:800;letter-spacing:.09em;color:#307d62;text-transform:uppercase;margin-bottom:7px">Free video introduction</div>
+      <h2 style="font-weight:800;font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.2;color:#174b3a;margin-bottom:8px">Mental Fitness: A better way to think. A better way to live.</h2>
+      <p style="color:#426356;font-size:.94rem;line-height:1.5;margin:0 0 12px">Explore confidence, calmness, purpose, patience and positive habits through our growing audiobook collection.</p>
+      <a href="{{ route('mental-fitness.discover') }}" style="display:inline-block;background:#176247;color:#fff;font-weight:750;text-decoration:none;padding:11px 18px">Watch the 2-minute introduction</a>
+    </div>
+  </div>
+</section>
+
+<section class="py-3" style="background:#eef7f0;border-bottom:1px solid #d6eadd" aria-label="Practicing Happiness feature">
+ <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+  <div><strong style="color:#1c5546">Practicing Happiness — Ebook &amp; Audiobook</strong><div class="small text-muted">Explore practical positive thinking, emotional resilience and everyday happiness habits. Read or listen in English or Hindi with a free audiobook preview.</div></div>
+  <a class="btn btn-success text-nowrap" href="{{ url('/practicing-happiness') }}">Explore Practicing Happiness <i class="fas fa-arrow-right ms-1"></i></a>
+ </div>
+</section>
+<nav class="mf-home-pathways" aria-label="Choose how to begin">
+  <div class="container">
+    <div class="mf-home-pathways-grid">
+      <a href="{{ route('audiobooks.index') }}" class="mf-home-pathway">
+        <i class="fas fa-headphones" aria-hidden="true"></i><span><strong>Explore audiobook collections</strong><small>Focused titles or complete five-book bundles</small></span><i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+      <a href="{{ route('subscription') }}" class="mf-home-pathway">
+        <i class="fas fa-infinity" aria-hidden="true"></i><span><strong>Discover membership</strong><small>Explore the wider audio and wellness library</small></span><i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</nav>
+<style>
+.mf-home-pathways{padding:16px 0;background:#f6faf7;border-bottom:1px solid #dce8df}
+.mf-home-pathways-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mf-home-pathway{display:flex;align-items:center;gap:13px;padding:16px 18px;background:#fff;border:1px solid #d4e5d9;color:#194b3d;text-decoration:none;min-width:0}
+.mf-home-pathway:hover{border-color:#268266;color:#155741}
+.mf-home-pathway>i:first-child{font-size:1.3rem;color:#218366;width:28px;text-align:center;flex-shrink:0}
+.mf-home-pathway>span{min-width:0;flex:1}
+.mf-home-pathway strong,.mf-home-pathway small{display:block}
+.mf-home-pathway small{margin-top:3px;color:#5c6d63;font-size:.81rem}
+@media(max-width:767px){.mf-home-pathways-grid{grid-template-columns:1fr;gap:9px}.mf-home-pathway{padding:12px 15px}}
+.mf-hero{position:relative;background:#064e3b;color:#fff;overflow:hidden}
+.mf-hero-track{position:relative;height:clamp(445px,38vw,650px)}
+.mf-hero-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;pointer-events:none}
+.mf-hero-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
+.mf-hero-picture,.mf-hero-picture img,.mf-hero-shade{position:absolute;inset:0;width:100%;height:100%}
+.mf-hero-picture img{object-fit:cover;object-position:center}
+.mf-hero-shade{background:linear-gradient(90deg,rgba(1,50,42,.92),rgba(1,64,51,.78) 44%,rgba(0,63,55,.10) 100%)}
+.mf-hero-inner{position:relative;height:100%;display:flex;align-items:center}
+.mf-hero-copy{max-width:730px;padding:45px 0 75px;text-shadow:0 1px 10px rgba(0,0,0,.15)}
+.mf-hero-eyebrow{font-size:.77rem;letter-spacing:.19em;font-weight:700;color:#a7f3d0;margin-bottom:18px}
+.mf-hero-title{font-size:clamp(2.4rem,4.3vw,4.3rem);font-weight:800;line-height:1.13;letter-spacing:-.025em;margin-bottom:20px}
+.mf-hero-title span{color:#2de4b2}
+.mf-hero-intro{font-size:clamp(1.05rem,1.6vw,1.4rem);font-weight:650;line-height:1.5;margin-bottom:12px}
+.mf-hero-detail{font-size:clamp(.92rem,1.2vw,1.09rem);line-height:1.55;color:#e2f4ef;margin-bottom:25px}
+.mf-hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.mf-hero-actions .btn{font-size:1rem;font-weight:600}
+.mf-complete-links{position:absolute;inset:0;pointer-events:none}
+.mf-complete-links a{position:absolute;top:70%;height:13%;width:19%;pointer-events:auto}
+.mf-complete-links a:first-child{left:8%}
+.mf-complete-links a:last-child{left:29%;width:28%}
+.mf-hero-inner.mf-complete{pointer-events:none}
+.mf-hero-inner.mf-complete a{pointer-events:auto}
+.mf-hero-controls{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;z-index:3}
+.mf-hero-arrow{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:50%;width:34px;height:34px;font-size:1.5rem;line-height:1;cursor:pointer}
+.mf-hero-dots{display:flex;gap:9px;align-items:center}
+.mf-hero-dots button{width:10px;height:10px;border-radius:50%;border:1px solid #fff;background:transparent;padding:0;cursor:pointer}
+.mf-hero-dots button.is-active{background:#fff;transform:scale(1.2)}
+@media(max-width:767px){
+.mf-complete-links a{top:80%;height:7%;width:78%!important;left:11%!important}
+ .mf-complete-links a:last-child{top:89%}
+ .mf-hero-track{height:clamp(580px,135vw,760px)}
+ .mf-hero-picture img{object-position:center top}
+ .mf-hero-shade{background:linear-gradient(180deg,rgba(0,50,43,.02) 0%,rgba(0,55,48,.15) 31%,rgba(0,52,45,.96) 67%,rgba(0,53,45,.98) 100%)}
+ .mf-hero-inner{align-items:flex-end}
+ .mf-hero-copy{padding:0 0 76px;max-width:100%}
+ .mf-hero-eyebrow{font-size:.62rem;margin-bottom:9px}
+ .mf-hero-title{font-size:clamp(1.95rem,8vw,2.85rem);margin-bottom:12px}
+ .mf-hero-intro{font-size:1.03rem;line-height:1.4;margin-bottom:8px}
+ .mf-hero-detail{font-size:.87rem;line-height:1.4;margin-bottom:16px}
+ .mf-hero-actions{gap:8px}
+ .mf-hero-actions .btn{width:100%;font-size:.9rem;padding:.55rem .75rem}
+ .mf-hero-controls{bottom:17px}
+}
+@media(prefers-reduced-motion:reduce){.mf-hero-slide{transition:none}}
+</style>
+<script>
+(function(){
+ function initHero(){
+  const root=document.querySelector('[data-mf-hero]');if(!root||root.dataset.mfReady||!root.querySelector('[data-mf-prev]'))return;
+  root.dataset.mfReady='1';
+  const slides=[...root.querySelectorAll('[data-mf-slide]')],dots=[...root.querySelectorAll('[data-mf-dot]')];
+  let index=0,timer;
+  function show(i){index=(i+slides.length)%slides.length;slides.forEach((s,n)=>{s.classList.toggle('is-active',n===index);s.setAttribute('aria-hidden',n===index?'false':'true')});dots.forEach((d,n)=>{d.classList.toggle('is-active',n===index);if(n===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
+  function stop(){clearInterval(timer)}
+  function start(){stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),6500)}
+  root.querySelector('[data-mf-prev]').addEventListener('click',()=>{show(index-1);start()});
+  root.querySelector('[data-mf-next]').addEventListener('click',()=>{show(index+1);start()});
+  dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));
+  root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);
+  root.addEventListener('focusin',stop);root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))start()});
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+  start();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initHero);else initHero();
+ document.addEventListener('livewire:navigated',initHero);
+})();
+</script>
 
 <!-- Categories Section -->
 <section class="py-5 bg-light">
@@ -163,7 +292,7 @@
                                         $pricing = $product->getStudentPriceData(auth()->user());
                                     @endphp
                                     @if($isIndia)
-                                        @if($pricing['student_applied'] || ($product->hasDiscount() && $product->inr_sale_price))
+                                        @if($pricing['student_applied'] || ($pricing['final_inr'] < $pricing['base_inr']))
                                             <span class="h6 text-primary">&#8377;{{ number_format($pricing['final_inr'], 0) }}</span>
                                             <span class="text-muted text-decoration-line-through ms-1">&#8377;{{ number_format($pricing['base_inr'], 0) }}</span>
                                         @else
@@ -207,174 +336,116 @@
 </section>
 @endif
 
-<!-- New Releases Section -->
-@if($newProducts->count() > 0)
-<section class="py-5 bg-light">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold">New Releases</h2>
-            <p class="lead text-muted">Latest additions to our wellness audio, ebook, and audiobook collection</p>
+<!-- New Releases: prefer local narration without duplicating titles -->
+@php
+ $homeIsIndia = session('user_currency') === 'INR';
+ $preferredNarration = $homeIsIndia ? 'en-IN' : 'en-US';
+ $editionProducts = $newProducts->filter(fn($p) => !empty($p->catalogue_key) && !$p->is_bundle);
+ $editionKey = fn($p) => $p->catalogue_key ?: $p->slug;
+ $preferredReleases = $editionProducts
+     ->filter(fn($p) => strcasecmp($p->edition_language ?? '', $preferredNarration) === 0)
+     ->unique($editionKey)->take(4)->values();
+ $hindiReleases = $homeIsIndia ? $newProducts
+     ->filter(fn($p) => in_array(strtolower($p->edition_language ?? ''), ['hi','hi-in','hindi'], true))
+     ->unique($editionKey)->take(4)->values() : collect();
+ $otherReleases = $editionProducts
+     ->reject(fn($p) => strcasecmp($p->edition_language ?? '', $preferredNarration) === 0
+         || ($homeIsIndia && in_array(strtolower($p->edition_language ?? ''), ['hi','hi-in','hindi'], true)))
+     ->unique($editionKey)->take(8)->values();
+ $displayReleases = $preferredReleases->isNotEmpty() ? $preferredReleases : $newProducts->unique($editionKey)->take(4)->values();
+@endphp
+@if($displayReleases->isNotEmpty())
+<section class="py-5 mf-new-releases" id="new-releases" style="background:#f5f8f6">
+ <div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+   <div><div class="small fw-bold text-success text-uppercase mb-2" style="letter-spacing:.12em">Fresh listening</div>
+    <h2 class="display-6 fw-bold mb-2">New Releases</h2>
+    <p class="text-muted mb-0">Discover a new idea to practise, one audiobook at a time. {{ $homeIsIndia ? 'Featuring Indian English narration.' : 'Featuring US English narration.' }}</p></div>
+   <a href="{{ route('audiobooks.index') }}" class="btn btn-outline-success">Explore collections <i class="fas fa-arrow-right ms-1"></i></a>
+  </div>
+  <div class="row g-3 g-lg-4">
+   @foreach($displayReleases as $product)
+    @php
+     $isIndia = session('user_currency') === 'INR';
+     $isAudioBook = (bool) ($product->catalogue_key ?? false);
+     $fallbackArt = asset('images/audiobook-covers/art-'.(($loop->index % 6)+1).'.webp');
+     $artUrl = $isAudioBook ? $fallbackArt : ($product->productImageUrl('cover') ?: asset('images/categories/wellness.jpg'));
+     $priceData = $product->getStudentPriceData(auth()->user());
+     $price = $priceData[$isIndia ? 'final_inr' : 'final_usd'];
+     $regular = $priceData[$isIndia ? 'base_inr' : 'base_usd'];
+     $symbol = $isIndia ? '₹' : '$';
+     $decimals = $isIndia ? 0 : 2;
+    @endphp
+    <div class="col-sm-6 col-lg-3">
+     <article class="mf-release-card h-100">
+      <a class="mf-release-art" href="{{ route('products.show',$product->slug) }}" aria-label="View {{ $product->name }}">
+       <img src="{{ $artUrl }}" alt="{{ $product->name }}" loading="lazy" width="640" height="400">
+       <span class="mf-release-tag">New</span>
+      </a>
+      <div class="mf-release-body">
+       <div class="small text-muted mb-2">{{ $product->category->name ?? 'Mental fitness audio' }}</div>
+       <h3 class="h6 fw-bold mb-3"><a class="text-decoration-none text-dark" href="{{ route('products.show',$product->slug) }}">{{ $product->name }}</a></h3>
+       <div class="mt-auto">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+         <strong class="fs-5" style="color:#146443">{{ $symbol }}{{ number_format($price,$decimals) }}</strong>
+         @if($regular > $price)<del class="small text-muted">{{ $symbol }}{{ number_format($regular,$decimals) }}</del>@endif
+         <span class="small text-muted">One-time purchase</span>
         </div>
-        <div class="row g-4">
-            @foreach($newProducts as $product)
-                <div class="col-md-6 col-lg-3">
-                    <div class="card h-100 product-card border-0 shadow-sm">
-                        <div class="position-relative">
-                            @if($product->productImageUrl('cover'))
-                                <img src="{{ $product->productImageUrl('cover') }}" class="card-img-top" alt="{{ $product->name }}" style="height: 180px; object-fit: cover;">
-                            @else
-                                @php
-                                    $catSlugN = strtolower($product->category->name ?? $product->category ?? '');
-                                    if (str_contains($catSlugN, 'confidence') || str_contains($catSlugN, 'hypnosis')) { $n_img = 'confidence.jpg'; }
-                                    elseif (str_contains($catSlugN, 'relax') || str_contains($catSlugN, 'bliss') || str_contains($catSlugN, 'sleep')) { $n_img = 'relaxation.jpg'; }
-                                    elseif (str_contains($catSlugN, 'motivat') || str_contains($catSlugN, 'inspir') || str_contains($catSlugN, 'quot')) { $n_img = 'motivation.jpg'; }
-                                    elseif (str_contains($catSlugN, 'happin') || str_contains($catSlugN, 'positive') || str_contains($catSlugN, 'attitude')) { $n_img = 'happiness.jpg'; }
-                                    elseif (str_contains($catSlugN, 'goal') || str_contains($catSlugN, 'achiev') || str_contains($catSlugN, 'time') || str_contains($catSlugN, 'manage')) { $n_img = 'goals.jpg'; }
-                                    elseif (str_contains($catSlugN, 'resilien') || str_contains($catSlugN, 'failure')) { $n_img = 'resilience.jpg'; }
-                                    elseif (str_contains($catSlugN, 'smok') || str_contains($catSlugN, 'quit')) { $n_img = 'quit-smoking.jpg'; }
-                                    elseif (str_contains($catSlugN, 'meditat')) { $n_img = 'meditation.jpg'; }
-                                    else { $n_img = 'wellness.jpg'; }
-                                @endphp
-                                <img src="{{ asset('images/categories/' . $n_img) }}" class="card-img-top" alt="{{ $product->name }}" style="height: 180px; object-fit: cover;">
-                            @endif
-                            
-                            <span class="badge bg-success position-absolute top-0 start-0 m-2">
-                                <i class="fas fa-sparkles me-1"></i>New
-                            </span>
-                        </div>
-
-                        <div class="card-body">
-                            <h6 class="card-title">{{ $product->name }}</h6>
-                            <p class="card-text text-muted small">
-                                {{ $product->category->name }}
-                                @if($product->isPdfOnlyBook())
-                                    <span class="badge bg-danger ms-1">PDF</span>
-                                @elseif($product->isBookWithAudio())
-                                    <span class="badge bg-info ms-1">Book + Audio</span>
-                                @endif
-                            </p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                @php $isIndia = session('user_currency') === 'INR'; @endphp
-                                @if($isIndia)
-                                    <span class="h6 text-primary mb-0">&#8377;{{ number_format($product->inr_price ?: $product->getCurrentPrice() * 100, 0) }}</span>
-                                @else
-                                    <span class="h6 text-primary mb-0">${{ number_format($product->getCurrentPrice(), 2) }}</span>
-                                @endif
-                                @if($product->hasAudioPreviewSource())
-                                    <button class="btn btn-outline-primary btn-sm" onclick="playPreview({{ $product->id }})">
-                                        <i class="fas fa-play"></i>
-                                    </button>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
+        <a class="btn btn-success w-100" href="{{ route('products.show',$product->slug) }}">View audiobook <i class="fas fa-arrow-right ms-1"></i></a>
+       </div>
+      </div>
+     </article>
     </div>
+   @endforeach
+  </div>
+  @if($hindiReleases->isNotEmpty())
+  <div class="mt-5 pt-3 border-top">
+   <h3 class="h4 fw-bold mb-2">हिन्दी में सुनें · Hindi Audiobooks</h3>
+   <p class="text-muted">Prefer Hindi? Explore these editions separately.</p>
+   <div class="row g-3">
+    @foreach($hindiReleases as $hindiBook)
+     <div class="col-sm-6 col-lg-3"><a class="mf-edition-link" href="{{ route('products.show',$hindiBook->slug) }}"><i class="fas fa-headphones me-2" aria-hidden="true"></i><span>{{ $hindiBook->display_title ?: $hindiBook->name }}</span><i class="fas fa-arrow-right ms-auto" aria-hidden="true"></i></a></div>
+    @endforeach
+   </div>
+  </div>
+  @endif
+  @if($otherReleases->isNotEmpty())
+  <details class="mf-alt-editions mt-4">
+   <summary class="btn btn-outline-success">{{ $homeIsIndia ? 'Looking for English (US) narration?' : 'Looking for English (India) narration?' }} <i class="fas fa-chevron-down ms-1" aria-hidden="true"></i></summary>
+   <div class="row g-3 mt-2">
+    @foreach($otherReleases as $alternateBook)
+     <div class="col-sm-6 col-lg-3"><a class="mf-edition-link" href="{{ route('products.show',$alternateBook->slug) }}"><span>{{ $alternateBook->display_title ?: $alternateBook->name }}</span><i class="fas fa-arrow-right ms-auto" aria-hidden="true"></i></a></div>
+    @endforeach
+   </div>
+  </details>
+  @endif
+ </div>
 </section>
+<style>
+.mf-new-releases .mf-edition-link{display:flex;align-items:center;gap:8px;height:100%;padding:14px;border:1px solid #d7e8dc;background:#fff;text-decoration:none;color:#225d47;font-weight:650}
+.mf-new-releases .mf-edition-link:hover{background:#ecf7ef}
+.mf-new-releases .mf-alt-editions summary{list-style:none;cursor:pointer;display:inline-block}
+.mf-new-releases .mf-alt-editions summary::-webkit-details-marker{display:none}
+.mf-new-releases .mf-release-card{display:flex;flex-direction:column;background:white;border:1px solid #dde8e1;overflow:hidden}
+.mf-new-releases .mf-release-art{position:relative;display:block;aspect-ratio:4/3;background:#e7eee8;overflow:hidden}
+.mf-new-releases .mf-release-art img{width:100%;height:100%;object-fit:contain;display:block}
+.mf-new-releases .mf-release-tag{position:absolute;left:12px;top:12px;padding:5px 12px;background:#177b54;color:#fff;font-size:.76rem;font-weight:750}
+.mf-new-releases .mf-release-body{display:flex;flex-direction:column;flex:1;padding:18px}
+.mf-new-releases .mf-release-body h3{line-height:1.4}
+@media(max-width:575px){.mf-new-releases .mf-release-art{aspect-ratio:4/3}.mf-new-releases .mf-release-body{padding:16px}}
+</style>
 @endif
 
-<!-- Subscription CTA Section -->
-<section id="subscription" class="py-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
-    <div class="container">
-        <div class="text-center text-white mb-5">
-            <span class="badge bg-primary mb-3 px-3 py-2">SUBSCRIPTION PLANS</span>
-            <h2 class="display-5 fw-bold mb-3">Unlock Your Full Mental Potential</h2>
-            <p class="lead text-light opacity-75 mb-0">Choose the plan that fits your journey. Cancel any time, no questions asked.</p>
-        </div>
-
-        @php $isIndia = session('user_currency') === 'INR'; @endphp
-        <div class="row g-4 justify-content-center">
-
-            {{-- Free / Limited Plan --}}
-            <div class="col-sm-6 col-lg-3">
-                <div class="card h-100 border-0 shadow text-center p-4" style="background:#1e293b;border:1px solid rgba(255,255,255,0.08)!important;">
-                    <div class="mb-3"><span class="badge bg-secondary px-3 py-2">FREE</span></div>
-                    <h5 class="text-white fw-bold">Trial</h5>
-                    <div class="display-5 fw-bold text-white my-3">₹0<small class="fs-6 fw-normal" style="color:#94a3b8;">/forever</small></div>
-                    <ul class="list-unstyled text-start text-light small mb-4 flex-grow-1">
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>3 free audio tracks</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>30-second previews</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Mobile app access</li>
-                        <li class="mb-2" style="color:#64748b;"><i class="fas fa-times text-danger me-2"></i>Downloads</li>
-                        <li class="mb-2" style="color:#64748b;"><i class="fas fa-times text-danger me-2"></i>Unlimited access</li>
-                    </ul>
-                    <a href="{{ route('register') }}" class="btn btn-outline-light w-100">Start Free</a>
-                </div>
-            </div>
-
-            {{-- Starter Plan --}}
-            <div class="col-sm-6 col-lg-3">
-                <div class="card h-100 border-0 shadow text-center p-4" style="background:#1e293b;border:1px solid rgba(255,255,255,0.08)!important;">
-                    <div class="mb-3"><span class="badge bg-info px-3 py-2">STARTER</span></div>
-                    <h5 class="text-white fw-bold">Essential</h5>
-                    <div class="display-5 fw-bold text-info my-3">
-                        @if($isIndia) ₹490 @else $4.90 @endif
-                        <small class="fs-6 fw-normal" style="color:#94a3b8;">/month</small>
-                    </div>
-                    <ul class="list-unstyled text-start text-light small mb-4 flex-grow-1">
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>5 products of your choice</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Stream &amp; download</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Mobile app access</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Email support</li>
-                        <li class="mb-2" style="color:#64748b;"><i class="fas fa-times text-danger me-2"></i>Unlimited products</li>
-                    </ul>
-                    <a href="{{ route('subscription') }}" class="btn btn-info w-100">Get Started</a>
-                </div>
-            </div>
-
-            {{-- Monthly All-Access --}}
-            <div class="col-sm-6 col-lg-3 position-relative">
-                <div class="position-absolute top-0 start-50 translate-middle" style="z-index:2;">
-                    <span class="badge bg-warning text-dark px-3 py-2 shadow fw-bold">MOST POPULAR</span>
-                </div>
-                <div class="card h-100 border-0 shadow-lg text-center p-4" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);border:2px solid #3b82f6!important;transform:scale(1.04);">
-                    <div class="mb-3 mt-2"><span class="badge bg-primary px-3 py-2">ALL ACCESS</span></div>
-                    <h5 class="text-white fw-bold">Monthly</h5>
-                    <div class="display-5 fw-bold text-white my-3">
-                        @if($isIndia) ₹1,999 @else $19.99 @endif
-                        <small class="fs-6 fw-normal text-white opacity-75">/month</small>
-                    </div>
-                    <ul class="list-unstyled text-start text-light small mb-4 flex-grow-1">
-                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Unlimited product access</li>
-                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Stream &amp; download all</li>
-                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>New releases first access</li>
-                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Mobile app + offline</li>
-                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Priority support</li>
-                    </ul>
-                    <a href="{{ route('subscription') }}" class="btn btn-warning text-dark fw-bold w-100">Start Free Trial</a>
-                </div>
-            </div>
-
-            {{-- Yearly Plan --}}
-            <div class="col-sm-6 col-lg-3">
-                <div class="card h-100 border-0 shadow text-center p-4" style="background:#1e293b;border:1px solid rgba(52,211,153,0.3)!important;">
-                    <div class="mb-3"><span class="badge bg-success px-3 py-2">YEARLY</span></div>
-                    <h5 class="text-white fw-bold">Annual</h5>
-                    <div class="display-5 fw-bold text-success my-3">
-                        @if($isIndia) ₹19,999 @else $199.99 @endif
-                        <small class="fs-6 fw-normal" style="color:#94a3b8;">/year</small>
-                    </div>
-                    @if($isIndia)
-                        <p class="text-success small fw-bold mb-3"><i class="fas fa-tag me-1"></i>Save ₹4,000 vs monthly!</p>
-                    @else
-                        <p class="text-success small fw-bold mb-3"><i class="fas fa-tag me-1"></i>Save $39.89 vs monthly!</p>
-                    @endif
-                    <ul class="list-unstyled text-start text-light small mb-4 flex-grow-1">
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Everything in Monthly</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>2 months free</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Exclusive yearly content</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Dedicated support</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Early feature access</li>
-                    </ul>
-                    <a href="{{ route('subscription') }}" class="btn btn-success w-100">Get Yearly Plan</a>
-                </div>
-            </div>
-        </div>
-
-        <p class="text-center mt-4 small" style="color:#94a3b8;">All plans include our mobile app for Android &amp; iOS. Secure payments via Razorpay &amp; PayPal.</p>
-    </div>
+<!-- Subscription discovery: canonical plan details are maintained on the membership page -->
+<section id="subscription" class="py-5" style="background:#182f34;color:white">
+ <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+  <div>
+   <div class="small text-uppercase fw-bold mb-2" style="color:#bfe5d6;letter-spacing:.12em">More ways to practise</div>
+   <h2 class="h2 fw-bold mb-2 text-white">Explore the full Mental Fitness library</h2>
+   <p class="mb-0" style="color:#e0eeea;max-width:700px">Enjoy eligible audiobooks, guided audio, affirmations and music through membership. Or choose individual titles above with a one-time purchase.</p>
+  </div>
+  <a class="btn btn-light btn-lg flex-shrink-0" href="{{ route('subscription') }}">Explore membership plans <i class="fas fa-arrow-right ms-1"></i></a>
+ </div>
 </section>
 
 <!-- About Section -->
@@ -504,7 +575,6 @@ function showCartToast(message, isError = false) {
     </div>`;
     document.body.appendChild(bar);
     setTimeout(() => { if (bar.parentNode) bar.remove(); }, 5000);
-}
 }
 </script>
 @endpush

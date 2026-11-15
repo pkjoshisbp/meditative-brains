@@ -22,11 +22,12 @@ class ProductCategory extends Model implements HasMedia
         'meta_keywords',
         'is_active',
         'sort_order',
-        'parent_id'
+        'parent_id', 'is_audiobook_collection', 'tagline', 'cover_image'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_audiobook_collection' => 'boolean',
     ];
 
     public function getSlugOptions(): SlugOptions

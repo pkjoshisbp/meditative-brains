@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\TtsAudioClip;
 use App\Services\TtsAudioGeneratorService;
 use App\Services\AzureVoiceCatalogService;
+use App\Services\ElevenLabsTtsService;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 
@@ -14,6 +15,15 @@ class AudioGenerator extends Component
     public string $language = 'en-US';
     public string $speaker = 'en-US-AriaNeural';
     public string $engine = 'azure';
+    public string $elevenModel = 'eleven_multilingual_v2';
+    public array $elevenVoices = [];
+    public string $elevenVoiceId = '';
+    public string $elevenLanguage = 'hi-IN';
+    public string $elevenAccent = '';
+    public array $elevenAccents = [];
+    public array $filteredElevenVoices = [];
+    public float $elevenStability = 0.55;
+    public float $elevenSimilarity = 0.75;
     public string $audioText = '';
 
     public string $speakerStyle = '';
@@ -44,7 +54,13 @@ class AudioGenerator extends Component
             'audioText' => 'required|string|min:1',
             'language' => 'required|string|max:30',
             'speaker' => 'required|string|max:190',
-            'engine' => 'required|in:azure,vits',
+            'engine' => 'required|in:azure,vits,elevenlabs',
+            'elevenModel' => 'required_if:engine,elevenlabs|in:eleven_multilingual_v2,eleven_v3,eleven_flash_v2_5,eleven_v4,eleven_v4_turbo',
+            'elevenVoiceId' => 'required_if:engine,elevenlabs|string|max:190',
+            'elevenLanguage' => 'required_if:engine,elevenlabs|string|in:hi-IN,en-US,en-IN,ta-IN,te-IN,bn-IN,gu-IN,mr-IN,kn-IN,ml-IN,pa-IN,or-IN,fr-FR,es-ES,de-DE',
+            'elevenAccent' => 'nullable|string|max:80',
+            'elevenStability' => 'numeric|between:0,1',
+            'elevenSimilarity' => 'numeric|between:0,1',
         ];
     }
 
@@ -100,6 +116,49 @@ class AudioGenerator extends Component
         $this->expressionStyle = '';
     }
 
+    public function updatedEngine(): void
+    {
+        if ($this->engine === 'elevenlabs') {
+            $this->speakerStyle = '';
+            $this->speakerPersonality = '';
+            $this->elevenVoices = app(ElevenLabsTtsService::class)->voices();
+            $this->refreshElevenFilters();
+        }
+    }
+
+    private function refreshElevenFilters(): void
+    {
+        $languageCode = strtolower(explode('-', $this->elevenLanguage)[0]);
+        $native = array_values(array_filter($this->elevenVoices, fn ($v) => ($v['language'] ?? '') === $languageCode));
+        // Voices can speak multiple languages; retain access if none is tagged as native.
+        $pool = $native ?: $this->elevenVoices;
+        usort($pool, fn ($a, $b) =>
+            (($a['accent'] ?? '') === 'standard' ? 0 : 1) <=> (($b['accent'] ?? '') === 'standard' ? 0 : 1)
+        );
+        $this->elevenAccents = array_values(array_unique(array_filter(array_column($pool, 'accent'))));
+        sort($this->elevenAccents);
+        if ($this->elevenAccent && !in_array($this->elevenAccent, $this->elevenAccents, true)) {
+            $this->elevenAccent = '';
+        }
+        $this->filteredElevenVoices = array_values(array_filter($pool, fn ($v) =>
+            $this->elevenAccent === '' || ($v['accent'] ?? '') === $this->elevenAccent
+        ));
+        if (!in_array($this->elevenVoiceId, array_column($this->filteredElevenVoices, 'voice_id'), true)) {
+            $this->elevenVoiceId = (string) ($this->filteredElevenVoices[0]['voice_id'] ?? '');
+        }
+    }
+
+    public function updatedElevenLanguage(): void
+    {
+        $this->elevenAccent = '';
+        $this->refreshElevenFilters();
+    }
+
+    public function updatedElevenAccent(): void
+    {
+        $this->refreshElevenFilters();
+    }
+
     public function updatedLanguage(): void
     {
         $this->refreshSpeakers();
@@ -142,8 +201,11 @@ class AudioGenerator extends Component
             $text = trim($this->audioText);
             $options = [
                 'engine' => $this->engine,
-                'language' => $this->language,
-                'speaker' => $this->speaker,
+                'language' => $this->engine === 'elevenlabs' ? $this->elevenLanguage : $this->language,
+                'speaker' => $this->engine === 'elevenlabs' ? $this->elevenVoiceId : $this->speaker,
+                'model' => $this->engine === 'elevenlabs' ? $this->elevenModel : null,
+                'stability' => $this->engine === 'elevenlabs' ? $this->elevenStability : null,
+                'similarity' => $this->engine === 'elevenlabs' ? $this->elevenSimilarity : null,
                 'speakerStyle' => $this->speakerStyle ?: null,
                 'speakerPersonality' => $this->speakerPersonality ?: null,
                 'prosodyRate' => $this->resolvedRate(),
@@ -159,8 +221,8 @@ class AudioGenerator extends Component
                 'category' => trim($this->category) ?: null,
                 'text_content' => $text,
                 'engine' => $this->engine,
-                'language' => $this->language,
-                'speaker' => $this->speaker,
+                'language' => $this->engine === 'elevenlabs' ? $this->elevenLanguage : $this->language,
+                'speaker' => $this->engine === 'elevenlabs' ? $this->elevenVoiceId : $this->speaker,
                 'speaker_style' => $this->speakerStyle ?: null,
                 'speaker_personality' => $this->speakerPersonality ?: null,
                 'expression_style' => null,
@@ -223,6 +285,15 @@ class AudioGenerator extends Component
         $this->category = '';
         $this->audioText = '';
         $this->engine = 'azure';
+        $this->elevenModel = 'eleven_multilingual_v2';
+        $this->elevenVoiceId = '';
+        $this->elevenVoices = [];
+        $this->filteredElevenVoices = [];
+        $this->elevenLanguage = 'hi-IN';
+        $this->elevenAccent = '';
+        $this->elevenAccents = [];
+        $this->elevenStability = 0.55;
+        $this->elevenSimilarity = 0.75;
         $this->language = 'en-US';
         $this->speaker = 'en-US-AriaNeural';
         $this->speakerStyle = '';

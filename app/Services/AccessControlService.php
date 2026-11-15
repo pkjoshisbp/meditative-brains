@@ -192,19 +192,12 @@ class AccessControlService
      */
     public function getAllTtsCategories(): array
     {
-        // This could be fetched from your TTS backend or stored in database
-        return [
-            'Self Confidence',
-            'Positive Attitude', 
-            'Quit Smoking',
-            'Will Power',
-            'Guided Visualization',
-            'Hypnotherapy for Self Confidence',
-            'Sleep Hypnosis',
-            'Stress Relief',
-            'Motivation',
-            'Focus & Concentration'
-        ];
+        // Keep the listing in sync with real, active TTS products and imported source categories.
+        return array_values(array_unique(array_merge(
+            \App\Models\TtsCategory::active()->pluck('name')->toArray(),
+            \App\Models\TtsAudioProduct::active()->pluck('category')->filter()->toArray(),
+            \App\Models\TtsSourceCategory::query()->pluck('category')->filter()->toArray()
+        )));
     }
 
     /**

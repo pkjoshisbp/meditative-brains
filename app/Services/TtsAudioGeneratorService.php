@@ -77,7 +77,7 @@ class TtsAudioGeneratorService
         // explicitly requested a fresh synthesis (for example, a full
         // audiobook chapter overwrite).
         if (file_exists($paths['absolutePath']) && !($options['forceRegenerate'] ?? false)) {
-            Log::info('[TTS] CACHE HIT — skipping Azure call, returning existing audio', [
+            Log::info('[TTS] CACHE HIT — returning existing audio', [
                 'path'         => $paths['relativePath'],
                 'speaker'      => $options['speaker'],
                 'rate'         => $options['prosodyRate'],
@@ -96,11 +96,92 @@ class TtsAudioGeneratorService
 
         if ($options['engine'] === 'azure') {
             $this->generateAzure($text, $paths['absolutePath'], $options);
-        } else {
+        } elseif ($options['engine'] === 'elevenlabs') {
+            app(ElevenLabsTtsService::class)->generate($text, $paths['absolutePath'], $options);
+        } elseif ($options['engine'] === 'vits') {
             $this->generateVits($text, $paths['absolutePath'], $options);
+        } else {
+            throw new \InvalidArgumentException('Unsupported speech engine.');
         }
 
         return ['relativePath' => $paths['relativePath'], 'audioUrl' => $paths['audioUrl'], 'absolutePath' => $paths['absolutePath']];
+    }
+
+    /**
+     * Synthesize distinct Azure audiobook sections with bounded concurrent HTTP requests.
+     * Results retain caller keys and are returned only after their audio files are saved.
+     * Existing per-section cache and usage accounting are preserved.
+     */
+    public function generateAzureParallel(array $items, array $options, int $concurrency = 3): array
+    {
+        $options = $this->normaliseOptions(array_merge($options, ['engine' => 'azure']));
+        $concurrency = max(1, min(3, $concurrency));
+        $results = [];
+        $pending = [];
+
+        foreach ($items as $key => $item) {
+            $text = (string) $item['text'];
+            $opts = array_merge($options, ['forceRegenerate' => (bool) ($item['forceRegenerate'] ?? false)]);
+            $paths = $this->buildPaths($text, $opts);
+            if (file_exists($paths['absolutePath']) && !$opts['forceRegenerate']) {
+                $results[$key] = $paths;
+                continue;
+            }
+            if (!is_dir(dirname($paths['absolutePath']))) {
+                mkdir(dirname($paths['absolutePath']), 0775, true);
+            }
+            $pending[$key] = ['text' => $text, 'options' => $opts, 'paths' => $paths];
+        }
+
+        foreach (array_chunk($pending, $concurrency, true) as $batch) {
+            $responses = Http::pool(function ($pool) use ($batch) {
+                $requests = [];
+                foreach ($batch as $key => $item) {
+                    $ssml = $this->buildSSML(array_merge($item['options'], ['text' => $item['text']]));
+                    $requests[] = $pool->as((string) $key)->timeout(180)->withHeaders([
+                        'Ocp-Apim-Subscription-Key' => $this->azureKey,
+                        'Content-Type' => 'application/ssml+xml',
+                        'X-Microsoft-OutputFormat' => 'riff-48khz-16bit-mono-pcm',
+                        'User-Agent' => 'MentalFitnessLaravelClient',
+                    ])->withBody($ssml, 'application/ssml+xml')->post($this->azureEndpoint);
+                }
+                return $requests;
+            });
+
+            foreach ($batch as $key => $item) {
+                $response = $responses[(string) $key] ?? null;
+                if (!$response instanceof \Illuminate\Http\Client\Response || !$response->successful()) {
+                    $status = $response instanceof \Illuminate\Http\Client\Response ? $response->status() : 0;
+                    $body = $response instanceof \Illuminate\Http\Client\Response ? $response->body() : 'Connection error';
+                    $this->notifyAzureQuotaIssue($status, $body);
+                    throw new \RuntimeException("Azure TTS section {$key} failed: HTTP {$status} - " . substr($body, 0, 500));
+                }
+
+                $wav = $response->body();
+                if ($wav === '') {
+                    throw new \RuntimeException("Azure TTS section {$key} returned empty audio");
+                }
+                $output = $item['paths']['absolutePath'];
+                $temp = $output . '.wav';
+                try {
+                    if (file_put_contents($temp, $wav) === false) {
+                        throw new \RuntimeException("Unable to write Azure WAV for section {$key}");
+                    }
+                    $this->audioToM4a($temp, $output);
+                } finally {
+                    if (file_exists($temp)) {
+                        unlink($temp);
+                    }
+                }
+                app(AzureTtsUsageService::class)->recordSuccessfulRequest(
+                    $item['text'], $item['options']['language'] ?? null,
+                    $item['options']['speaker'] ?? null, 'tts-audio-generator'
+                );
+                $results[$key] = $item['paths'];
+            }
+        }
+
+        return $results;
     }
 
     /**
@@ -665,9 +746,15 @@ class TtsAudioGeneratorService
             $options['prosodyVolume']      ?? 'medium',
             $options['speakerStyle']       ?? '',
             $options['speakerPersonality'] ?? '',
+            $options['engine'] ?? 'azure',
+            $options['model'] ?? '',
+            $options['stability'] ?? '',
+            $options['similarity'] ?? '',
         ])), 0, 8);
 
-        $relative = implode('/', [$lang, $cat, $speaker, "{$slug}-{$hash}-{$settingsFingerprint}.{$ext}"]);
+        $relative = $engine === 'elevenlabs'
+            ? implode('/', ['elevenlabs', $lang, $cat, $this->slugify($speaker, 100), "{$slug}-{$hash}-{$settingsFingerprint}.{$ext}"])
+            : implode('/', [$lang, $cat, $speaker, "{$slug}-{$hash}-{$settingsFingerprint}.{$ext}"]);
 
         if ($options['storageType'] === 'products') {
             $base       = $this->productsAudioBase;

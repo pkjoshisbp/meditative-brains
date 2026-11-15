@@ -119,6 +119,10 @@
                             @endif
                         </div>
 
+                        <div class="small text-muted border rounded p-2 mb-3">
+                            <i class="fas fa-headphones me-1"></i> <strong>Digital delivery:</strong> Audiobooks are listened to via the Mental Fitness app or your customer web panel; audio files are not provided for direct download. Purchased ebook PDFs can be downloaded from your account.
+                        </div>
+
                         @auth
                             @if($usesCcavenue)
                                 <form method="POST" action="{{ route('cart.checkout.ccavenue.start') }}">
@@ -136,8 +140,8 @@
                                 </form>
                             @endif
                         @else
-                            <a href="{{ route('login') }}" class="btn btn-primary w-100 btn-lg mb-3">
-                                <i class="fas fa-sign-in-alt me-2"></i>Login to Checkout
+                            <a href="{{ route('cart.continue') }}" class="btn btn-primary w-100 btn-lg mb-3">
+                                <i class="fas fa-sign-in-alt me-2"></i>Continue to Checkout
                             </a>
                         @endauth
 

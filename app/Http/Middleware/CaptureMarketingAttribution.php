@@ -13,7 +13,12 @@ class CaptureMarketingAttribution
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->isMethod('GET') || $request->expectsJson() || $this->shouldSkip($request)) {
+        // Ignore social preview scrapers and automated crawlers; these are not shoppers.
+        if (\App\Support\MarketingTraffic::isBot($request->userAgent())) {
+            return $next($request);
+        }
+        if (trim((string) $request->userAgent()) === '') return $next($request);
+        if (! $request->isMethod('GET') || $request->expectsJson() || $this->shouldSkip($request) || ! $request->hasSession()) {
             return $next($request);
         }
 
@@ -30,7 +35,17 @@ class CaptureMarketingAttribution
         $hasAttribution = collect(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'])
             ->contains(fn ($key) => $request->filled($key));
 
-        if (! $visit || $hasAttribution) {
+        // Repeated requests to the same campaign in a single session must not
+        // become extra visits. A genuinely different campaign can start a new visit.
+        $sameAttribution = $visit && $hasAttribution
+            && $visit->source === $this->source($request)
+            && ($visit->utm_source ?: null) === ($request->query('utm_source') ?: null)
+            && ($visit->utm_medium ?: null) === ($request->query('utm_medium') ?: null)
+            && ($visit->utm_campaign ?: null) === ($request->query('utm_campaign') ?: null)
+            && ($visit->utm_content ?: null) === ($request->query('utm_content') ?: null)
+            && ($visit->utm_term ?: null) === ($request->query('utm_term') ?: null);
+
+        if (! $visit || ($hasAttribution && ! $sameAttribution)) {
             $source = $this->source($request);
             $fbclid = $request->query('fbclid');
             $visit = MarketingVisit::create([
@@ -51,7 +66,9 @@ class CaptureMarketingAttribution
                 'fbp' => $request->cookie('_fbp'),
                 'fbc' => $request->cookie('_fbc') ?: ($fbclid ? 'fb.1.'.now()->timestamp.'.'.$fbclid : null),
                 'device_type' => $this->device($request->userAgent()),
-                'country' => $request->attributes->get('country_code'),
+                'country' => session('user_country'),
+                'region' => session('visitor_region'),
+                'city' => session('visitor_city'),
                 'user_agent' => $request->userAgent(),
                 'first_seen_at' => now(),
                 'last_seen_at' => now(),
@@ -69,10 +86,35 @@ class CaptureMarketingAttribution
                 'last_seen_at' => now(),
                 'fbp' => $visit->fbp ?: $request->cookie('_fbp'),
                 'fbc' => $visit->fbc ?: $request->cookie('_fbc'),
+                'country' => $visit->country ?: session('user_country'),
+                'region' => $visit->region ?: session('visitor_region'),
+                'city' => $visit->city ?: session('visitor_city'),
             ]);
         }
 
+        // Record every server-rendered page reached during the visit, including its landing page.
+        // Events are independent of visits, so navigating never increments the visit count.
+        MarketingEvent::create([
+            'visit_id' => $visit->id,
+            'user_id' => optional($request->user())->id,
+            'event_id' => (string) Str::uuid(),
+            'event_name' => 'PageView',
+            'page_url' => $request->url(),
+            'properties' => [
+                'path' => '/'.ltrim($request->path(), '/'),
+                'referrer_path' => $this->internalReferrerPath($request),
+            ],
+        ]);
+
         return $next($request);
+    }
+
+    private function internalReferrerPath(Request $request): ?string
+    {
+        $referrer = (string) $request->headers->get('referer');
+        $host = parse_url($referrer, PHP_URL_HOST);
+        if (! $host || strtolower(preg_replace('/^www\./i', '', $host)) !== strtolower(preg_replace('/^www\./i', '', $request->getHost()))) return null;
+        return parse_url($referrer, PHP_URL_PATH) ?: '/';
     }
 
     private function shouldSkip(Request $request): bool
@@ -87,7 +129,9 @@ class CaptureMarketingAttribution
         if ($request->filled('fbclid')) return 'facebook';
         if ($request->filled('gclid')) return 'google';
         $host = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
-        return $host && $host !== $request->getHost() ? Str::lower(preg_replace('/^www\./', '', $host)) : 'direct';
+        if ($host && Str::lower(preg_replace('/^www\./', '', $host)) !== Str::lower(preg_replace('/^www\./', '', $request->getHost()))) return Str::lower(preg_replace('/^www\./', '', $host));
+        // Unknown referrer is not proof someone typed the address.
+        return 'unattributed';
     }
 
     private function device(?string $agent): string
