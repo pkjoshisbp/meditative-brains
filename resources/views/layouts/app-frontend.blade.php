@@ -4,29 +4,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- First-party browser confirmation runs before styles, Livewire and widgets. --}}
+    <script>
+    (function () {
+        if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/marketing')) return;
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]').content;
+            const id = window.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random()*16|0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+            });
+            fetch(@json(route('marketing.event')), {
+                method:'POST', credentials:'same-origin', keepalive:true,
+                headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf},
+                body:JSON.stringify({event_name:'BrowserReady',event_id:id,properties:{content_name:location.pathname.slice(0,190)}})
+            }).catch(() => {});
+        } catch (e) {}
+    })();
+    </script>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261018">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=20261018">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}?v=20261018">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=20261018">
 
-    <title>@yield('title', $title ?? 'Mental Fitness Store - Premium Mental Wellness Audio')</title>
+    <title>@yield('title', $title ?? 'Mental Fitness Lab - Premium Mental Wellness Audio')</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="@yield('description', $description ?? 'Discover premium mental wellness audio, guided affirmations, meditation tracks, sleep audio, monaural beats, ebooks, and audiobooks designed to train your mind.')">
     <meta name="keywords" content="@yield('keywords', $keywords ?? 'mental fitness, mental wellness audio, TTS affirmations, sleep music, meditation, monaural beats, isochronic tones, solfeggio frequencies, nature sounds, happiness ebook, audiobook')">
     
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', $title ?? 'Mental Fitness Store')">
+    <meta property="og:title" content="@yield('title', $title ?? 'Mental Fitness Lab')">
     <meta property="og:description" content="@yield('description', $description ?? 'Premium mental wellness audio, ebooks, and audiobooks to train your mind.')">
     <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:title" content="@yield('title', $title ?? 'Mental Fitness Store')">
+    <meta property="twitter:title" content="@yield('title', $title ?? 'Mental Fitness Lab')">
     <meta property="twitter:description" content="@yield('description', $description ?? 'Premium mental wellness audio, ebooks, and audiobooks to train your mind.')">
     <meta property="twitter:image" content="{{ asset('images/og-image.jpg') }}">
 
@@ -66,6 +83,52 @@
         .footer-link:hover {
             color: #fff;
         }
+        /* Mobile's four primary destinations are always one tap away. */
+        .mf-mobile-shortcuts { display: none; }
+        @media (max-width: 991.98px) {
+            .mf-mobile-shortcuts {
+                display: block;
+                background: #fff;
+                border-bottom: 1px solid #dce7dd;
+                padding: 9px 12px 11px;
+            }
+            .mf-mobile-shortcuts-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                max-width: 640px;
+                margin: 0 auto;
+            }
+            body.mf-storefront .mf-mobile-shortcut {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                min-width: 0;
+                min-height: 43px;
+                padding: 8px 5px;
+                border: 1px solid #cfdfd2;
+                border-radius: 9px;
+                background: #f5f9f5;
+                color: #164631;
+                text-decoration: none;
+                font-size: .85rem;
+                font-weight: 750;
+                line-height: 1.15;
+                text-align: center;
+            }
+            body.mf-storefront .mf-mobile-shortcut i { font-size: .9rem; flex-shrink: 0; }
+            body.mf-storefront .mf-mobile-shortcut-buy {
+                border-color: #e98611;
+                background: #e98611;
+                color: #fff;
+            }
+            body.mf-storefront .mf-mobile-shortcut.is-active:not(.mf-mobile-shortcut-buy) {
+                border-color: #145439;
+                background: #e5f1e8;
+            }
+            body.mf-storefront .mf-mobile-shortcut:focus-visible { outline: 3px solid #145439; outline-offset: 2px; }
+        }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +137,7 @@
     <link rel="stylesheet" href="{{ asset('css/typography-20261021.css') }}?v=20261021b">
     <link rel="stylesheet" href="{{ asset('css/square-corners-20261026.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('css/mental-fitness-palette-20261114.css') }}?v=1">
+    @yield('structured_data')
 </head>
 <body class="mf-storefront">
     <!-- Navigation -->
@@ -86,7 +150,7 @@
                     </div>
                 </div>
                 <div class="d-flex flex-column justify-content-center">
-                    <span class="fw-bold fs-4 lh-1">Mental<span style="color:#34d399">Fitness</span></span>
+                    <span class="fw-bold fs-4 lh-1">Mental<span style="color:#34d399">Fitness</span> Lab</span>
                     <small class="lh-1" style="color:#94a3b8;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;">Train Your Mind</small>
                 </div>
             </a>
@@ -102,14 +166,14 @@
                             Home
                         </a>
                     </li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('audiobooks.*') ? 'active' : '' }}" href="{{ route('audiobooks.index') }}">Audiobooks</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('quick-buy') ? 'active' : '' }}" href="{{ route('quick-buy') }}">Quick Buy</a></li>
-                    <li class="nav-item">
+                    <li class="nav-item d-none d-lg-block"><a class="nav-link {{ request()->routeIs('audiobooks.*') ? 'active' : '' }}" href="{{ route('audiobooks.index') }}">Audiobooks</a></li>
+                    <li class="nav-item d-none d-lg-block"><a class="nav-link {{ request()->routeIs('quick-buy') ? 'active' : '' }}" href="{{ route('quick-buy') }}">Quick Buy</a></li>
+                    <li class="nav-item d-none d-lg-block">
                         <a class="nav-link {{ request()->routeIs('products') ? 'active' : '' }}" href="{{ route('products') }}">
                             Store
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item d-none d-lg-block">
                         <a class="nav-link {{ request()->is('mind-audio') ? 'active' : '' }}" href="{{ route('audio.catalog') }}">
                             Audio Library
                         </a>
@@ -128,7 +192,7 @@
                                 <i class="fas fa-star me-2 text-warning"></i>Subscription Plans
                             </a></li>
                             <li><a class="dropdown-item rounded" href="{{ route('about') }}">
-                                <i class="fas fa-circle-info me-2 text-success"></i>About Mental Fitness Store
+                                <i class="fas fa-circle-info me-2 text-success"></i>About Mental Fitness Lab
                             </a></li>
                             <li><a class="dropdown-item rounded" href="{{ route('contact') }}">
                                 <i class="fas fa-envelope me-2 text-primary"></i>Contact
@@ -227,6 +291,24 @@
         </div>
     </nav>
 
+    {{-- Prominent destinations stay visible on small screens without opening the menu. --}}
+    <nav class="mf-mobile-shortcuts d-lg-none" aria-label="Explore Mental Fitness Lab">
+        <div class="mf-mobile-shortcuts-grid">
+            <a class="mf-mobile-shortcut {{ request()->routeIs('audiobooks.*') ? 'is-active' : '' }}" href="{{ route('audiobooks.index') }}" @if(request()->routeIs('audiobooks.*')) aria-current="page" @endif>
+                <i class="fas fa-headphones" aria-hidden="true"></i><span>Audiobooks</span>
+            </a>
+            <a class="mf-mobile-shortcut mf-mobile-shortcut-buy {{ request()->routeIs('quick-buy') ? 'is-active' : '' }}" href="{{ route('quick-buy') }}" @if(request()->routeIs('quick-buy')) aria-current="page" @endif>
+                <i class="fas fa-bag-shopping" aria-hidden="true"></i><span>Quick Buy</span>
+            </a>
+            <a class="mf-mobile-shortcut {{ request()->routeIs('products') ? 'is-active' : '' }}" href="{{ route('products') }}" @if(request()->routeIs('products')) aria-current="page" @endif>
+                <i class="fas fa-store" aria-hidden="true"></i><span>Store</span>
+            </a>
+            <a class="mf-mobile-shortcut {{ request()->is('mind-audio') ? 'is-active' : '' }}" href="{{ route('audio.catalog') }}" @if(request()->is('mind-audio')) aria-current="page" @endif>
+                <i class="fas fa-music" aria-hidden="true"></i><span>Audio Library</span>
+            </a>
+        </div>
+    </nav>
+
     <!-- Main Content -->
     <main>
         {{ $slot ?? '' }}
@@ -256,7 +338,7 @@
                             <i class="fas fa-brain text-white"></i>
                         </div>
                         <div>
-                            <h5 class="mb-0">Mental<span style="color:#34d399">Fitness</span> Store</h5>
+                            <h5 class="mb-0">Mental<span style="color:#34d399">Fitness</span> Lab</h5>
                             <small class="text-muted" style="font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;">Train Your Mind</small>
                         </div>
                     </div>
@@ -350,7 +432,7 @@
             
             <div class="row align-items-center">
                 <div class="col-md-6">
-                    <p class="mb-0">&copy; {{ date('Y') }} Mental Fitness Store. All rights reserved.</p>
+                    <p class="mb-0">&copy; {{ date('Y') }} Mental Fitness Lab. All rights reserved.</p>
                     <p class="mb-0 small text-muted mt-1">A product of <strong>MYWEB SOLUTIONS</strong></p>
                 </div>
                 <div class="col-md-6 text-md-end">
@@ -370,7 +452,7 @@
     @livewireScripts
     @stack('scripts')
     <!-- AI Chat Support Widget -->
-<!-- Organization: Mental Fitness -->
+<!-- Organization: Mental Fitness Lab -->
 <script>
 (function() {
     var script = document.createElement('script');

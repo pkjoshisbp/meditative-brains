@@ -1,0 +1,158 @@
+<div >
+    @if($period === 'custom')
+        <div class="row mb-3">
+            <div class="col-md-3"><label>From</label><input type="date" wire:model.live="fromDate" class="form-control"></div>
+            <div class="col-md-3"><label>To</label><input type="date" wire:model.live="toDate" class="form-control"></div>
+            @if($fromDate && $toDate && $fromDate > $toDate)
+                <div class="col-12 text-danger mt-2">From date must not be later than To date.</div>
+            @endif
+        </div>
+    @endif
+    <div class="row mb-3">
+        <div class="col-md-2">
+            <label class="small text-muted">Period</label>
+            <select wire:model.live="period" class="form-control">
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="7">Last 7 days</option>
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="custom">Custom range</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="small text-muted">Source</label>
+            <select wire:model.live="source" class="form-control">
+                <option value="">All sources</option>
+                @foreach($sources as $item)<option value="{{ $item }}">{{ $item }}</option>@endforeach
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="small text-muted">Campaign</label>
+            <select wire:model.live="campaign" class="form-control">
+                <option value="">All campaigns</option>
+                @foreach($campaigns as $item)<option value="{{ $item }}">{{ $item }}</option>@endforeach
+            </select>
+        </div>
+    </div>
+
+    <div class="mb-2"><span data-reverb-status class="small text-secondary">Reverb initializing…</span></div>
+    <style>
+        .mf-kpi-section { margin-bottom: 1.2rem; }
+        .mf-kpi-heading { font-size: .85rem; letter-spacing: .035em; font-weight: 700; color: #637282; margin: 0 0 .65rem; }
+        .mf-kpi-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+        .mf-kpi-grid--secondary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .mf-kpi-card { --kpi-accent:#2563eb; --kpi-tint:#eff6ff; position: relative; display: flex; min-width: 0; min-height: 122px; align-items: flex-start; justify-content: space-between; padding: 17px 15px; background: #fff; border: 1px solid #e3eaf1; border-top: 3px solid var(--kpi-accent); border-radius: 12px; box-shadow: 0 3px 11px rgba(23,42,70,.055); overflow: hidden; }
+        .mf-kpi-card--visits { --kpi-accent:#0891b2; --kpi-tint:#ecfeff; }
+        .mf-kpi-card--product { --kpi-accent:#4f46e5; --kpi-tint:#eef2ff; }
+        .mf-kpi-card--preview { --kpi-accent:#7c3aed; --kpi-tint:#f5f3ff; }
+        .mf-kpi-card--checkout { --kpi-accent:#d97706; --kpi-tint:#fffbeb; }
+        .mf-kpi-card--purchase { --kpi-accent:#059669; --kpi-tint:#ecfdf5; }
+        .mf-kpi-card--revenue { --kpi-accent:#0d9488; --kpi-tint:#f0fdfa; }
+        .mf-kpi-card--conversion { --kpi-accent:#334155; --kpi-tint:#f1f5f9; }
+        .mf-kpi-card--secondary { --kpi-accent:#64748b; --kpi-tint:#f8fafc; }
+        .mf-kpi-copy { min-width:0; position:relative; z-index:1; }
+        .mf-kpi-value { display:block; font-size: clamp(1.4rem, 1.7vw, 1.9rem); line-height:1.22; font-weight:750; letter-spacing:-.035em; color:#1e293b; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+        .mf-kpi-label { display:block; font-size:.83rem; line-height:1.35; font-weight:600; margin-top:9px; color:#536475; }
+        .mf-kpi-icon { flex: 0 0 35px; width: 35px; height: 35px; border-radius: 10px; background:var(--kpi-tint); color:var(--kpi-accent); display:grid; place-items:center; font-size: 1rem; margin-left:6px; }
+        @media(max-width:1400px) { .mf-kpi-grid,.mf-kpi-grid--secondary {grid-template-columns:repeat(4,minmax(0,1fr));} }
+        @media(max-width:767px) { .mf-kpi-grid,.mf-kpi-grid--secondary {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .mf-kpi-card {min-height:106px;padding:13px 11px;} .mf-kpi-icon {width:30px;height:30px;flex-basis:30px;} }
+    </style>
+    @php
+        $primaryKpis = [
+            ['Visits', $stats['visits'], 'visits', 'fa-eye'],
+            ['Product Views', $stats['product_views'], 'product', 'fa-book'],
+            ['Preview Plays', $stats['previews'], 'preview', 'fa-headphones'],
+            ['Checkout', $stats['checkout_starts'], 'checkout', 'fa-credit-card'],
+            ['Purchases', $stats['purchases'], 'purchase', 'fa-shopping-bag'],
+            ['Revenue', '₹'.number_format($stats['revenue'], 2), 'revenue', 'fa-rupee-sign'],
+            ['Conversion', $stats['conversion'].'%', 'conversion', 'fa-percentage'],
+        ];
+        $secondaryKpis = [
+            ['Engaged', $stats['engaged'], 'secondary', 'fa-hand-pointer'],
+            ['Scroll 50%+', $stats['scrolls'], 'secondary', 'fa-arrows-alt-v'],
+            ['Sample Reads', $stats['sample_reads'], 'secondary', 'fa-book-reader'],
+            ['Exits', $stats['exits'], 'secondary', 'fa-sign-out-alt'],
+            ['Buy Clicks', $stats['buy_intents'], 'secondary', 'fa-mouse-pointer'],
+            ['Registrations', $stats['registrations'], 'secondary', 'fa-user-plus'],
+        ];
+    @endphp
+    <section class="mf-kpi-section" aria-label="Primary campaign metrics">
+        <h2 class="mf-kpi-heading">CAMPAIGN PERFORMANCE</h2>
+        <div class="mf-kpi-grid">
+            @foreach($primaryKpis as [$label, $value, $tone, $icon])
+                <div class="mf-kpi-card mf-kpi-card--{{ $tone }}">
+                    <div class="mf-kpi-copy"><span class="mf-kpi-value">{{ $value }}</span><span class="mf-kpi-label">{{ $label }}</span></div>
+                    <span class="mf-kpi-icon" aria-hidden="true"><i class="fas {{ $icon }}"></i></span>
+                </div>
+            @endforeach
+        </div>
+    </section>
+    <section class="mf-kpi-section" aria-label="Secondary engagement metrics">
+        <h2 class="mf-kpi-heading">VISITOR ENGAGEMENT</h2>
+        <div class="mf-kpi-grid mf-kpi-grid--secondary">
+            @foreach($secondaryKpis as [$label, $value, $tone, $icon])
+                <div class="mf-kpi-card mf-kpi-card--{{ $tone }}">
+                    <div class="mf-kpi-copy"><span class="mf-kpi-value">{{ $value }}</span><span class="mf-kpi-label">{{ $label }}</span></div>
+                    <span class="mf-kpi-icon" aria-hidden="true"><i class="fas {{ $icon }}"></i></span>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">Campaign performance</h3></div>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead><tr><th>Source</th><th>Medium</th><th>Campaign</th><th>Visits</th><th>Registrations</th><th>Purchases</th><th>Conversion</th><th>Revenue</th></tr></thead>
+                <tbody>
+                    @forelse($breakdown as $row)
+                        <tr>
+                            <td>{{ $row->source }}</td><td>{{ $row->medium }}</td><td>{{ $row->campaign }}</td>
+                            <td>{{ $row->visits }}</td><td>{{ $row->registrations }}</td><td>{{ $row->purchases }}</td>
+                            <td>{{ $row->visits ? number_format($row->purchases * 100 / $row->visits, 2) : 0 }}%</td>
+                            <td>₹{{ number_format($row->revenue, 2) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="8" class="text-center text-muted py-4">No campaign visits in this period yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Campaign link builder</h3></div>
+                <div class="card-body">
+                    <div class="form-group"><label>Landing page</label><input wire:model.live.debounce.400ms="landingUrl" class="form-control"></div>
+                    <div class="row">
+                        <div class="col-md-4 form-group"><label>Source</label><input wire:model.live.debounce.400ms="linkSource" class="form-control" placeholder="facebook"></div>
+                        <div class="col-md-4 form-group"><label>Medium</label><input wire:model.live.debounce.400ms="medium" class="form-control" placeholder="paid_social"></div>
+                        <div class="col-md-4 form-group"><label>Campaign</label><input wire:model.live.debounce.400ms="linkCampaign" class="form-control" placeholder="practicing_happiness_launch"></div>
+                    </div>
+                    <div class="form-group"><label>Ad/content name</label><input wire:model.live.debounce.400ms="content" class="form-control" placeholder="video_01"></div>
+                    <label>Use this exact URL in the ad</label>
+                    <div class="input-group">
+                        <input id="generated-campaign-link" readonly class="form-control" value="{{ $this->generatedLink }}">
+                        <div class="input-group-append"><button type="button" class="btn btn-outline-primary" onclick="navigator.clipboard.writeText(document.getElementById('generated-campaign-link').value)">Copy</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card {{ $metaReady ? 'card-success' : 'card-warning' }}">
+                <div class="card-header"><h3 class="card-title">Meta retargeting</h3></div>
+                <div class="card-body">
+                    @if($metaReady)
+                        <p class="mb-2"><strong>Connected.</strong> Consented PageView and conversion events are available to Meta.</p>
+                    @else
+                        <p class="mb-2"><strong>Ready to connect.</strong> Add <code>META_PIXEL_ID</code> and <code>META_CAPI_ACCESS_TOKEN</code> to enable Meta delivery.</p>
+                    @endif
+                    <p class="mb-0 small text-muted">The tracker covers visitors from Facebook, Instagram, Google, direct links and other referring sites. In Meta Ads Manager create audiences for all visitors, product viewers, checkout without purchase, and purchasers to exclude.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

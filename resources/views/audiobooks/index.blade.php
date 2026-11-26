@@ -1,5 +1,9 @@
 @extends('layouts.app-frontend')
-@section('title','Audiobook Collections | Mental Fitness Store')
+@section('title','Audiobook Collections | Mental Fitness Lab')
+@section('description', 'Explore Mental Fitness Lab audiobook collections covering happiness, confidence, personal growth, calmness, willpower and motivation.')
+@section('structured_data')
+<script type="application/ld+json">{!! app(\App\Services\StorefrontSeoSchema::class)->encode(app(\App\Services\StorefrontSeoSchema::class)->index($collections)) !!}</script>
+@endsection
 @section('content')
 @include('audiobooks.styles')
 <div class="container py-5 mf-collections">

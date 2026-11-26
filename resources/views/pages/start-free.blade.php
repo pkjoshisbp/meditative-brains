@@ -98,12 +98,12 @@
 </style>
 <main class="mff">
 @php
-  $mffDiscoveryVideo = 'mental-fitness-discovery-en-30-days-free.mp4';
+  $mffDiscoveryVideo = 'mental-fitness-discovery-en-rehaan-20261116.mp4';
 @endphp
 <section class="mff-video-section" id="discover-mental-fitness"><div class="mff-wrap mff-video-grid">
   <div class="mff-video-frame">
     <button type="button" class="mff-video-thumbnail" id="mff-watch-video" aria-haspopup="dialog" aria-controls="mff-video-modal" aria-label="{{ $mffHindi ? 'हिन्दी वीडियो परिचय देखें' : 'Watch Discover Mental Fitness introduction' }}">
-      <img src="{{ asset('videos/mental-fitness-discovery-v1-poster.jpg') }}" loading="lazy" alt="{{ $mffHindi ? 'मेंटल फिटनेस हिन्दी वीडियो का परिचय' : 'Discover Mental Fitness video introduction thumbnail' }}">
+      <img src="{{ asset($mffHindi ? 'videos/mental-fitness-discovery-v1-poster.jpg' : 'videos/mental-fitness-rehaan-pexels-poster-fill-20261116.jpg') }}" loading="lazy" alt="{{ $mffHindi ? 'मेंटल फिटनेस हिन्दी वीडियो का परिचय' : 'Discover Mental Fitness video introduction thumbnail' }}">
       <span class="mff-video-play-icon" aria-hidden="true">▶</span>
     </button>
     <p class="mff-video-note">{{ $mffHindi ? '▶ हिन्दी वीडियो परिचय देखें — बड़ा प्लेयर खुलेगा। लॉगिन की ज़रूरत नहीं।' : '▶ Watch the free introduction with sound — opens in a larger viewer. No sign-in required.' }}</p>
@@ -209,8 +209,13 @@
       <span>{{ $mffHindi ? 'मेंटल फिटनेस को जानें' : 'Discover Mental Fitness' }}</span>
       <button type="button" id="mff-close-video" class="mff-close-video" aria-label="Close video">✕</button>
     </div>
-    <video id="mff-discovery-video" class="mff-modal-player" controls playsinline preload="none" poster="{{ asset('videos/mental-fitness-discovery-v1-poster.jpg') }}">
-      <source src="{{ asset($mffHindi ? 'videos/mental-fitness-discovery-hi-in-shardul.mp4' : 'videos/'.$mffDiscoveryVideo) }}" type="video/mp4">
+    <video id="mff-discovery-video" class="mff-modal-player" controls playsinline preload="none" poster="{{ asset($mffHindi ? 'videos/mental-fitness-discovery-v1-poster.jpg' : 'videos/mental-fitness-rehaan-pexels-poster-fill-20261116.jpg') }}">
+      @if($mffHindi)
+      <source src="{{ asset('videos/mental-fitness-discovery-hi-in-shardul.mp4') }}" type="video/mp4">
+      @else
+      <source media="(max-width: 780px)" src="{{ asset('videos/mental-fitness-rehaan-pexels-mobile-20261116.mp4') }}" type="video/mp4">
+      <source src="{{ asset('videos/mental-fitness-rehaan-pexels-desktop-fill-20261116.mp4') }}" type="video/mp4">
+      @endif
       {{ $mffHindi ? 'आपका ब्राउज़र वीडियो नहीं चला पा रहा है।' : 'Your browser does not support video playback.' }}
     </video>
   </div>

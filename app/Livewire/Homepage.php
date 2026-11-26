@@ -47,7 +47,7 @@ class Homepage extends Component
             'categories' => $categories,
             'newProducts' => $newProducts,
         ])->layout('layouts.app-frontend', [
-            'title' => 'Mental Fitness Store | Meditation, Affirmations & Audiobooks',
+            'title' => 'Mental Fitness Lab | Meditation, Affirmations & Audiobooks',
             'description' => 'Explore guided affirmations, meditation and sleep audio, plus Practicing Happiness ebooks and audiobooks in English and Hindi. Preview and find your next practice.',
             'keywords' => 'mental fitness, TTS affirmations, sleep music, guided meditation, monaural beats, isochronic tones, solfeggio frequencies, nature sounds, practicing happiness ebook, audiobook, emotional resilience, mindfulness, personal development'
         ]);

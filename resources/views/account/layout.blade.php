@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', ($title ?? 'My Account') . ' — Mental Fitness Store')
+@section('title', ($title ?? 'My Account') . ' — Mental Fitness Lab')
 
 @section('content')
 <script src="{{ asset('js/account-equalizer.js') }}"></script>

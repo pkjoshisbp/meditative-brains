@@ -1,8 +1,8 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'About Mental Fitness Store — Wellness Audio, Ebooks & Audiobooks')
-@section('description', 'Mental Fitness Store brings together mental wellness audio, affirmations, sleep music, meditation, ebooks, and the Practicing Happiness audiobook to support daily mind training.')
-@section('keywords', 'mental fitness store, practicing happiness ebook, happiness audiobook, mental wellness audio, daily affirmations, sleep music, guided meditation, emotional resilience, neuroplasticity')
+@section('title', 'About Mental Fitness Lab — Wellness Audio, Ebooks & Audiobooks')
+@section('description', 'Mental Fitness Lab brings together mental wellness audio, affirmations, sleep music, meditation, ebooks, and the Practicing Happiness audiobook to support daily mind training.')
+@section('keywords', 'mental fitness lab, practicing happiness ebook, happiness audiobook, mental wellness audio, daily affirmations, sleep music, guided meditation, emotional resilience, neuroplasticity')
 
 @section('content')
 
@@ -31,7 +31,7 @@
                     the right audio, reading practice, and daily repetition can help reshape thought patterns over time.
                 </p>
                 <p class="text-muted">
-                    Mental Fitness Store combines sound-based mental wellness techniques with structured learning:
+                    Mental Fitness Lab combines sound-based mental wellness techniques with structured learning:
                     positive affirmations, binaural beats, solfeggio frequencies, sleep hypnosis, guided meditation,
                     nature soundscapes, practical ebooks, and audio learning. Our goal is not hype or quick fixes,
                     but repeatable tools for focus, better sleep, confidence, self-regulation, and happiness practice.
@@ -297,7 +297,7 @@
                 <span class="text-primary fw-semibold small text-uppercase">About the Company</span>
                 <h2 class="display-6 fw-bold mt-2 mb-4">MYWEB SOLUTIONS</h2>
                 <p class="lead text-muted mb-3">
-                    Mental Fitness Store is a product of <strong>MYWEB SOLUTIONS</strong>, a technology company passionate about using digital innovation to improve human well-being.
+                    Mental Fitness Lab is a product of <strong>MYWEB SOLUTIONS</strong>, a technology company passionate about using digital innovation to improve human well-being.
                 </p>
                 <p class="text-muted mb-4">
                     We combine the latest in AI-powered audio synthesis, mobile technology, and wellness science to create a platform that makes genuine mental transformation accessible to everyone. Our team is spread across India and is united by a single mission: helping people live happier, more fulfilling lives through the right mental tools.

@@ -335,7 +335,7 @@ class DailyNudgePlaylistManager extends Component
     public function render()
     {
         return view('livewire.admin.daily-nudge-playlist-manager')->layout('components.layouts.admin', [
-            'title' => 'Daily Nudge Ready Playlists - Mental Fitness Store',
+            'title' => 'Daily Nudge Ready Playlists - Mental Fitness Lab',
             'header' => 'Daily Nudge Ready Playlists',
         ]);
     }

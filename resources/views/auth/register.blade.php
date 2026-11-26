@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Create Account — Mental Fitness Store')
+@section('title', 'Create Account — Mental Fitness Lab')
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/mf-auth-20261114.css') }}?v=1">
@@ -63,7 +63,7 @@
                     <div style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0891b2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-brain text-white"></i>
                     </div>
-                    <span class="fw-bold fs-4 text-white">Mental<span style="color:#34d399">Fitness</span></span>
+                    <span class="fw-bold fs-4 text-white">Mental<span style="color:#34d399">Fitness</span> Lab</span>
                 </a>
             </div>
 

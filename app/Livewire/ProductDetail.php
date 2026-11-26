@@ -79,7 +79,7 @@ class ProductDetail extends Component
             'bundleProduct' => $bundleProduct,
         ])->layout('layouts.app-frontend', [
             'title' => $this->product->meta_title ?: $this->product->name,
-            'description' => $this->product->meta_description ?: ($this->product->short_description ?: ($this->product->name . ' — explore the digital edition, preview available audio, and purchase securely at Mental Fitness Store.')),
+            'description' => $this->product->meta_description ?: ($this->product->short_description ?: ($this->product->name . ' — explore the digital edition, preview available audio, and purchase securely at Mental Fitness Lab.')),
             'keywords' => $this->product->meta_keywords ?: ('mental fitness, ' . $this->product->name . ', ebook, audiobook, mindfulness, emotional resilience, wellness audio'),
         ]);
     }

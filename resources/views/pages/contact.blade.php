@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Contact Us — Mental Fitness Store')
+@section('title', 'Contact Us — Mental Fitness Lab')
 
 @section('content')
 <div class="py-5 bg-light border-bottom mb-4">
@@ -43,7 +43,7 @@
                 <div>
                     <h6 class="mb-1">Company</h6>
                     <p class="mb-0">MYWEB SOLUTIONS</p>
-                    <p class="text-muted small mb-0">Mental Fitness Store</p>
+                    <p class="text-muted small mb-0">Mental Fitness Lab</p>
                 </div>
             </div>
 

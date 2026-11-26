@@ -1,0 +1,323 @@
+@extends('layouts.app-frontend')
+@section('title', 'Practicing Happiness — Ebook, Audiobook & Membership | Mental Fitness')
+@section('description', 'Discover Practicing Happiness by Pawan Joshi. Read or listen in Hindi, English (India), or English (US). Preview the audiobook and choose an edition.')
+@section('content')
+@php
+    $editions = [
+        'en-in' => ['label' => 'English (India)', 'subtitle' => 'An approachable Indian English edition', 'cover' => 'products/covers/practicing-happiness-en-in.webp'],
+        'hi' => ['label' => 'हिन्दी', 'subtitle' => 'हिन्दी में खुशी का अभ्यास', 'cover' => 'products/covers/practicing-happiness-hi.webp'],
+        'en-us' => ['label' => 'English (US)', 'subtitle' => 'An American English edition', 'cover' => 'products/covers/practicing-happiness-en-us.webp'],
+    ];
+    $current = request()->query('edition', 'en-in');
+    if (!array_key_exists($current, $editions)) $current = 'en-in';
+    $monthly = (int) $membership->inr_price;
+    $intro = (int) $membership->intro_inr_price;
+    $yearly = (int) $membership->yearly_inr_price;
+    $bookMetadataPath = storage_path('app/practicing-happiness-metadata.json');
+    $bookMetadata = is_file($bookMetadataPath)
+        ? (json_decode(file_get_contents($bookMetadataPath), true) ?: [])
+        : [];
+    $benefits = [
+        'Understand how habitual thought patterns influence your reactions',
+        'Build small, repeatable practices that support a more positive outlook',
+        'Explore emotional resilience when circumstances are difficult',
+        'Use attention, meditation and repetition more deliberately',
+        'Turn useful ideas into everyday actions rather than waiting for perfect conditions',
+    ];
+@endphp
+<style>
+.ph-page{font-family:inherit;color:#182739;background:#f8faf7}
+.ph-page .ph-hero{background:radial-gradient(circle at 75% 25%,#3a6167 0,transparent 40%),linear-gradient(125deg,#112a32,#1e4750 70%,#17363d);color:#fff;padding:70px 0 65px}
+.ph-page .eyebrow{letter-spacing:.15em;text-transform:uppercase;font-weight:800;font-size:.72rem;color:#b8dfcb}
+.ph-page h1,.ph-page h2{letter-spacing:-.035em}
+.ph-page .ph-hero h1{font-family:inherit;font-size:clamp(2.5rem,5vw,5rem);line-height:1.08}
+.ph-page .ph-hero p{color:#e0ebe8;font-size:1.12rem;max-width:630px}
+.ph-page .ph-cover{width:100%;max-width:355px;aspect-ratio:3/4;object-fit:contain;border-radius:12px;box-shadow:0 22px 60px #0005;background:#244049}
+.ph-page .ph-pill{display:inline-flex;gap:.5rem;align-items:center;background:#ffffff1d;border:1px solid #ffffff38;border-radius:40px;padding:8px 15px;margin:4px 8px 4px 0;font-size:.91rem}
+.ph-page .ph-tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 26px}
+.ph-page .ph-tab{background:#fff;border:2px solid #d5e3df;color:#25505a;padding:12px 23px;border-radius:30px;font-weight:750;cursor:pointer}
+.ph-page .ph-tab[aria-selected=true]{color:#fff;background:#245a5b;border-color:#245a5b}
+.ph-page .ph-edition{display:none}
+.ph-page .ph-edition.is-active{display:block}
+.ph-page .ph-card{border:1px solid #dce6e2;background:#fff;border-radius:20px;padding:28px;height:100%;box-shadow:0 12px 35px #203a3410}
+.ph-page .ph-card.featured{border:2px solid #c58c45;box-shadow:0 16px 42px #bc8e4224}
+.ph-page .ph-price{font-size:2.4rem;font-weight:850;letter-spacing:-.045em}
+.ph-page .ph-btn{border:0;border-radius:12px;background:#235a5c;color:white;padding:13px 20px;font-weight:750;display:inline-block;text-decoration:none;text-align:center}
+.ph-page .ph-btn:hover{background:#153e43;color:#fff}
+.ph-page .ph-btn.secondary{background:#edf5f1;color:#234c4a}
+.ph-page .ph-btn[disabled]{background:#dee5e3;color:#60716c;cursor:not-allowed}
+.ph-page .ph-note{color:#60716c;font-size:.88rem}
+.ph-page .ph-feature{display:flex;align-items:start;gap:10px;margin:12px 0}
+.ph-page .ph-feature i{color:#23816c;margin-top:4px}
+.ph-page .ph-membership{border-radius:24px;background:#eaf2ed;padding:32px}
+.ph-page .ph-preview{background:#f0f7f2;border-radius:14px;padding:18px}
+.ph-page .ph-section{padding:60px 0}
+.ph-page .ph-insight{border-left:3px solid #a98a52;padding-left:20px}
+.ph-page .ph-about{border-radius:22px;background:#fff;border:1px solid #dce7e0;padding:30px;margin-top:28px}
+.ph-page .ph-toc{columns:2;column-gap:36px;padding:0;list-style:none}
+.ph-page .ph-toc li{break-inside:avoid;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #e5ece8;align-items:baseline}
+.ph-page .ph-toc .ph-number{color:#5b8179;font-weight:800;font-variant-numeric:tabular-nums;min-width:25px}
+.ph-page .ph-toc .ph-time{color:#60736f;white-space:nowrap;font-size:.86rem;margin-left:auto}
+.ph-page .ph-metric{display:inline-block;border:1px solid #d5e3df;border-radius:30px;padding:8px 14px;margin:5px 5px 5px 0;color:#416259;background:#f6faf7}
+@media(max-width:767px){.ph-page .ph-toc{columns:1}.ph-page .ph-about{padding:20px}}
+@media(max-width:767px){.ph-page .ph-hero{padding:45px 0}.ph-page .ph-card{padding:21px}.ph-page .ph-section{padding:42px 0}.ph-page .ph-cover{max-width:240px;margin-top:25px}.ph-page .ph-membership{padding:22px}}
+.ph-page .ph-hero{padding:34px 0 32px;background:linear-gradient(120deg,#12343c,#204f52)!important}
+.ph-page .ph-hero h1{font-size:clamp(2rem,3.5vw,3.65rem);line-height:1.12;max-width:630px}
+.ph-page .ph-hero p{font-size:1.04rem;line-height:1.6}
+.ph-page .ph-hero-note{font-size:.85rem;color:#d5e8de}
+.ph-page .ph-primary-cta{background:#f3d6a5;color:#223a3b}
+.ph-page .ph-primary-cta:hover{background:#ffdfab;color:#182e30}
+.ph-page .ph-outline-cta{background:transparent;border:1px solid #b2d2ce;color:#fff}
+.ph-page .ph-outline-cta:hover{background:#ffffff24}
+.ph-page .ph-carousel{position:relative;height:365px;border-radius:20px;overflow:hidden;background:#27464c;box-shadow:0 14px 34px #001b2545}
+.ph-page .ph-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.ph-page .ph-slide.is-active{opacity:1;visibility:visible}
+.ph-page .ph-slide img{width:100%;height:100%;object-fit:cover}
+.ph-page .ph-slide:after{content:'';position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#04171be8)}
+.ph-page .ph-slide-caption{position:absolute;left:22px;right:22px;bottom:52px;z-index:1;color:#fff;text-shadow:0 1px 4px #0008}
+.ph-page .ph-slide-caption strong{display:block;font-size:clamp(1.25rem,2vw,1.7rem);line-height:1.2}
+.ph-page .ph-slide-caption span{display:block;font-size:.95rem;margin-top:5px}
+.ph-page .ph-carousel-controls{position:absolute;z-index:2;bottom:9px;left:0;right:0;display:flex;gap:10px;justify-content:center;align-items:center}
+.ph-page .ph-carousel-controls button{cursor:pointer;background:#ffffff44;border:1px solid #ffffff66;color:#fff;width:29px;height:29px;border-radius:50%;font-size:.75rem}
+.ph-page .ph-carousel-controls .ph-dot{width:9px;height:9px;background:#ffffff80;border:0;padding:0}
+.ph-page .ph-carousel-controls .ph-dot.is-active{background:#f6d5a0;transform:scale(1.3)}
+.ph-page .ph-reassurance{padding:12px 0;background:#ecf3ef;color:#29594f;font-size:.87rem;font-weight:650}
+.ph-page .ph-reassurance i{margin-right:5px;color:#27876e}
+.ph-page .ph-subscription-section{padding:26px 0}
+.ph-page .ph-subscription-section .ph-membership{padding:18px}
+.ph-page .ph-subscription-section .ph-card{padding:16px}
+.ph-page .ph-subscription-section .ph-price{font-size:1.8rem}
+@media(max-width:767px){.ph-page .ph-hero{padding:25px 0}.ph-page .ph-hero h1{font-size:clamp(2rem,7vw,2.7rem)}.ph-page .ph-carousel{height:260px}.ph-page .ph-reassurance{font-size:.78rem}.ph-page .ph-subscription-section{padding:24px 0}}
+@media(prefers-reduced-motion:reduce){.ph-page .ph-slide{transition:none}}
+</style>
+<main class="ph-page">
+<section class="ph-hero">
+  <div class="container"><div class="row align-items-center gy-4">
+    <div class="col-lg-5">
+      <div class="eyebrow mb-3">Practicing Happiness · By Pawan Joshi</div>
+      <h1>You deserve to feel <em>happier, calmer and more confident.</em></h1>
+      <p class="mt-3">A practical ebook and audiobook to help you notice thought patterns, build resilience, and make space for more happiness in everyday life.</p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="#choose-edition" class="ph-btn ph-primary-cta">Listen to a free preview <i class="fas fa-headphones ms-1"></i></a>
+        <a href="#choose-edition" class="ph-btn ph-outline-cta">Choose your edition <i class="fas fa-arrow-down ms-1"></i></a>
+      </div>
+      <div class="ph-hero-note mt-3">English &amp; Hindi · Ebook, audiobook or bundle · One-time purchase available</div>
+    </div>
+    <div class="col-lg-7">
+      <div class="ph-carousel" aria-label="Practicing Happiness inspirations" role="region">
+        <div class="ph-slide is-active" aria-hidden="false">
+          <img src="{{ asset('images/hero/happiness-desktop.webp') }}" alt="An uplifting scene about happiness" fetchpriority="high">
+          <div class="ph-slide-caption"><strong>You deserve to feel happier.</strong><span>Begin with one practical step.</span></div>
+        </div>
+        <div class="ph-slide" aria-hidden="true">
+          <img src="{{ asset('images/hero/resilience-desktop.webp') }}" alt="A thoughtful scene about inner resilience" loading="lazy">
+          <div class="ph-slide-caption"><strong>Find your calm. Build your confidence.</strong><span>Read, listen and reflect at your own pace.</span></div>
+        </div>
+        <div class="ph-slide" aria-hidden="true">
+          <img src="{{ asset('images/hero/neuroplastic-desktop.webp') }}" alt="A scene suggesting positive change and growth" loading="lazy">
+          <div class="ph-slide-caption"><strong>Your journey to a happier you starts here.</strong><span>Small practices can become meaningful habits.</span></div>
+        </div>
+        <div class="ph-carousel-controls" aria-label="Carousel controls">
+          <button type="button" class="ph-prev" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
+          <button type="button" class="ph-dot is-active" data-slide="0" aria-label="Show slide 1" aria-current="true"></button>
+          <button type="button" class="ph-dot" data-slide="1" aria-label="Show slide 2"></button>
+          <button type="button" class="ph-dot" data-slide="2" aria-label="Show slide 3"></button>
+          <button type="button" class="ph-next" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+<div class="ph-reassurance"><div class="container d-flex flex-wrap justify-content-center gap-3 gap-md-5">
+  <span><i class="fas fa-check-circle"></i> No subscription required</span>
+  <span><i class="fas fa-headphones"></i> Free audio preview</span>
+  <span><i class="fas fa-book"></i> Read or listen</span>
+  <span><i class="fas fa-language"></i> English &amp; Hindi</span>
+</div></div>
+<section class="ph-section" id="choose-edition">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="eyebrow" style="color:#487b6d">Choose the edition that feels right</div>
+      <h2 class="display-6 fw-bold mt-2">One book. Your preferred language.</h2>
+      <p class="text-muted">Each edition has one curated audio version and one combined PDF + HTML ebook option.</p>
+    </div>
+    <div class="ph-tabs" role="tablist" aria-label="Book language edition">
+      @foreach($editions as $code => $edition)
+        <button type="button" class="ph-tab" role="tab" id="tab-{{ $code }}" aria-controls="panel-{{ $code }}" aria-selected="{{ $current === $code ? 'true':'false' }}" data-edition="{{ $code }}">{{ $edition['label'] }}</button>
+      @endforeach
+    </div>
+    @foreach($editions as $code => $edition)
+      @php
+        $audio = $products->get("practicing-happiness-{$code}-audio");
+        $ebook = $products->get("practicing-happiness-{$code}-ebook");
+        $bundle = $products->get("practicing-happiness-{$code}-bundle");
+        $details = $bookMetadata[$code] ?? [];
+        $chapters = !empty($details['audio_chapters']) ? $details['audio_chapters'] : ($details['reading_chapters'] ?? []);
+        $audioTotal = (int) ($details['audio_total_seconds'] ?? 0);
+      @endphp
+      <div class="ph-edition {{ $current === $code ? 'is-active':'' }}" role="tabpanel" id="panel-{{ $code }}" aria-labelledby="tab-{{ $code }}">
+        <div class="row g-4 mb-4 align-items-center">
+          <div class="col-md-2 text-center"><img src="{{ asset('storage/'.$edition['cover']) }}" alt="{{ $edition['label'] }} cover" style="max-width:135px;width:100%;border-radius:9px;box-shadow:0 10px 22px #153d3824"></div>
+          <div class="col-md-10"><h3 class="h4 fw-bold mb-1">{{ $edition['label'] }}</h3><p class="text-muted mb-2">{{ $edition['subtitle'] }}</p>
+            @if($audio && $audio->is_active)
+            <div class="ph-preview">
+              <div class="fw-semibold mb-2"><i class="fas fa-headphones me-2"></i>Listen to a free 2½-minute preview</div>
+              <button type="button" class="ph-btn secondary ph-play" data-product="{{ $audio->id }}"><i class="fas fa-play me-1"></i> Play audio sample</button>
+              <audio class="w-100 mt-2 ph-audio" controls preload="none" style="display:none"></audio>
+              <div class="ph-note mt-2 ph-preview-status" aria-live="polite">Sample only. Full narration is available after purchase.</div>
+            </div>
+            @else
+            <div class="ph-preview"><i class="fas fa-clock me-2"></i>Audio sample will be available when narration is complete.</div>
+            @endif
+          </div>
+        </div>
+        <div class="row g-4">
+          @foreach([['key'=>'audio','product'=>$audio,'icon'=>'headphones','title'=>'Audiobook','details'=>['Complete narrated edition','Listen in the Mental Fitness library']],['key'=>'ebook','product'=>$ebook,'icon'=>'book-open','title'=>'Ebook','details'=>['Downloadable PDF edition','Responsive HTML reader included']],['key'=>'bundle','product'=>$bundle,'icon'=>'layer-group','title'=>'Complete Bundle','details'=>['Audiobook + PDF + HTML reader','One purchase, all three formats']]] as $offer)
+            @php $product = $offer['product']; $ready = $product && $product->is_active; @endphp
+            <div class="col-md-4"><div class="ph-card {{ $offer['key'] === 'bundle' ? 'featured':'' }} d-flex flex-column">
+              @if($offer['key'] === 'bundle')<span class="badge align-self-start mb-3" style="background:#f4e4c4;color:#78511a">Best value</span>@endif
+              <div class="mb-2"><i class="fas fa-{{ $offer['icon'] }} fa-xl" style="color:#43776c"></i></div>
+              <h3 class="h4 fw-bold mt-3">{{ $offer['title'] }}</h3>
+              <div class="ph-price mt-2">₹{{ $offer['key'] === 'bundle' ? '490':'290' }}</div>
+              <p class="ph-note">One-time payment</p>
+              @foreach($offer['details'] as $detail)<div class="ph-feature"><i class="fas fa-check-circle"></i><span>{{ $detail }}</span></div>@endforeach
+              <div class="mt-auto pt-4">
+                @if($ready)<a class="ph-btn w-100" href="{{ route('products.show', $product->slug) }}">View &amp; buy <i class="fas fa-arrow-right ms-1"></i></a>
+                @else<button class="ph-btn w-100" disabled>{{ $offer['key'] === 'bundle' ? 'Bundle coming soon' : ($offer['key'] === 'audio' ? 'Audiobook coming soon' : 'Coming soon') }}</button><div class="ph-note mt-2 text-center">{{ $offer['key'] === 'bundle' ? 'The ebook is available separately now' : 'Final assets being prepared' }}</div>@endif
+              </div>
+            </div></div>
+          @endforeach
+        </div>
+        <div class="ph-about">
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="eyebrow mb-2" style="color:#487b6d">What this book explores</div>
+              <h3 class="h4 fw-bold">A practical guide to training your responses</h3>
+              <p class="text-muted">Rather than promising constant happiness, the book explores ways to notice mental habits, respond more deliberately, and build a consistent practice.</p>
+              @foreach($benefits as $benefit)
+                <div class="ph-feature"><i class="fas fa-check-circle"></i><span>{{ $benefit }}</span></div>
+              @endforeach
+            </div>
+            <div class="col-lg-6">
+              <div class="eyebrow mb-2" style="color:#487b6d">Inside this edition</div>
+              <h3 class="h4 fw-bold">See exactly what you receive</h3>
+              @if($audioTotal)
+                <span class="ph-metric"><i class="fas fa-headphones me-1"></i>{{ count($details['audio_chapters'] ?? []) }} audio sections</span>
+                <span class="ph-metric"><i class="fas fa-clock me-1"></i>{{ intdiv($audioTotal,3600) }} hr {{ intdiv($audioTotal%3600,60) }} min total audio</span>
+              @endif
+              <span class="ph-metric"><i class="fas fa-book me-1"></i>{{ (int) ($details['reading_section_count'] ?? count($chapters)) }} reading sections{{ $code === 'hi' ? ' (intro/foundation and chapters)' : '' }}</span>
+              @if(!empty($details['word_count']) && $code !== 'en-us')
+                <span class="ph-metric">Approx. {{ number_format($details['word_count']) }} words in HTML edition</span>
+              @endif
+              <div class="alert alert-light border mt-3 mb-0 small">
+                <strong>About the audiobook:</strong> The narration is adapted for comfortable listening, with spoken transitions and pacing. It follows the book's ideas but is not an exact word-for-word recording of the PDF or HTML edition.
+              </div>
+            </div>
+          </div>
+          @if(count($chapters))
+            <details class="mt-4">
+              <summary class="fw-bold" style="cursor:pointer;color:#22595a">View chapter titles {{ $audioTotal ? 'and individual audio durations' : '' }} <i class="fas fa-chevron-down ms-1"></i></summary>
+              <ol class="ph-toc mt-3">
+                @foreach($chapters as $i => $chapter)
+                  <li><span class="ph-number">{{ str_pad($i+1,2,'0',STR_PAD_LEFT) }}</span><span class="flex-grow-1">{{ is_array($chapter) ? $chapter['title'] : $chapter }}</span>
+                    @if(is_array($chapter) && isset($chapter['seconds']))<span class="ph-time">{{ intdiv($chapter['seconds'],60) }}:{{ str_pad($chapter['seconds']%60,2,'0',STR_PAD_LEFT) }}</span>@endif
+                  </li>
+                @endforeach
+              </ol>
+            </details>
+          @endif
+        </div>
+      </div>
+    @endforeach
+  </div>
+</section>
+<section class="ph-section ph-subscription-section" style="background:white">
+<div class="container">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-5">
+      <div class="eyebrow" style="color:#487b6d">Beyond the book</div>
+      <h2 class="display-6 fw-bold mt-2">Want more than the book?</h2>
+      <p class="text-muted">Membership is an optional way to explore our wider affirmations, guided audio and music library. You can purchase Practicing Happiness above without subscribing.</p>
+      <div class="ph-insight mt-4">Only here for Practicing Happiness? Choose an ebook, audiobook or bundle above as a one-time purchase.</div>
+    </div>
+    <div class="col-lg-7"><div class="ph-membership">
+      <h3 class="h5 fw-bold">Optional Mental Fitness Membership</h3>
+      <div class="row g-3 mt-1">
+        <div class="col-sm-6"><div class="ph-card">
+          <div class="fw-bold">Monthly</div><div class="ph-price">₹{{ number_format($intro) }}</div>
+          <div class="ph-note">Covers your first 2 months</div><div class="mt-3 fw-semibold">Then ₹{{ $monthly }}/month</div>
+          <a class="ph-btn w-100 mt-3" href="{{ route('subscription.checkout.show', ['plan'=>$membership->id,'interval'=>'monthly']) }}">Choose monthly</a>
+        </div></div>
+        <div class="col-sm-6"><div class="ph-card featured">
+          <div class="fw-bold">Annual <span class="badge bg-success ms-1">Save ₹{{ number_format($monthly*12-$yearly) }}</span></div>
+          <div class="ph-price">₹{{ number_format($yearly) }}</div><div class="ph-note">12 months of membership</div>
+          <div class="mt-3 fw-semibold">Equivalent to 10 monthly payments</div>
+          <a class="ph-btn w-100 mt-3" href="{{ route('subscription.checkout.show', ['plan'=>$membership->id,'interval'=>'yearly']) }}">Choose yearly</a>
+        </div></div>
+      </div>
+      <p class="ph-note mt-3 mb-0">Subscriptions renew according to their terms. Student pricing, where eligible, is shown at checkout.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+<section class="ph-section"><div class="container text-center" style="max-width:750px">
+  <h2 class="fw-bold">Start with a chapter. Continue with a practice.</h2>
+  <p class="text-muted lead mt-3">Read, listen, reflect and return to the ideas that resonate with you. Practicing Happiness is designed to be revisited, not rushed.</p>
+  <a href="#choose-edition" class="ph-btn mt-2">Choose your edition</a>
+</div></section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const carousel = document.querySelector('.ph-carousel');
+  if (carousel) {
+    const slides = [...carousel.querySelectorAll('.ph-slide')];
+    const dots = [...carousel.querySelectorAll('.ph-dot')];
+    let active = 0;
+    let timer;
+    const show = (index) => {
+      active = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {slide.classList.toggle('is-active', i === active); slide.setAttribute('aria-hidden', String(i !== active));});
+      dots.forEach((dot, i) => {dot.classList.toggle('is-active', i === active); if(i === active) dot.setAttribute('aria-current','true'); else dot.removeAttribute('aria-current');});
+    };
+    const restart = () => {clearInterval(timer); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.hidden) show(active + 1); }, 7000);};
+    carousel.querySelector('.ph-prev').addEventListener('click', () => {show(active - 1);restart();});
+    carousel.querySelector('.ph-next').addEventListener('click', () => {show(active + 1);restart();});
+    dots.forEach((dot, i) => dot.addEventListener('click', () => {show(i);restart();}));
+    carousel.addEventListener('mouseenter', () => clearInterval(timer));
+    carousel.addEventListener('mouseleave', restart);
+    carousel.addEventListener('focusin', () => clearInterval(timer));
+    carousel.addEventListener('focusout', restart);
+    restart();
+  }
+  const tabs = [...document.querySelectorAll('.ph-tab')];
+  const panels = [...document.querySelectorAll('.ph-edition')];
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    window.mfTrack?.('SelectEdition', {properties:{content_name:'Practicing Happiness '+tab.dataset.edition}});
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    panels.forEach(panel => panel.classList.toggle('is-active', panel.id === 'panel-' + tab.dataset.edition));
+    document.querySelectorAll('.ph-audio').forEach(player => { player.pause(); player.style.display='none'; });
+    const u = new URL(location.href); u.searchParams.set('edition', tab.dataset.edition); history.replaceState(null,'',u);
+  }));
+  document.querySelectorAll('.ph-card a[href]').forEach(link => link.addEventListener('click', () => {
+    window.mfTrack?.('BuyIntent', {properties:{content_name:link.closest('.ph-card')?.querySelector('h3')?.textContent?.trim() || 'Practicing Happiness',content_type:'product'}});
+  }));
+  document.querySelectorAll('.ph-play').forEach(button => button.addEventListener('click', async () => {
+    const box = button.closest('.ph-preview'), player = box.querySelector('audio'), status = box.querySelector('.ph-preview-status');
+    button.disabled = true; status.textContent = 'Preparing your preview…';
+    try {
+      const res = await fetch(@json(route('audio.preview-url')), {
+        method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},
+        body: JSON.stringify({product_id:Number(button.dataset.product)})
+      });
+      if (!res.ok) throw new Error('Preview temporarily unavailable');
+      const data = await res.json(); player.src = data.preview_url; player.style.display = 'block';
+      player.ontimeupdate = () => { if (player.currentTime >= 150) player.pause(); };
+      await player.play();
+      window.mfTrack?.('PreviewPlay', {properties:{content_name:'Practicing Happiness '+button.closest('.ph-edition')?.id,content_ids:[button.dataset.product],content_type:'product'}});
+      status.textContent = 'Listening to the free 2½-minute sample';
+    } catch(e) { status.textContent = 'Sorry, the audio sample could not be played right now.'; }
+    finally { button.disabled = false; }
+  }));
+});
+</script>
+@endsection

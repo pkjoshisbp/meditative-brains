@@ -1,6 +1,6 @@
 import Pusher from 'pusher-js';
 
-// Keep the admin dashboard useful even when mobile networks block or interrupt WebSockets.
+// Reverb pushes live changes; a one-off Livewire reconciliation on tab resume recovers missed events.
 const config = document.querySelector('[data-campaign-realtime]');
 if (config) {
     const status = document.querySelector('[data-reverb-status]');
@@ -14,7 +14,7 @@ if (config) {
 
     const setRefreshStatus = () => {
         if (!refreshStatus) return;
-        refreshStatus.textContent = channelReady ? 'Refresh: live push active' : 'Refresh: 20s fallback active';
+        refreshStatus.textContent = channelReady ? 'Refresh: live push + resume sync' : 'Refresh: reconnect + resume sync';
         refreshStatus.className = 'small text-' + (channelReady ? 'success' : 'warning');
     };
     const setReverbStatus = (state, type = 'secondary') => {
@@ -22,14 +22,24 @@ if (config) {
         setRefreshStatus();
     };
     let channelReady = false;
-    const poll = () => {
-        if (!channelReady && document.visibilityState === 'visible') {
-            window.Livewire?.dispatch('campaign-analytics-changed');
-        }
+    // A connected socket does not replay messages missed while a tab was suspended.
+    let lastRefreshAt = 0;
+    const refresh = (force = false) => {
+        if (document.visibilityState !== 'visible' || !window.Livewire) return;
+        const now = Date.now();
+        if (!force && now - lastRefreshAt < 5000) return;
+        lastRefreshAt = now;
+        window.Livewire.dispatch('campaign-analytics-changed');
     };
-    // A modest fallback ensures the page continues updating on connections that
-    // cannot complete a WebSocket handshake or channel authorization.
-    const polling = window.setInterval(poll, 20000);
+    const resume = () => {
+        if (document.visibilityState !== 'visible') return;
+        // Focus and visibilitychange often fire together; one server sync is enough.
+        refresh();
+        if (client.connection.state !== 'connected') client.connect();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('focus', resume);
+    window.addEventListener('pageshow', resume);
     const disconnectedStatus = () => setReverbStatus('unavailable / disconnected', 'danger');
 
     const client = new Pusher(config.dataset.appKey, {
@@ -74,7 +84,7 @@ if (config) {
     channel.bind('pusher:subscription_succeeded', () => {
         channelReady = true;
         setReverbStatus('connected · live channel active', 'success');
-        window.Livewire?.dispatch('campaign-analytics-changed');
+        refresh();
     });
     channel.bind('pusher:subscription_error', error => {
         channelReady = false;
@@ -82,17 +92,18 @@ if (config) {
         setReverbStatus('connected · channel authorization failed', 'danger');
     });
     channel.bind('campaign.analytics.changed', () => {
-        window.Livewire?.dispatch('campaign-analytics-changed');
+        refresh();
     });
 
-    // Connection may stall without emitting an unavailable event, especially
-    // on some mobile networks. The periodic refresh remains active in that case.
+    // One-time connection status check.
     window.setTimeout(() => {
-        if (!channelReady) disconnectedStatus();
+        if (!channelReady && client.connection.state !== 'connected') disconnectedStatus();
     }, 12000);
 
     window.addEventListener('beforeunload', () => {
-        window.clearInterval(polling);
+        document.removeEventListener('visibilitychange', resume);
+        window.removeEventListener('focus', resume);
+        window.removeEventListener('pageshow', resume);
         client.disconnect();
     }, {once: true});
 }

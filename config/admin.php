@@ -16,7 +16,7 @@ return [
         'default' => 'components.layouts.admin',
         
         // Default page title
-        'default_title' => 'Admin Panel - Mental Fitness Store',
+        'default_title' => 'Admin Panel - Mental Fitness Lab',
         
         // Default page header
         'default_header' => 'Admin Panel',

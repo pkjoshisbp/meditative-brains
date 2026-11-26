@@ -1,0 +1,22 @@
+import Pusher from 'pusher-js';
+const config = document.querySelector('[data-campaign-realtime]');
+if (config) {
+    const client = new Pusher(config.dataset.appKey, {
+        wsHost: window.location.hostname,
+        wsPort: 80,
+        wssPort: 443,
+        forceTLS: window.location.protocol === 'https:',
+        enabledTransports: ['ws', 'wss'],
+        cluster: 'mt1',
+        channelAuthorization: {
+            endpoint: '/broadcasting/auth',
+            transport: 'ajax',
+            headers: {'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''},
+        },
+    });
+    client.subscribe('private-admin.campaign-analytics')
+        .bind('campaign.analytics.changed', () => {
+            if (window.Livewire) window.Livewire.dispatch('campaign-analytics-changed');
+        });
+    window.addEventListener('beforeunload', () => client.disconnect(), {once: true});
+}

@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'title' => 'Mental Fitness Store Admin',
+    'title' => 'Mental Fitness Lab Admin',
     'title_prefix' => '',
     'title_postfix' => '',
 
@@ -332,6 +332,7 @@ return [
             'icon' => 'fas fa-fw fa-folder',
         ],
         ['text' => 'Audiobook Collections', 'url' => 'admin/audiobook-collections', 'icon' => 'fas fa-fw fa-book-open'],
+        ['text' => 'Video Recording Studio', 'url' => 'admin/video-studio', 'icon' => 'fas fa-fw fa-video'],
         ['header' => 'TTS INTEGRATION'],
         [
             'text' => 'TTS Products',

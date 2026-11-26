@@ -1,0 +1,121 @@
+import Pusher from 'pusher-js';
+
+// Keep the admin dashboard useful even when mobile networks block or interrupt WebSockets.
+const config = document.querySelector('[data-campaign-realtime]');
+if (config) {
+    const status = document.querySelector('[data-reverb-status]');
+    const refreshStatus = document.querySelector('[data-refresh-status]');
+    const setStatus = (text, type = 'secondary') => {
+        if (status) {
+            status.textContent = text;
+            status.className = 'small text-' + type;
+        }
+    };
+
+    const setRefreshStatus = () => {
+        if (!refreshStatus) return;
+        refreshStatus.textContent = channelReady ? 'Refresh: live push + safety sync' : 'Refresh: 20s safety sync';
+        refreshStatus.className = 'small text-' + (channelReady ? 'success' : 'warning');
+    };
+    const setReverbStatus = (state, type = 'secondary') => {
+        setStatus('Reverb: ' + state, type);
+        setRefreshStatus();
+    };
+    let channelReady = false;
+    // WebSocket connectivity does not guarantee that events were delivered while
+    // the browser was suspended. Always reconcile visible dashboards from server.
+    let lastRefreshAt = 0;
+    let lastPushAt = 0;
+    const refresh = (force = false) => {
+        if (document.visibilityState !== 'visible' || !window.Livewire) return;
+        const now = Date.now();
+        if (!force && now - lastRefreshAt < 5000) return;
+        lastRefreshAt = now;
+        window.Livewire.dispatch('campaign-analytics-changed');
+    };
+    const poll = () => {
+        if (document.visibilityState !== 'visible') return;
+        // A quiet live channel may have missed messages during tab suspension.
+        if (!channelReady || Date.now() - lastPushAt > 30000) refresh();
+    };
+    const polling = window.setInterval(poll, 20000);
+    const resume = () => {
+        if (document.visibilityState === 'visible') {
+            refresh(true);
+            if (client.connection.state !== 'connected') client.connect();
+        }
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('focus', resume);
+    window.addEventListener('pageshow', resume);
+    const disconnectedStatus = () => setReverbStatus('unavailable / disconnected', 'danger');
+
+    const client = new Pusher(config.dataset.appKey, {
+        wsHost: window.location.hostname,
+        wsPort: 80,
+        wssPort: 443,
+        forceTLS: window.location.protocol === 'https:',
+        enabledTransports: ['ws', 'wss'],
+        cluster: 'mt1',
+        channelAuthorization: {
+            endpoint: '/broadcasting/auth',
+            transport: 'ajax',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+            },
+        },
+    });
+
+    setReverbStatus('connecting…');
+    client.connection.bind('connected', () => setReverbStatus('connected · channel authorization pending', 'info'));
+    client.connection.bind('connecting', () => {
+        channelReady = false;
+        setReverbStatus('connecting…');
+    });
+    client.connection.bind('disconnected', () => {
+        channelReady = false;
+        setReverbStatus('disconnected', 'danger');
+    });
+    client.connection.bind('unavailable', () => {
+        channelReady = false;
+        disconnectedStatus();
+    });
+    client.connection.bind('error', error => {
+        channelReady = false;
+        console.warn('Campaign live connection interrupted', error);
+        setReverbStatus('connection error', 'danger');
+    });
+
+    const channel = client.subscribe('private-admin.campaign-analytics');
+    channel.bind('pusher:subscription_succeeded', () => {
+        channelReady = true;
+        setReverbStatus('connected · live channel active', 'success');
+        lastPushAt = Date.now();
+        refresh(true);
+    });
+    channel.bind('pusher:subscription_error', error => {
+        channelReady = false;
+        console.warn('Campaign analytics channel authorization failed', error);
+        setReverbStatus('connected · channel authorization failed', 'danger');
+    });
+    channel.bind('campaign.analytics.changed', () => {
+        lastPushAt = Date.now();
+        refresh();
+    });
+
+    // Connection may stall without emitting an unavailable event, especially
+    // on some mobile networks. The periodic refresh remains active in that case.
+    window.setTimeout(() => {
+        if (!channelReady) disconnectedStatus();
+    }, 12000);
+
+    window.addEventListener('beforeunload', () => {
+        window.clearInterval(polling);
+        document.removeEventListener('visibilitychange', resume);
+        window.removeEventListener('focus', resume);
+        window.removeEventListener('pageshow', resume);
+        client.disconnect();
+    }, {once: true});
+}

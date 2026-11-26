@@ -68,7 +68,7 @@ return [
                 'Combine with breathing exercises or journaling for amplified results.',
                 'Listen consistently — daily practice builds lasting neurological benefits.',
             ]],
-            ['type' => 'p', 'text' => 'Our Mental Fitness Store binaural beats collection covers the full frequency spectrum, with high-fidelity stereo recordings engineered to maximise entrainment efficacy. Explore the library and find the frequency that fits your day.'],
+            ['type' => 'p', 'text' => 'Our Mental Fitness Lab binaural beats collection covers the full frequency spectrum, with high-fidelity stereo recordings engineered to maximise entrainment efficacy. Explore the library and find the frequency that fits your day.'],
         ],
     ],
     [

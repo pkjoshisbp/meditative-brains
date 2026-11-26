@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Login — Mental Fitness Store')
+@section('title', 'Login — Mental Fitness Lab')
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/mf-auth-20261114.css') }}?v=1">
@@ -11,7 +11,7 @@
             <div class="mf-brand-emblem mb-4" style="width:88px;height:88px;background:rgba(255,255,255,0.15);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto;backdrop-filter:blur(10px);">
                 <i class="fas fa-brain fa-3x"></i>
             </div>
-            <h1 class="display-5 fw-bold mb-3">Mental<span style="color:#34d399">Fitness</span></h1>
+            <h1 class="display-5 fw-bold mb-3">Mental<span style="color:#34d399">Fitness</span> Lab</h1>
             <p class="lead opacity-75 mb-5">Train your mind. Transform your life.</p>
 
             <div class="row g-4 text-start">
@@ -55,7 +55,7 @@
                     <div style="width:44px;height:44px;background:linear-gradient(135deg,#059669,#0891b2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-brain text-white"></i>
                     </div>
-                    <span class="fw-bold fs-4 text-white">Mental<span style="color:#34d399">Fitness</span></span>
+                    <span class="fw-bold fs-4 text-white">Mental<span style="color:#34d399">Fitness</span> Lab</span>
                 </a>
             </div>
 

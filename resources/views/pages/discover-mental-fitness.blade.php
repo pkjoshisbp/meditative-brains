@@ -1,11 +1,11 @@
 @extends('layouts.app-frontend')
 @section('title', 'Mental Fitness Audiobooks | Confidence, Calmness & Personal Growth')
-@section('description', 'Explore the Mental Fitness audiobook collection for confidence, emotional balance, self-worth, patience, focus, happiness and healthier everyday habits. Watch a free introduction.')
+@section('description', 'Explore the Mental Fitness Lab audiobook collection for confidence, calmness, happiness and personal growth. Begin with an educational video and listen to real audiobook samples.')
 @section('keywords', 'mental fitness audiobooks, positive thinking, confidence, calmness, emotional balance, practicing happiness')
 @section('content')
 @php
     $isIndia = session('user_currency') === 'INR';
-    $discoveryVideo = $isIndia ? 'mental-fitness-discovery-v1.mp4' : 'mental-fitness-discovery-andrew-en-us.mp4';
+    $discoveryVideo = 'mental-fitness-general-ryan-20261119.mp4';
 @endphp
 <style>
 .mfd{background:#f5f8f5;color:#163e34;padding:35px 0 80px}
@@ -27,23 +27,24 @@
 .mfd .mfd-collection li a{color:#275c4d;text-decoration:underline;text-underline-offset:3px}
 .mfd .mfd-collection .mfd-link{color:#156048;font-weight:750}
 .mfd .mfd-closing{background:#e5f0e8;padding:30px;margin-top:34px}
-@media(max-width:767px){.mfd{padding:14px 0 75px}.mfd .mfd-hero{padding:20px 0}.mfd .mfd-player-shell{padding:8px}.mfd .mfd-grid{grid-template-columns:1fr;gap:12px}.mfd .mfd-collection{padding:18px}.mfd .mfd-btn{width:100%;margin-bottom:8px}.mfd .mfd-closing{padding:19px}}
+@media(max-width:767px){.mfd .mfd-player{aspect-ratio:9/16;max-height:70dvh}.mfd{padding:14px 0 75px}.mfd .mfd-hero{padding:20px 0}.mfd .mfd-player-shell{padding:8px}.mfd .mfd-grid{grid-template-columns:1fr;gap:12px}.mfd .mfd-collection{padding:18px}.mfd .mfd-btn{width:100%;margin-bottom:8px}.mfd .mfd-closing{padding:19px}}
 </style>
 <main class="mfd">
   <section class="container mfd-hero">
-    <div class="mfd-eyebrow">Mental Fitness · A growing audiobook collection</div>
-    <h1>A better way to think.<br>A better way to live.</h1>
+    <div class="mfd-eyebrow">Mental Fitness Lab · Guided audiobooks for real life</div>
+    <h1>What if a better life starts<br>with a different approach?</h1>
     <p class="mfd-lead mt-3">Happiness often grows from confidence, calmness, purpose, emotional balance and healthier relationships. Just as we train our bodies, we can practise habits that support a healthier mind.</p>
     <div class="row align-items-center gy-3 mt-3">
       <div class="col-lg-8">
         <div class="mfd-player-shell">
-          <h2 class="h5 mb-2">Discover Mental Fitness — watch and listen</h2>
-          <p class="small text-muted mb-2">A free 2-minute introduction. No account required.</p>
-          <video class="mfd-player" id="mfd-discovery-video" controls playsinline preload="metadata" poster="{{ asset('videos/mental-fitness-discovery-v1-poster.jpg') }}">
+          <h2 class="h5 mb-2">The Life We Keep Waiting For — watch and listen</h2>
+          <p class="small text-muted mb-2">A 9-minute educational reflection, narrated by Ryan in US English — the voice of our US audiobook edition. No sign-up required.</p>
+          <video class="mfd-player" id="mfd-discovery-video" controls playsinline preload="metadata" poster="{{ asset('videos/mental-fitness-general-ryan-20261119-poster.jpg') }}">
+            <source media="(max-width: 767px)" src="{{ asset('videos/mental-fitness-general-ryan-mobile-20261119.mp4') }}" type="video/mp4">
             <source src="{{ asset('videos/'.$discoveryVideo) }}" type="video/mp4">
             Your browser does not support video playback.
           </video>
-          <button class="mfd-btn mfd-watch" id="mfd-start-video" type="button"><i class="fas fa-play"></i> Watch the free introduction</button>
+          <button class="mfd-btn mfd-watch" id="mfd-start-video" type="button"><i class="fas fa-play"></i> Watch the full educational video</button>
         </div>
       </div>
       <div class="col-lg-4">
@@ -74,7 +75,7 @@
     </div>
     <div class="mfd-closing">
       <h2>Small steps. Consistent practice.</h2>
-      <p class="mfd-summary">Meaningful personal growth takes time. Listen while you walk, travel or relax, and take useful ideas into everyday life. Explore a preview and see what connects with you.</p>
+      <p class="mfd-summary">Meaningful personal growth takes time. Listen while you walk, travel or relax, and take useful ideas into everyday life. Listen to an actual audiobook excerpt and see what connects with you.</p>
       <a class="mfd-btn" href="{{ route('audiobooks.index') }}" data-mfd-cta="all">Browse all audiobooks</a>
     </div>
   </section>

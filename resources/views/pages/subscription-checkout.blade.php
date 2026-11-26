@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Subscription Checkout — Mental Fitness Store')
+@section('title', 'Subscription Checkout — Mental Fitness Lab')
 
 @section('content')
 @php

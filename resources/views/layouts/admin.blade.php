@@ -6,7 +6,7 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261018">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=20261018">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}?v=20261018">
-    <title>Mental Fitness Store - Admin</title>
+    <title>Mental Fitness Lab - Admin</title>
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -51,7 +51,7 @@
         <!-- Brand Logo -->
         <a href="{{ route('admin.dashboard') }}" class="brand-link">
             <img src="{{ asset('vendor/adminlte/dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
-            <span class="brand-text font-weight-light">Mental Fitness Store</span>
+            <span class="brand-text font-weight-light">Mental Fitness Lab</span>
         </a>
 
         <!-- Sidebar -->
@@ -65,6 +65,7 @@
                             <p>Dashboard</p>
                         </a>
                     </li>
+                    <li class="nav-item"><a href="{{ route('admin.video-studio') }}" class="nav-link {{ request()->routeIs('admin.video-studio') ? 'active' : '' }}"><i class="nav-icon fas fa-video"></i><p>Video Recording Studio</p></a></li>
                     <li class="nav-item">
                         <a href="{{ route('admin.categories') }}" class="nav-link {{ request()->routeIs('admin.categories') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-tags"></i>
@@ -149,7 +150,7 @@
 
     <!-- Footer -->
     <footer class="main-footer">
-        <strong>Copyright &copy; 2025 Mental Fitness Store.</strong> All rights reserved.
+        <strong>Copyright &copy; 2025 Mental Fitness Lab.</strong> All rights reserved.
     </footer>
 </div>
 

@@ -12721,3 +12721,300 @@ ImportError: cannot import name 'is_arabic' from 'charset_normalizer.utils' (/va
 2026-10-07 08:02:10.390 [ERROR]: API endpoint not found: /api/v2/static/not.found
 2026-10-07 15:42:56.617 [ERROR]: API endpoint not found: /api/v2/static/not.found
 2026-10-07 15:42:56.622 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-08 18:13:17.584 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-08 18:13:17.601 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-08 19:31:48.644 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-08 19:31:48.655 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-09 10:34:29.509 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-09 10:34:29.515 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-09 15:39:59.877 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-09 15:39:59.903 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-10 18:23:28.654 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-10 18:23:28.680 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-10 18:23:34.461 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-10 18:23:34.482 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-11 10:35:35.711 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-11 10:35:35.717 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-11 18:11:43.485 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-11 18:11:43.497 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-12 08:06:28.302 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-12 08:06:28.304 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-12 08:06:34.123 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-12 08:06:34.126 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-13 08:01:07.729 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-13 08:01:07.744 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-13 08:01:16.735 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-13 08:01:16.737 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-14 06:43:56.969 [ERROR]: API endpoint not found: /api/.env
+2026-10-14 06:44:12.338 [ERROR]: API endpoint not found: /API/.env
+2026-10-14 07:05:36.655 [ERROR]: API endpoint not found: /api/.env
+2026-10-14 07:05:53.360 [ERROR]: API endpoint not found: /API/.env
+2026-10-14 15:55:09.063 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-14 15:55:09.089 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-14 15:55:15.986 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-14 15:55:16.000 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-15 19:19:55.089 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-15 19:19:55.100 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-15 19:19:56.989 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-15 19:19:57.002 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-15 21:36:58.257 [ERROR]: API endpoint not found: /api/.env
+2026-10-15 21:37:04.387 [ERROR]: API endpoint not found: /API/.env
+2026-10-15 21:37:04.576 [ERROR]: API endpoint not found: /api/test
+2026-10-15 21:37:06.498 [ERROR]: API endpoint not found: /api/v2/.env
+2026-10-15 21:37:19.354 [ERROR]: API endpoint not found: /api/.git/config
+2026-10-16 08:07:12.698 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-16 08:07:12.726 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-16 19:20:29.467 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-16 19:20:29.473 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-17 13:03:21.015 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-17 18:54:16.794 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-17 18:54:16.795 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-18 18:31:31.644 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-18 18:31:31.657 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-18 19:01:00.273 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-18 19:01:00.285 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-19 13:06:04.678 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-19 13:06:04.706 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-19 18:30:31.442 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-19 18:30:31.447 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-19 19:00:50.597 [ERROR]: API endpoint not found: /api/v1/models
+2026-10-20 18:16:24.738 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-20 18:16:24.744 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-20 19:02:24.697 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-20 19:02:24.701 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-20 19:26:04.378 [ERROR]: API endpoint not found: /api/v1/models
+2026-10-21 10:47:57.341 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-21 10:47:57.355 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-21 19:06:23.895 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-21 19:06:23.897 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-22 18:07:34.509 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-22 18:07:34.522 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-22 22:06:45.899 [ERROR]: Error: connect ENETUNREACH 138.201.53.244:587 - Local (0.0.0.0:0)
+    at internalConnect (node:net:1041:16)
+    at defaultTriggerAsyncIdScope (node:internal/async_hooks:464:18)
+    at GetAddrInfoReqWrap.emitLookup [as callback] (node:net:1187:9)
+    at GetAddrInfoReqWrap.onlookup [as oncomplete] (node:dns:111:8)
+2026-10-23 15:39:23.279 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-23 15:39:23.301 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-23 15:39:31.566 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-23 15:39:31.578 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-24 04:35:54.205 [ERROR]: API endpoint not found: /api/config
+2026-10-24 04:35:54.727 [ERROR]: API endpoint not found: /api/ping
+2026-10-24 04:35:54.918 [ERROR]: API endpoint not found: /api/settings
+2026-10-24 17:54:03.207 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-24 18:55:28.312 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-24 18:55:29.068 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-25 13:05:07.826 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-25 13:05:07.829 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-25 18:04:04.966 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-25 18:04:04.969 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-26 15:36:48.291 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-26 15:36:48.294 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-26 18:40:55.731 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-26 18:40:55.739 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-27 18:36:48.033 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-27 18:36:48.034 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-27 18:53:27.861 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-27 18:53:27.862 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-28 15:34:45.529 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-28 15:34:45.540 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-28 18:16:36.117 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-28 18:16:36.119 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-29 13:13:21.000 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-29 13:13:21.001 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-29 15:03:48.973 [ERROR]: API endpoint not found: /api/.env
+2026-10-29 15:03:49.891 [ERROR]: API endpoint not found: /API/.env
+2026-10-29 15:03:49.956 [ERROR]: API endpoint not found: /api/test
+2026-10-29 15:03:50.515 [ERROR]: API endpoint not found: /api/v2/.env
+2026-10-29 15:03:52.260 [ERROR]: API endpoint not found: /api/.git/config
+2026-10-29 15:03:53.018 [ERROR]: API endpoint not found: /api/.env0
+2026-10-29 18:21:45.365 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-29 18:21:45.373 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-30 18:01:26.555 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-30 18:01:26.557 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-30 19:16:46.736 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-30 19:16:46.737 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-31 17:55:33.297 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-10-31 17:55:33.301 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-01 13:07:28.691 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-01 13:07:28.696 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-01 18:30:30.369 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-01 18:30:30.371 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-02 18:25:48.778 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-02 18:25:48.781 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-02 18:59:51.009 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-02 18:59:51.012 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-02 23:34:42.433 [ERROR]: API endpoint not found: /api/v1/auto_login
+2026-11-02 23:34:43.208 [ERROR]: API endpoint not found: /api/v1/validate/code
+2026-11-02 23:34:43.574 [ERROR]: UnsupportedMediaTypeError: unsupported content encoding "br"
+    at contentstream (/var/www/clients/client1/web71/web/tts-backend/node_modules/body-parser/lib/read.js:181:13)
+    at read (/var/www/clients/client1/web71/web/tts-backend/node_modules/body-parser/lib/read.js:56:14)
+    at jsonParser (/var/www/clients/client1/web71/web/tts-backend/node_modules/body-parser/lib/types/json.js:138:5)
+    at Layer.handle [as handle_request] (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:328:13)
+    at /var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:286:9
+    at Function.process_params (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:346:12)
+    at next (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:280:10)
+    at cors (/var/www/clients/client1/web71/web/tts-backend/node_modules/cors/lib/index.js:188:7)
+    at /var/www/clients/client1/web71/web/tts-backend/node_modules/cors/lib/index.js:224:17
+2026-11-02 23:34:44.061 [ERROR]: UnsupportedMediaTypeError: unsupported content encoding "br"
+    at contentstream (/var/www/clients/client1/web71/web/tts-backend/node_modules/body-parser/lib/read.js:181:13)
+    at read (/var/www/clients/client1/web71/web/tts-backend/node_modules/body-parser/lib/read.js:56:14)
+    at jsonParser (/var/www/clients/client1/web71/web/tts-backend/node_modules/body-parser/lib/types/json.js:138:5)
+    at Layer.handle [as handle_request] (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:328:13)
+    at /var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:286:9
+    at Function.process_params (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:346:12)
+    at next (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:280:10)
+    at cors (/var/www/clients/client1/web71/web/tts-backend/node_modules/cors/lib/index.js:188:7)
+    at /var/www/clients/client1/web71/web/tts-backend/node_modules/cors/lib/index.js:224:17
+2026-11-02 23:34:45.412 [ERROR]: TypeError: Cannot read properties of undefined (reading 'replace')
+    at file:///var/www/clients/client1/web71/web/tts-backend/routes/motivationMessage.js:35:73
+    at Layer.handle [as handle_request] (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/layer.js:95:5)
+    at next (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/layer.js:95:5)
+    at /var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:284:15
+    at Function.process_params (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:346:12)
+    at next (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:280:10)
+    at /var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:646:15
+    at next (/var/www/clients/client1/web71/web/tts-backend/node_modules/express/lib/router/index.js:265:14)
+2026-11-02 23:35:17.804 [ERROR]: API endpoint not found: /api/.env
+2026-11-02 23:35:18.803 [ERROR]: API endpoint not found: /api/v1/.env
+2026-11-02 23:35:21.612 [ERROR]: API endpoint not found: /api/.env.production
+2026-11-02 23:35:22.284 [ERROR]: API endpoint not found: /api/v2/.env
+2026-11-02 23:35:59.721 [ERROR]: API endpoint not found: /api/config.json
+2026-11-02 23:36:00.069 [ERROR]: API endpoint not found: /api/settings
+2026-11-02 23:36:00.304 [ERROR]: API endpoint not found: /api/v1/config
+2026-11-02 23:36:00.562 [ERROR]: API endpoint not found: /api/v1/config.json
+2026-11-02 23:36:01.145 [ERROR]: API endpoint not found: /api/v2/config.json
+2026-11-03 07:58:29.627 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-03 07:58:29.630 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-03 18:12:22.687 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-03 18:12:22.689 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-04 18:27:31.104 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-04 18:27:31.108 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-04 18:27:51.001 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-04 18:27:51.005 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-05 10:32:42.794 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-05 10:32:42.796 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-05 19:25:03.903 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-05 19:25:03.905 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-06 15:42:16.253 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-06 15:42:16.256 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-06 15:42:21.440 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-06 15:42:21.442 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-07 18:02:43.777 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-07 18:02:43.780 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-07 19:25:21.268 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-07 19:25:21.270 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-08 01:32:01.316 [ERROR]: API endpoint not found: /api/mcp
+2026-11-08 05:27:06.142 [ERROR]: API endpoint not found: /api/v2/about
+2026-11-08 18:17:03.032 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-08 18:17:03.035 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-08 18:50:24.844 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-08 18:50:24.850 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-08 19:10:09.268 [ERROR]: API endpoint not found: /api/mcp
+2026-11-09 07:42:45.449 [ERROR]: API endpoint not found: /api/mcp
+2026-11-09 18:05:23.460 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-09 18:05:23.476 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-09 19:11:54.855 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-09 19:11:54.862 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-10 17:57:15.934 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-10 17:57:15.947 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-10 18:46:40.796 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-10 18:46:40.806 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-10 19:08:31.818 [ERROR]: API endpoint not found: /api/mcp
+2026-11-11 08:00:10.450 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-11 08:00:10.451 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-11 18:38:48.044 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-11 18:38:48.052 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-11 19:15:06.961 [ERROR]: API endpoint not found: /api/mcp
+2026-11-12 08:08:10.164 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-12 08:08:10.172 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-12 15:48:09.772 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-12 15:48:09.788 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-12 19:08:14.276 [ERROR]: API endpoint not found: /api/mcp
+2026-11-13 07:16:07.295 [ERROR]: API endpoint not found: /api/session/properties
+2026-11-13 18:50:56.401 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-13 18:50:56.428 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-13 19:05:16.678 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-13 19:05:16.680 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-13 19:15:40.138 [ERROR]: API endpoint not found: /api/mcp
+2026-11-14 08:04:33.833 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-14 08:04:33.843 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-14 18:40:09.457 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-14 18:40:09.464 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-14 19:11:58.569 [ERROR]: API endpoint not found: /api/mcp
+2026-11-15 04:46:23.542 [ERROR]: API endpoint not found: /api/.env
+2026-11-15 04:46:33.756 [ERROR]: API endpoint not found: /API/.env
+2026-11-15 08:00:19.575 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-15 08:00:19.576 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-15 16:13:48.377 [ERROR]: API endpoint not found: /api/.env
+2026-11-15 16:13:51.656 [ERROR]: API endpoint not found: /API/.env
+2026-11-15 16:13:51.953 [ERROR]: API endpoint not found: /api/test
+2026-11-15 16:13:53.380 [ERROR]: API endpoint not found: /api/v2/.env
+2026-11-15 16:14:02.799 [ERROR]: API endpoint not found: /api/.git/config
+2026-11-15 19:06:26.807 [ERROR]: API endpoint not found: /api/mcp
+2026-11-16 15:49:19.659 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-16 15:49:19.661 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-16 15:49:20.494 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-16 15:49:20.495 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-16 19:13:35.189 [ERROR]: API endpoint not found: /api/mcp
+2026-11-17 10:34:21.417 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-17 10:34:21.428 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-17 10:34:21.751 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-17 10:34:21.753 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-17 19:09:05.238 [ERROR]: API endpoint not found: /api/mcp
+2026-11-18 19:08:04.389 [ERROR]: API endpoint not found: /api/mcp
+2026-11-18 19:16:20.588 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-18 19:16:20.594 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-18 19:32:56.766 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-18 19:32:56.769 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-19 15:54:42.184 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-19 15:54:42.192 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-19 19:03:28.447 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-19 19:03:28.449 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-19 19:10:02.368 [ERROR]: API endpoint not found: /api/mcp
+2026-11-20 19:20:38.297 [ERROR]: API endpoint not found: /api/mcp
+2026-11-20 19:39:35.979 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-20 19:39:36.003 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-20 19:39:39.663 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-20 19:39:39.677 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-21 16:11:59.052 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-21 16:11:59.055 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-21 19:14:06.971 [ERROR]: API endpoint not found: /api/mcp
+2026-11-21 20:06:26.915 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-21 20:06:26.918 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-22 18:35:59.836 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-22 18:35:59.847 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-22 19:07:56.402 [ERROR]: API endpoint not found: /api/mcp
+2026-11-22 19:40:24.596 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-22 19:40:24.611 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-23 03:44:59.891 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-23 13:10:14.062 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-23 14:10:17.215 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-23 19:11:32.670 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-23 19:11:32.678 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-23 19:12:35.744 [ERROR]: API endpoint not found: /api/mcp
+2026-11-23 20:07:30.965 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-23 20:07:30.987 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-23 22:16:58.415 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-24 02:35:03.109 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-24 04:57:22.841 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-24 05:56:16.343 [ERROR]: API endpoint not found: /api/v1/credentials
+2026-11-24 08:05:43.028 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-24 08:05:43.028 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-24 18:36:19.652 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-24 18:36:19.666 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-24 19:17:28.158 [ERROR]: API endpoint not found: /api/mcp
+2026-11-25 16:07:36.780 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-25 16:07:36.795 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-25 19:15:29.894 [ERROR]: API endpoint not found: /api/mcp
+2026-11-25 19:40:46.250 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-25 19:40:46.263 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-26 18:35:51.639 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-26 18:35:51.651 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-26 19:09:39.573 [ERROR]: API endpoint not found: /api/mcp
+2026-11-26 19:42:32.611 [ERROR]: API endpoint not found: /api/v2/static/not.found
+2026-11-26 19:42:32.613 [ERROR]: API endpoint not found: /api/v2/static/not.found

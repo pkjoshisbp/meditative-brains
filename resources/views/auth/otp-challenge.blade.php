@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Verify Login Code — Mental Fitness Store')
+@section('title', 'Verify Login Code — Mental Fitness Lab')
 
 @section('content')
 <div class="min-vh-100 d-flex align-items-center justify-content-center px-3" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">

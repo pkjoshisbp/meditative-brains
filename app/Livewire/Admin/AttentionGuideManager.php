@@ -227,7 +227,7 @@ class AttentionGuideManager extends Component
     {
         return view('livewire.admin.attention-guide-manager')
             ->layout('components.layouts.admin', [
-                'title' => 'Attention Guide Manager - Mental Fitness Store',
+                'title' => 'Attention Guide Manager - Mental Fitness Lab',
                 'header' => 'Attention Guide Manager',
             ]);
     }

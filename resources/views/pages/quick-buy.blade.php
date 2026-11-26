@@ -1,10 +1,13 @@
 @extends('layouts.app-frontend')
-@section('title','Quick Buy | Mental Fitness Store')
+@section('title','Quick Buy | Mental Fitness Lab')
 @section('description','Choose audiobook collections, individual audiobooks and TTS audio products from one easy shopping list.')
 @section('content')
 @php
  $inr = session('user_currency') === 'INR';
- $edition = $inr ? 'en-IN' : 'en-US';
+ // An English-US paid campaign keeps narration consistent across featured
+ // audiobook and collection recommendations, regardless of checkout currency.
+ $edition = request()->query('featured') === 'practicing-happiness-en-us-audio'
+     ? 'en-US' : ($inr ? 'en-IN' : 'en-US');
  $fmt = fn($amount) => ($inr ? '₹' : '$').number_format((float)$amount,$inr?0:2);
 @endphp
 <style>
@@ -27,12 +30,19 @@
 .qb-details:hover{color:#104b36}
 .qb-add:disabled{opacity:.5;cursor:not-allowed}
 .qb-summary{position:sticky;bottom:0;background:#fff;border-top:1px solid #cbded0;box-shadow:0 -5px 18px #0001;z-index:10;padding:12px 0}
+/* Do not cover the discovery experience with a disabled cart selection bar. */
+.qb-summary{display:none}
+body:has(.qb-full-catalogue[open]) .qb-summary{display:block}
+
+ .qb-full-catalogue{margin-top:20px}.qb-full-catalogue>summary{cursor:pointer;background:#fff;border:1px solid #c9ded3;color:#1f5f48;padding:16px 20px;font-size:1rem;font-weight:800;list-style:none}.qb-full-catalogue>summary::-webkit-details-marker{display:none}.qb-full-catalogue[open]>summary{background:#e8f3eb}
 @media(max-width:640px){.qb-row{grid-template-columns:28px minmax(0,1fr);gap:9px 11px;padding:13px}.qb-row .qb-price{grid-column:2}.qb-row .qb-actions{grid-column:2;max-width:205px}.qb-heading{padding:14px}.qb-summary .container{gap:10px}}
 </style>
 <main class="qb-page"><div class="container">
- <h1 class="h2">Quick Buy</h1>
+ <h1 class="h2">Find the audiobook that speaks to you</h1>
  @if(session('error'))<div class="alert alert-warning" role="alert">{{ session('error') }}</div>@endif
- <p class="text-muted">Choose a complete collection or individual titles. Tick multiple items and add them together, or use Add to Cart for just one.</p>
+ <p class="text-muted">If something in our message resonated with you, explore happiness, confidence, calmness and motivation. Start with a short sample, ask our AI Assistant, or choose the audiobook that fits your goal.</p>
+ @include('pages.partials.quick-buy-discovery')
+ <details class="qb-full-catalogue"><summary><i class="fas fa-list me-2"></i> Browse all individual audiobooks and collections</summary>
  <div class="qb-tabs" role="tablist" aria-label="Product categories">
   <button type="button" role="tab" aria-selected="true" aria-controls="qb-audio" id="qb-audio-tab" data-qb-tab="audio">Audiobooks &amp; Collections</button>
   <button type="button" role="tab" aria-selected="false" aria-controls="qb-tts" id="qb-tts-tab" data-qb-tab="tts">TTS &amp; Affirmations</button>
@@ -56,13 +66,14 @@
   @endif
  @empty <p>No audiobook collections are currently available.</p>
  @endforelse
- <p class="text-muted small">Showing {{ $inr?'English (India)':'English (US)' }} narration by default. <a href="{{ route('audiobooks.index') }}">Browse collections and other narrations</a>.</p>
+ <p class="text-muted small">Showing {{ $edition === 'en-US'?'English (US)':'English (India)' }} narration by default. <a href="{{ route('audiobooks.index') }}">Browse collections and other narrations</a>.</p>
  </section>
  <section class="qb-panel" id="qb-tts" role="tabpanel" aria-labelledby="qb-tts-tab" hidden>
   <article class="qb-group"><header class="qb-heading"><h2 class="h5 mb-1">TTS &amp; Affirmations</h2><p class="small text-muted mb-0">Select the audio practices you would like in your library.</p></header>
    @forelse($tts as $product)@include('pages.partials.quick-buy-row',['product'=>$product,'bundleRow'=>false,'quickGroupId'=>'tts-'.$product->id])@empty<div class="p-3">No purchasable TTS products are currently listed.</div>@endforelse
   </article>
  </section>
+ </details>
 </div></main>
 <div class="qb-summary"><div class="container d-flex align-items-center justify-content-between flex-wrap">
  <span id="qb-count">0 products selected</span>

@@ -51,7 +51,7 @@ class MarketingTracker
             'properties' => $properties,
         ]);
 
-        if ($event->wasRecentlyCreated && optional($visit)->consent_status === 'accepted' && !in_array($name, ['EngagedVisit','ScrollDepth','PageExit','ActiveTime','BrowserReady','PageDomReady','PageLoadComplete','PageLoadDelayed8s','PageVisible5s','VideoLanguageSelect','VideoPreviewOpen','VideoPreviewClose','FreeTrialCtaClick','VideoPreviewPlay','VideoPreviewQuarter','VideoPreviewHalf','VideoPreviewThreeQuarter','VideoPreviewComplete','SampleRead', 'WelcomeAudioPlay', 'WelcomeAudioQuarter', 'WelcomeAudioHalf', 'WelcomeAudioThreeQuarter', 'WelcomeAudioComplete', 'WelcomePopupShown', 'WelcomePopupClosed', 'WelcomePopupPlayClick', 'WelcomePopupCTA', 'WelcomePopupExitOpen'], true)) {
+        if ($event->wasRecentlyCreated && optional($visit)->consent_status === 'accepted' && !in_array($name, ['EngagedVisit','ScrollDepth','PageExit','ActiveTime','BrowserReady','PageDomReady','PageLoadComplete','PageLoadDelayed8s','PageVisible5s','VideoLanguageSelect','VideoPreviewOpen','VideoPreviewClose','FreeTrialCtaClick','VideoPreviewPlay','VideoPreviewQuarter','VideoPreviewHalf','VideoPreviewThreeQuarter','VideoPreviewComplete','VideoPreviewPause','SampleRead', 'WelcomeAudioPlay', 'WelcomeAudioQuarter', 'WelcomeAudioHalf', 'WelcomeAudioThreeQuarter', 'WelcomeAudioComplete', 'WelcomePopupShown', 'WelcomePopupClosed', 'WelcomePopupPlayClick', 'WelcomePopupCTA', 'WelcomePopupExitOpen'], true)) {
             $this->sendToMeta($event, $visit, $user);
         }
 

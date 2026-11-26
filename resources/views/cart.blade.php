@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Your Cart — Mental Fitness Store')
+@section('title', 'Your Cart — Mental Fitness Lab')
 
 @section('content')
 @php
@@ -51,8 +51,15 @@
                         @foreach($cartItems as $item)
                         <div class="d-flex align-items-center p-4 border-bottom">
                             <div class="me-3 flex-shrink-0">
-                                @if(isset($item->product) && $item->product->productImageUrl('thumb'))
-                                    <img src="{{ $item->product->productImageUrl('thumb') }}" class="rounded" style="width:72px;height:72px;object-fit:cover;" alt="{{ $item->product->name }}">
+                                @if(isset($item->product))
+                                    @php
+                                        $cartImage = $item->product->productImageUrl('thumb');
+                                        if (! $cartImage) {
+                                            $artIndex = (abs(crc32((string) ($item->product->catalogue_key ?: $item->product->slug ?: $item->product->id))) % 6) + 1;
+                                            $cartImage = asset('images/audiobook-covers/art-'.$artIndex.'.webp');
+                                        }
+                                    @endphp
+                                    <img src="{{ $cartImage }}" class="rounded" style="width:72px;height:72px;object-fit:cover;" alt="{{ $item->product->name }}" loading="lazy">
                                 @else
                                     <div class="rounded d-flex align-items-center justify-content-center bg-primary bg-opacity-10" style="width:72px;height:72px;">
                                         <i class="fas fa-music fa-2x text-primary"></i>

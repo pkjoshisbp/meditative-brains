@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Livewire\AdminComponent;
+use App\Models\MarketingEvent;
+use App\Models\MarketingVisit;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Livewire\Attributes\On;
+
+class CampaignAnalytics extends AdminComponent
+{
+    public string $period = 'today';
+    public string $fromDate = '';
+    public string $toDate = '';
+
+    #[On('campaign-analytics-changed')]
+    public function refreshOnChange(): void {}
+
+
+    protected function dateWindow(): array
+    {
+        if ($this->period === 'custom') {
+            try {
+                if ($this->fromDate && $this->toDate) {
+                    $from = Carbon::createFromFormat('!Y-m-d', $this->fromDate);
+                    $to = Carbon::createFromFormat('!Y-m-d', $this->toDate);
+                    if ($from->lte($to)) return [$from->startOfDay(), $to->endOfDay()];
+                }
+            } catch (\Throwable $e) {}
+            return [now()->addYear(), now()->addYear()];
+        }
+        return match ($this->period) {
+            'yesterday' => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
+            '7', '30', '90' => [now()->subDays((int) $this->period - 1)->startOfDay(), now()->endOfDay()],
+            default => [now()->startOfDay(), now()->endOfDay()],
+        };
+    }
+    public string $source = '';
+    public string $campaign = '';
+    public string $landingUrl = 'https://mentalfitness.store/';
+    public string $linkSource = 'facebook';
+    public string $medium = 'paid_social';
+    public string $linkCampaign = '';
+    public string $content = '';
+
+    protected string $pageTitle = 'Campaign Analytics';
+    protected string $pageHeader = 'Campaign Analytics';
+
+    public function getGeneratedLinkProperty(): string
+    {
+        $params = array_filter([
+            'utm_source' => trim($this->linkSource),
+            'utm_medium' => trim($this->medium),
+            'utm_campaign' => trim($this->linkCampaign),
+            'utm_content' => trim($this->content),
+        ], fn ($value) => $value !== '');
+
+        return $this->landingUrl.(str_contains($this->landingUrl, '?') ? '&' : '?').http_build_query($params);
+    }
+
+    protected function getViewData(): array
+    {
+        [$from, $to] = $this->dateWindow();
+        $visits = MarketingVisit::query()
+            ->whereBetween('first_seen_at', [$from, $to])
+            ->when($this->source, fn ($q) => $q->where('source', $this->source))
+            ->when($this->campaign, fn ($q) => $q->where('utm_campaign', $this->campaign));
+
+        $visitIds = (clone $visits)->pluck('id');
+        $events = MarketingEvent::whereIn('visit_id', $visitIds);
+
+        $purchases = (clone $events)->where('event_name', 'Purchase');
+        $purchaseCount = $purchases->count();
+        $visitCount = (clone $visits)->count();
+        $registrations = (clone $events)->where('event_name', 'CompleteRegistration')->count();
+
+        $breakdown = MarketingVisit::query()
+            ->leftJoin('marketing_events', 'marketing_visits.id', '=', 'marketing_events.visit_id')
+            ->whereBetween('marketing_visits.first_seen_at', [$from, $to])
+            ->when($this->source, fn ($q) => $q->where('marketing_visits.source', $this->source))
+            ->when($this->campaign, fn ($q) => $q->where('marketing_visits.utm_campaign', $this->campaign))
+            ->groupBy('marketing_visits.source', 'marketing_visits.utm_medium', 'marketing_visits.utm_campaign')
+            ->selectRaw("marketing_visits.source, COALESCE(marketing_visits.utm_medium, '-') as medium, COALESCE(marketing_visits.utm_campaign, '(none)') as campaign")
+            ->selectRaw('COUNT(DISTINCT marketing_visits.id) as visits')
+            ->selectRaw("COUNT(DISTINCT CASE WHEN marketing_events.event_name = 'CompleteRegistration' THEN marketing_events.id END) as registrations")
+            ->selectRaw("COUNT(DISTINCT CASE WHEN marketing_events.event_name = 'Purchase' THEN marketing_events.id END) as purchases")
+            ->selectRaw("COALESCE(SUM(CASE WHEN marketing_events.event_name = 'Purchase' THEN marketing_events.value ELSE 0 END), 0) as revenue")
+            ->orderByDesc('revenue')
+            ->limit(100)
+            ->get();
+
+        return [
+            'stats' => [
+                'visits' => $visitCount,
+                'registrations' => $registrations,
+                'engaged' => (clone $events)->where('event_name', 'EngagedVisit')->count(),
+                'exits' => (clone $events)->where('event_name', 'PageExit')->count(),
+                'scrolls' => (clone $events)->where('event_name', 'ScrollDepth')->count(),
+                'sample_reads' => (clone $events)->where('event_name', 'SampleRead')->count(),
+                'previews' => (clone $events)->where('event_name', 'PreviewPlay')->count(),
+                'buy_intents' => (clone $events)->where('event_name', 'BuyIntent')->count(),
+                'product_views' => (clone $events)->where('event_name', 'ViewContent')->count(),
+                'checkout_starts' => (clone $events)->where('event_name', 'InitiateCheckout')->count(),
+                'purchases' => $purchaseCount,
+                'revenue' => (float) (clone $purchases)->sum('value'),
+                'conversion' => $visitCount ? round($purchaseCount * 100 / $visitCount, 2) : 0,
+            ],
+            'breakdown' => $breakdown,
+            'sources' => MarketingVisit::where('first_seen_at', '>=', $from)->distinct()->orderBy('source')->pluck('source'),
+            'campaigns' => MarketingVisit::where('first_seen_at', '>=', $from)->whereNotNull('utm_campaign')->distinct()->orderBy('utm_campaign')->pluck('utm_campaign'),
+            'metaReady' => filled(config('marketing.meta_pixel_id')) && filled(config('marketing.meta_capi_access_token')),
+        ];
+    }
+}

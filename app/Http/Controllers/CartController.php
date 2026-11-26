@@ -718,7 +718,7 @@ class CartController extends Controller
             'intent' => 'CAPTURE',
             'purchase_units' => [[
                 'reference_id' => 'cart_' . Auth::id(),
-                'description' => 'Mental Fitness Store cart purchase',
+                'description' => 'Mental Fitness Lab cart purchase',
                 'amount' => [
                     'currency_code' => 'USD',
                     'value' => number_format($total, 2, '.', ''),

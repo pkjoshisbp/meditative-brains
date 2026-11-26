@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Refund Policy — Mental Fitness Store')
+@section('title', 'Refund Policy — Mental Fitness Lab')
 
 @section('content')
 <div class="py-5 bg-light border-bottom mb-4">
@@ -19,7 +19,7 @@
             </div>
 
             <h2>No Refund Policy</h2>
-            <p>All purchases on Mental Fitness Store are <strong>final and non-refundable</strong>. This applies to all of our digital products and services, including:</p>
+            <p>All purchases on Mental Fitness Lab are <strong>final and non-refundable</strong>. This applies to all of our digital products and services, including:</p>
             <ul>
                 <li>Individual audio product purchases</li>
                 <li>PDF eBook downloads</li>

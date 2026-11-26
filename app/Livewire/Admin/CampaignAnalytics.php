@@ -70,25 +70,75 @@ class CampaignAnalytics extends AdminComponent
             ->when($this->source, fn ($q) => $q->where('source', $this->source))
             ->when($this->campaign, fn ($q) => $q->where('utm_campaign', $this->campaign));
 
-        // Dashboard KPIs are a visit cohort, not a mixture of new visits and
-        // activity from visits first seen on earlier days. Keep both the visit
-        // and event timestamps inside the selected reporting window.
+        // Count engagement when it happened, including returning visitors.
+        // New-visit KPIs above remain a separate first-seen cohort.
         $events = MarketingEvent::query()
             ->whereBetween('marketing_events.created_at', [$from, $to])
-            ->whereHas('visit', function ($visit) use ($from, $to) {
-                MarketingTraffic::humans($visit)
-                    ->whereBetween('first_seen_at', [$from, $to]);
+            ->whereHas('visit', function ($visit) {
+                MarketingTraffic::humans($visit);
                 if ($this->source) $visit->where('source', $this->source);
                 if ($this->campaign) $visit->where('utm_campaign', $this->campaign);
             });
 
+        // Current audiobook-preview videos have format metadata, whereas the old
+        // introductory/free-trial player shared the same event names. Keep them
+        // separate so the campaign report does not mislabel genuine audiobook plays.
+        // First-party preview diagnostics: distinct visitors at each step,
+        // never mistake repeated requests for distinct listeners.
+        $previewDiagnostics = collect([
+            'PreviewVisible' => 'Player visible',
+            'PreviewAttempt' => 'Play attempted',
+            'PreviewFetchSuccess' => 'Audio URL received',
+            'PreviewPlay' => 'Audio playing',
+            'VideoPreviewPlay' => 'Video/audio playing',
+            'Preview30Seconds' => 'Listened 30 seconds',
+            'PreviewPlaybackError' => 'Playback errors',
+        ])->map(fn($label,$name)=>[
+            'event'=>$name,'label'=>$label,
+            'visits'=>(clone $events)->where('event_name',$name)->distinct()->count('visit_id'),
+        ])->values();
+        $previewErrorDetails = (clone $events)
+            ->where('event_name','PreviewPlaybackError')
+            ->selectRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(properties, '$.error_code')), 'unknown') AS reason, COUNT(*) AS total")
+            ->groupBy('reason')->orderByDesc('total')->limit(8)->get();
+        $audiobookVideoFormats = ['ryan_scenic', 'audiobook_scenic', 'scenic'];
+        $audiobookVideoEvents = (clone $events)
+            ->whereIn('event_name', [
+                'VideoPreviewPlay', 'VideoPreviewPause', 'VideoPreviewQuarter',
+                'VideoPreviewHalf', 'VideoPreviewThreeQuarter', 'VideoPreviewComplete',
+            ])
+            ->whereIn(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.format'))"), $audiobookVideoFormats);
+        $audiobookVideoBreakdown = (clone $audiobookVideoEvents)
+            ->selectRaw("COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(properties, '$.content_name')), ''), 'Practicing Happiness') as audiobook_name, COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(properties, '$.edition')), ''), CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(properties, '$.format')) = 'ryan_scenic' THEN 'en-us' ELSE 'en-in' END) as audiobook_edition, event_name, COUNT(*) as total")
+            ->groupBy('audiobook_name', 'audiobook_edition', 'event_name')
+            ->get();
+        $audiobookVideoStats = $audiobookVideoBreakdown
+            ->groupBy(fn ($entry) => $entry->audiobook_name.'|'.$entry->audiobook_edition)
+            ->map(function ($entries) {
+                $count = fn ($event) => (int) $entries->where('event_name', $event)->sum('total');
+                return [
+                    'name' => $entries->first()->audiobook_name,
+                    'edition' => strtoupper($entries->first()->audiobook_edition),
+                    'plays' => $count('VideoPreviewPlay'),
+                    'pauses' => $count('VideoPreviewPause'),
+                    'watched_25' => $count('VideoPreviewQuarter'),
+                    'watched_50' => $count('VideoPreviewHalf'),
+                    'watched_75' => $count('VideoPreviewThreeQuarter'),
+                    'near_complete' => $count('VideoPreviewComplete'),
+                ];
+            })->sortBy('name')->values();
+
         // Report the actual introduction language, not the visitor's country.
         // Older video events without language metadata are shown as Unknown.
         $videoLanguageBreakdown = (clone $events)
+            ->where(function ($query) use ($audiobookVideoFormats) {
+                $query->whereNull(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.format'))"))
+                    ->orWhereNotIn(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.format'))"), $audiobookVideoFormats);
+            })
             ->whereIn('event_name', [
                 'VideoLanguageSelect','VideoPreviewOpen','VideoPreviewPlay',
                 'VideoPreviewQuarter','VideoPreviewHalf','VideoPreviewThreeQuarter',
-                'VideoPreviewComplete',
+                'VideoPreviewComplete','VideoPreviewPause',
             ])
             ->selectRaw("COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(properties, '$.language')), ''), 'unknown') as language_code, event_name, COUNT(*) as total, COUNT(DISTINCT visit_id) as sessions")
             ->groupBy('language_code', 'event_name')
@@ -102,6 +152,7 @@ class CampaignAnalytics extends AdminComponent
                 'switches' => $count('VideoLanguageSelect'),
                 'opens' => $count('VideoPreviewOpen'),
                 'plays' => $count('VideoPreviewPlay'),
+                'pauses' => $count('VideoPreviewPause'),
                 'watched_25' => $count('VideoPreviewQuarter'),
                 'watched_50' => $count('VideoPreviewHalf'),
                 'watched_75' => $count('VideoPreviewThreeQuarter'),
@@ -120,6 +171,18 @@ class CampaignAnalytics extends AdminComponent
         $purchaseCount = $purchases->count();
         $visitCount = (clone $visits)->count();
         $registrations = (clone $events)->where('event_name', 'CompleteRegistration')->count();
+        // Browser confirmation is separate from raw server arrivals. Keep missing
+        // signals visible as unverified, not automatically labeled as bots.
+        $browserConfirmedCohort = (clone $visits)->whereHas('events', function ($query) use ($from, $to) {
+            $query->whereBetween('created_at', [$from, $to])
+                  ->where('event_name', 'BrowserReady');
+        })->count();
+        $instagramBrowserArrivals = (clone $visits)->where('user_agent', 'like', '%Instagram%')->count();
+        $facebookBrowserArrivals = (clone $visits)->where('user_agent', 'like', '%FB_IAB%')->count();
+        $repeatedFbclidGroups = (clone $visits)->whereNotNull('fbclid')
+            ->selectRaw('fbclid, COUNT(*) as request_count')
+            ->groupBy('fbclid')->havingRaw('COUNT(*) > 1')->get();
+        $repeatedFbclidExtra = (int) $repeatedFbclidGroups->sum(fn ($row) => $row->request_count - 1);
 
         $breakdown = MarketingTraffic::humans(MarketingVisit::query(), 'marketing_visits.user_agent')
             ->leftJoin('marketing_events', 'marketing_visits.id', '=', 'marketing_events.visit_id')
@@ -254,8 +317,18 @@ class CampaignAnalytics extends AdminComponent
             'humanPages' => $humanPages,
             'locationBreakdown' => $locationBreakdown,
             'videoLanguageStats' => $videoLanguageStats,
+            'audiobookVideoStats' => $audiobookVideoStats,
+            'previewDiagnostics' => $previewDiagnostics,
+            'previewErrorDetails' => $previewErrorDetails,
             'landingVisitDetails' => $landingVisitDetails,
             'pageJourneys' => $pageJourneys,
+            'browserQuality' => [
+                'confirmed' => $browserConfirmedCohort,
+                'unverified' => max(0, $visitCount - $browserConfirmedCohort),
+                'instagram_browser' => $instagramBrowserArrivals,
+                'facebook_browser' => $facebookBrowserArrivals,
+                'repeated_fbclid_extra' => $repeatedFbclidExtra,
+            ],
             'botCount' => $botCount,
             'botBreakdown' => $botBreakdown,
             'welcomeAudio' => (clone $events)->whereIn('event_name', ['WelcomeAudioPlay','WelcomeAudioQuarter','WelcomeAudioHalf','WelcomeAudioThreeQuarter','WelcomeAudioComplete'])
@@ -289,6 +362,12 @@ class CampaignAnalytics extends AdminComponent
                 'video_previews_75' => (clone $events)->where('event_name', 'VideoPreviewThreeQuarter')->count(),
                 'free_trial_clicks' => (clone $events)->where('event_name', 'FreeTrialCtaClick')->count(),
                 'video_previews' => (clone $events)->where('event_name', 'VideoPreviewPlay')->count(),
+                'audiobook_video_plays' => (clone $audiobookVideoEvents)->where('event_name', 'VideoPreviewPlay')->count(),
+                'audiobook_video_pauses' => (clone $audiobookVideoEvents)->where('event_name', 'VideoPreviewPause')->count(),
+                'audiobook_video_25' => (clone $audiobookVideoEvents)->where('event_name', 'VideoPreviewQuarter')->count(),
+                'audiobook_video_50' => (clone $audiobookVideoEvents)->where('event_name', 'VideoPreviewHalf')->count(),
+                'audiobook_video_75' => (clone $audiobookVideoEvents)->where('event_name', 'VideoPreviewThreeQuarter')->count(),
+                'audiobook_video_complete' => (clone $audiobookVideoEvents)->where('event_name', 'VideoPreviewComplete')->count(),
                 'video_completed' => (clone $events)->where('event_name', 'VideoPreviewComplete')->count(),
                 'preview_attempts' => (clone $events)->where('event_name', 'PreviewAttempt')->count(),
                 'practice_selections' => (clone $events)->where('event_name', 'PracticeSelection')->count(),

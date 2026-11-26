@@ -163,7 +163,7 @@
         const pageDiagnostic=(name) => window.mfTrack?.(name,{
             properties:{content_name:pagePath}
         });
-        pageDiagnostic('BrowserReady');
+        // BrowserReady is already emitted in <head> before other resources load.
         // DOM ready is a separate milestone from full window load; a delayed
         // third-party widget or media resource must not look like an unreadable page.
         let domReadyReported=false, loadReported=false;

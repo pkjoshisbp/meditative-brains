@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Blog — Mental Wellness Insights | Mental Fitness Store')
+@section('title', 'Blog — Mental Wellness Insights | Mental Fitness Lab')
 @section('description', 'Explore expert articles on binaural beats, affirmations, sleep music, meditation, solfeggio frequencies, and nature sounds to strengthen your mental wellness journey.')
 @section('keywords', 'mental wellness blog, binaural beats guide, affirmations science, sleep music, meditation tips, solfeggio frequencies, nature sounds therapy')
 

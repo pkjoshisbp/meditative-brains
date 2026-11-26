@@ -1,5 +1,10 @@
 @extends('layouts.app-frontend')
 @section('title',$collection->name.' | Audiobook Collection')
+@section('description', $collection->meta_description ?: $collection->description ?: $collection->tagline)
+@section('canonical', route('audiobooks.collection', ['slug' => $collection->slug, 'edition' => $edition]))
+@section('structured_data')
+<script type="application/ld+json">{!! app(\App\Services\StorefrontSeoSchema::class)->encode(app(\App\Services\StorefrontSeoSchema::class)->collection($collection, $books, $bundle, route('audiobooks.collection', ['slug' => $collection->slug, 'edition' => $edition]))) !!}</script>
+@endsection
 @section('content')
 @include('audiobooks.styles')
 <div class="container py-5 mf-collections">
@@ -22,7 +27,9 @@
  </div>
 @else
 <header class="mf-hero my-4 mf-hero-with-image">
- @php($heroIndex = (abs(crc32($collection->slug)) % 4) + 1)
+ @php
+ $heroIndex = (abs(crc32($collection->slug)) % 4) + 1;
+@endphp
  <div class="mf-hero-photo" aria-hidden="true"><img src="{{ asset('images/collection-covers/collection-'.$heroIndex.'.webp') }}" alt="" width="960" height="720" fetchpriority="high"></div>
  <div class="mf-slides" id="collection-slides">
  <div class="mf-slide active"><div class="eyebrow">A collection for your next step</div><h1 class="my-3">{{ $collection->name }}</h1><p>{{ $collection->tagline }}</p></div>
@@ -35,6 +42,10 @@
 </header>
 @endif
 
+@php
+ $reflectionKey = str_contains($collection->slug, 'confidence') ? 'confidence' : (str_contains($collection->slug, 'success') || str_contains($collection->slug, 'motivation') ? 'success' : (str_contains($collection->slug, 'happiness') ? 'happiness' : null));
+@endphp
+@if($reflectionKey) @include('partials.reflective-journey', ['reflectionKey' => $reflectionKey]) @endif
 @if($bundle)<section class="mf-panel mf-dark mf-section" id="complete-bundle"><div class="row g-4 align-items-center"><div class="col-lg-7"><div class="eyebrow" style="color:#c1e5d5">The complete collection</div><h2 class="display-6 fw-bold mt-2">All five. One place to return to.</h2><p>Choose the full set when you want the freedom to explore different topics at your own pace.</p><ol>@foreach($bundle->bundleItems as $included)<li class="mb-1">{{ $included->display_title }}</li>@endforeach</ol></div><div class="col-lg-5"><div class="mf-preview text-dark"><h3 class="h5 fw-bold">Your complete audiobook bundle</h3>@include('audiobooks.purchase',['product'=>$bundle])</div></div></div></section>@endif
 <section id="collection-titles" class="mf-section"><div class="eyebrow">Prefer just one? Choose an individual audiobook</div><h2 class="h2 fw-bold mb-4">Explore individual titles</h2><div class="row g-4">
 @foreach($books as $book)

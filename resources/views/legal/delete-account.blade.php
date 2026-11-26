@@ -1,12 +1,12 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Delete Account — Mental Fitness Store')
+@section('title', 'Delete Account — Mental Fitness Lab')
 
 @section('content')
 <div class="py-5 bg-light border-bottom mb-4">
     <div class="container">
         <h1 class="display-5 fw-bold mb-2">Delete Account</h1>
-        <p class="lead text-muted mb-0">Request deletion of your Mental Fitness Store account and associated personal data.</p>
+        <p class="lead text-muted mb-0">Request deletion of your Mental Fitness Lab account and associated personal data.</p>
     </div>
 </div>
 
@@ -14,10 +14,10 @@
     <div class="row g-4">
         <div class="col-lg-5">
             <h2 class="h4 mb-3">How to Request Account Deletion</h2>
-            <p>Mental Fitness Store is operated by <strong>MYWEB SOLUTIONS</strong>. You can request deletion of your account using the form on this page or by emailing us directly.</p>
+            <p>Mental Fitness Lab is operated by <strong>MYWEB SOLUTIONS</strong>. You can request deletion of your account using the form on this page or by emailing us directly.</p>
 
             <ol class="ps-3">
-                <li class="mb-2">Enter the email address used for your Mental Fitness Store account.</li>
+                <li class="mb-2">Enter the email address used for your Mental Fitness Lab account.</li>
                 <li class="mb-2">Submit the deletion request form or email <a href="mailto:privacy@mentalfitness.store">privacy@mentalfitness.store</a>.</li>
                 <li class="mb-2">We may contact you to confirm account ownership before deleting data.</li>
                 <li class="mb-2">After verification, we will process the request within 30 days unless a longer legal retention period applies.</li>

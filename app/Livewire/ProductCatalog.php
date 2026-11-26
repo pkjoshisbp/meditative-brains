@@ -148,7 +148,7 @@ class ProductCatalog extends Component
             'categories' => $categories,
             'audioFeatureOptions' => $audioFeatureOptions,
         ])->layout('layouts.app-frontend', [
-            'title' => 'Mental Fitness Store Catalog - Audio, Ebooks & Audiobooks',
+            'title' => 'Mental Fitness Lab Catalog - Audio, Ebooks & Audiobooks',
             'description' => 'Browse mental wellness audio, Practicing Happiness ebook and audiobook bundles, affirmations, sleep music, meditation tracks, binaural beats, nature sounds, and solfeggio frequencies.',
             'keywords' => 'mental wellness audio catalog, practicing happiness ebook, happiness audiobook, affirmations, sleep music, meditation tracks, binaural beats, solfeggio frequencies, nature sounds'
         ]);

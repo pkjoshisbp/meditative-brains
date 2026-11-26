@@ -62,20 +62,22 @@ class SitemapController extends Controller
 
         // Public collection and audiobook detail routes are separate from product purchase URLs.
         $audiobookCollections = ProductCategory::query()->active()
-            ->where('is_audiobook_collection', true)
-            ->whereNotNull('slug')->get(['slug', 'updated_at'])
-            ->map(fn (ProductCategory $category): array => $this->makeEntry(
-                route('audiobooks.collection', ['slug' => $category->slug]),
-                $category->updated_at, 'weekly', '0.8'
-            ));
+            ->where('is_audiobook_collection', true)->whereNotNull('slug')
+            ->get(['id', 'slug', 'updated_at'])->flatMap(function (ProductCategory $category) {
+                return collect(['en-IN', 'en-US'])->map(fn (string $edition): array => $this->makeEntry(
+                    route('audiobooks.collection', ['slug' => $category->slug, 'edition' => $edition]),
+                    $category->updated_at, 'weekly', '0.8'
+                ));
+            });
 
         $audiobookBooks = Product::query()->active()
-            ->where('is_bundle', false)->where('edition_language', 'en-IN')
+            ->where('is_bundle', false)
+            ->whereIn('edition_language', ['en-IN', 'en-US'])
             ->whereNotNull('catalogue_key')
             ->whereHas('category', fn ($q) => $q->active()->where('is_audiobook_collection', true))
-            ->get(['catalogue_key', 'updated_at'])
+            ->get(['catalogue_key', 'edition_language', 'updated_at'])
             ->map(fn (Product $product): array => $this->makeEntry(
-                route('audiobooks.book', ['key' => $product->catalogue_key]),
+                route('audiobooks.book', ['key' => $product->catalogue_key, 'edition' => $product->edition_language]),
                 $product->updated_at, 'weekly', '0.8'
             ));
 

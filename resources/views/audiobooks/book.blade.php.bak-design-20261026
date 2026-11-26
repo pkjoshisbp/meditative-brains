@@ -1,0 +1,28 @@
+@extends('layouts.app-frontend')
+@section('title',$product->display_title.' | Audiobook')
+@section('content')
+@include('audiobooks.styles')
+<div class="container py-5 mf-collections" style="max-width:1100px">
+ <a href="{{ route('audiobooks.collection',['slug'=>$product->category->slug,'edition'=>$edition]) }}" class="text-muted">← {{ $product->category->name }}</a>
+ <div class="collection-hero my-4">
+  <div class="eyebrow mb-2">{{ $product->editionLabel() }} · By Pawan Joshi</div>
+  <h1 class="display-6 fw-bold">{{ $product->display_title }}</h1>
+  <p class="lead mt-3">{{ $product->short_description }}</p>
+  <p>{{ $product->description }}</p>
+  @include('audiobooks.purchase',['product'=>$product])
+  @if($product->canBePurchased() && ($preview=$product->resolvePreviewUrl()))
+   <div class="mt-4"><label class="form-label fw-bold">Listen to a preview</label><audio controls preload="none" src="{{ $preview }}" class="w-100"></audio></div>
+  @endif
+ </div>
+ <form method="GET" class="edition-select mb-4">
+  <label for="edition" class="form-label fw-bold">Choose narration</label>
+  <div class="d-flex gap-2"><select class="form-select" name="edition" id="edition">
+   <option value="en-IN" @selected($edition==='en-IN')>English (India) · Rohan</option>
+   <option value="en-US" @selected($edition==='en-US')>English (US) · Ryan</option>
+  </select><button class="btn btn-outline-dark">Apply</button></div>
+ </form>
+ <h2 class="h4 fw-bold">Inside this audiobook</h2>
+ <ol class="chapter-list mb-4">@foreach($product->linkedAudiobook?->chapters->sortBy('chapter_number') ?? [] as $chapter)<li>{{ $chapter->title }}</li>@endforeach</ol>
+ <a class="btn btn-outline-success" href="{{ route('audiobooks.collection',['slug'=>$product->category->slug,'edition'=>$edition]) }}">Explore the complete five-book collection</a>
+</div>
+@endsection

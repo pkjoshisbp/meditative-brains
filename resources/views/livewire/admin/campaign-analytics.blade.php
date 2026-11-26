@@ -74,13 +74,14 @@
             ['Visits Scrolled 50%+', $stats['scrolls'], 'secondary', 'fa-arrows-alt-v'],
             ['Sample Reads', $stats['sample_reads'], 'secondary', 'fa-book-reader'],
             ['Preview Attempts', $stats['preview_attempts'], 'secondary', 'fa-play-circle'],
-            ['Video Opens / Clicks', $stats['video_opens'], 'secondary', 'fa-hand-pointer'],
-            ['Video Sample Plays', $stats['video_previews'], 'secondary', 'fa-video'],
-            ['Video Watched 25%', $stats['video_previews_25'], 'secondary', 'fa-play-circle'],
-            ['Video Watched 50%', $stats['video_previews_50'], 'secondary', 'fa-play-circle'],
-            ['Video Watched 75%', $stats['video_previews_75'], 'secondary', 'fa-play-circle'],
-            ['Free Trial CTA Clicks', $stats['free_trial_clicks'], 'secondary', 'fa-user-plus'],
-            ['Video Near-completions', $stats['video_completed'], 'secondary', 'fa-check-circle'],
+            
+            ['Audiobook Video Plays', $stats['audiobook_video_plays'], 'secondary', 'fa-video'],
+            ['Audiobook Watched 25%', $stats['audiobook_video_25'], 'secondary', 'fa-play-circle'],
+            ['Audiobook Watched 50%', $stats['audiobook_video_50'], 'secondary', 'fa-play-circle'],
+            ['Audiobook Watched 75%', $stats['audiobook_video_75'], 'secondary', 'fa-play-circle'],
+            
+            ['Audiobook Near-completions', $stats['audiobook_video_complete'], 'secondary', 'fa-check-circle'],
+            ['Audiobook Pauses', $stats['audiobook_video_pauses'], 'secondary', 'fa-pause-circle'],
             ['Practice Choices', $stats['practice_selections'], 'secondary', 'fa-seedling'],
             ['Exits', $stats['exits'], 'secondary', 'fa-sign-out-alt'],
             ['Add to Cart', $stats['add_to_cart'], 'secondary', 'fa-cart-plus'],
@@ -97,7 +98,8 @@
             <div class="row">
                 @foreach([
                     ['Server arrivals', $stats['visits'], 'fa-server'],
-                    ['Browser JS started', $stats['browser_ready'], 'fa-code'],
+                    ['Browser confirmed (new visits)', $browserQuality['confirmed'], 'fa-code'],
+                    ['No JS confirmation', $browserQuality['unverified'], 'fa-question-circle'],
                     ['Page DOM ready', $stats['page_dom_ready'], 'fa-file-code'],
                     ['Load delayed 8s+', $stats['page_load_delayed_8s'], 'fa-hourglass-half'],
                     ['Page load completed', $stats['page_load_complete'], 'fa-check-circle'],
@@ -112,7 +114,8 @@
                     </div>
                 @endforeach
             </div>
-            <small class="text-muted">Browser JS started confirms our analytics script ran. Page DOM ready confirms the HTML was parsed (not necessarily visually rendered). Load delayed 8s+ means full window load had not finished after eight visible seconds; it does not alone prove the page was unusable. Page load completed uses the browser's window load event. Page visible 5+ sec measures visible foreground time, not human attention. Missing signals may indicate an early exit, blocked JavaScript or a lost request; they are not definitive evidence of bots.</small>
+            <p class="small text-muted mt-2 mb-1">In-app browsers among recorded arrivals: Instagram {{ number_format($browserQuality['instagram_browser']) }} · Facebook {{ number_format($browserQuality['facebook_browser']) }}. Additional visit records sharing a Facebook click ID: {{ number_format($browserQuality['repeated_fbclid_extra']) }} (potential duplicate requests, not automatically excluded).</p>
+            <small class="text-muted">Browser confirmed indicates our first-party JavaScript request was received. No JS confirmation means unverified, not necessarily a bot. Earlier diagnostics counted returning sessions as well. Browser JS started confirms our analytics script ran. Page DOM ready confirms the HTML was parsed (not necessarily visually rendered). Load delayed 8s+ means full window load had not finished after eight visible seconds; it does not alone prove the page was unusable. Page load completed uses the browser's window load event. Page visible 5+ sec measures visible foreground time, not human attention. Missing signals may indicate an early exit, blocked JavaScript or a lost request; they are not definitive evidence of bots.</small>
         </div>
     </div>
     <section class="mf-kpi-section" aria-label="Primary campaign metrics">
@@ -138,10 +141,59 @@
         </div>
     </section>
 
-    <div class="card mb-3" id="video-language-report">
-        <div class="card-header"><h3 class="card-title">Free-trial introduction — video language</h3></div>
+    <div class="card mb-3" id="preview-diagnostics-report">
+        <div class="card-header"><h3 class="card-title">Preview troubleshooting — visitor funnel</h3></div>
         <div class="card-body">
-            <p class="small text-muted">Language switch clicks show visitors changing the introduction language. Opens and plays are separate actions. Counts respect the selected date, traffic source and campaign. Earlier events without language details appear under Unknown.</p>
+            <p class="small text-muted">Distinct visits recorded at each stage. New diagnostics start from their deployment date; older visits cannot be reconstructed. Video and audio play events may belong to the same visitor. Uses the selected period, campaign and source.</p>
+            <div class="row">
+                @foreach($previewDiagnostics as $diagnostic)
+                    <div class="col-sm-6 col-lg-3 mb-2">
+                        <div class="border rounded p-2 h-100">
+                            <div class="small text-muted">{{ $diagnostic['label'] }}</div>
+                            <div class="h4 mb-0">{{ number_format($diagnostic['visits']) }}</div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            @if($previewErrorDetails->isNotEmpty())
+                <div class="small font-weight-bold mt-2">Playback errors (counts by reason)</div>
+                <div class="d-flex flex-wrap" style="gap:8px">
+                    @foreach($previewErrorDetails as $detail)
+                        <span class="badge badge-warning">{{ $detail->reason }}: {{ $detail->total }}</span>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+    <div class="card mb-3" id="audiobook-video-report">
+        <div class="card-header"><h3 class="card-title">Current campaign — audiobook video previews</h3></div>
+        <div class="card-body">
+            <p class="small text-muted">These are genuine audiobook previews on our landing pages, not Facebook's in-ad video views or the retired free-trial introduction. Playback events are recorded after audio actually starts. Progress is measured against the 2½-minute excerpt. Results follow the selected date, source and campaign filters; each milestone is recorded once per listening session.</p>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead><tr><th>Audiobook</th><th>Edition</th><th class="text-right">Plays</th><th class="text-right">Pauses</th>
+                        <th class="text-right">25%</th><th class="text-right">50%</th><th class="text-right">75%</th><th class="text-right">98%+</th></tr></thead>
+                    <tbody>
+                        @forelse($audiobookVideoStats as $entry)
+                        <tr><th scope="row">{{ $entry['name'] }}</th><td>{{ $entry['edition'] }}</td>
+                            <td class="text-right">{{ number_format($entry['plays']) }}</td>
+                            <td class="text-right">{{ number_format($entry['pauses']) }}</td>
+                            <td class="text-right">{{ number_format($entry['watched_25']) }}</td>
+                            <td class="text-right">{{ number_format($entry['watched_50']) }}</td>
+                            <td class="text-right">{{ number_format($entry['watched_75']) }}</td>
+                            <td class="text-right">{{ number_format($entry['near_complete']) }}</td></tr>
+                        @empty
+                        <tr><td colspan="8" class="text-center text-muted py-3">No audiobook video playback events recorded for this filter yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card mb-3" id="video-language-report">
+        <div class="card-header"><h3 class="card-title">Legacy free-trial / introduction video — historical tracking</h3></div>
+        <div class="card-body">
+            <p class="small text-muted">Historical video-introduction events are shown separately. These figures exclude the new audiobook-preview video player and follow the selected date, traffic source and campaign. Earlier events without language details appear under Unknown.</p>
             <div class="table-responsive">
                 <table class="table table-sm table-striped">
                     <thead><tr>

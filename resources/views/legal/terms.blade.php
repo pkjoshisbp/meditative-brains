@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Terms & Conditions — Mental Fitness Store')
+@section('title', 'Terms & Conditions — Mental Fitness Lab')
 
 @section('content')
 <div class="py-5 bg-light border-bottom mb-4">
@@ -14,10 +14,10 @@
         <div class="col-lg-8">
 
             <h2>1. Acceptance of Terms</h2>
-            <p>By accessing or using Mental Fitness Store ("the Site"), operated by <strong>MYWEB SOLUTIONS</strong>, you agree to be bound by these Terms &amp; Conditions. If you do not agree to these terms, please do not use the Site.</p>
+            <p>By accessing or using Mental Fitness Lab ("the Site"), operated by <strong>MYWEB SOLUTIONS</strong>, you agree to be bound by these Terms &amp; Conditions. If you do not agree to these terms, please do not use the Site.</p>
 
             <h2>2. Products &amp; Services</h2>
-            <p>Mental Fitness Store offers digital audio products, audio books (PDF eBook, Bundle, Audio-only), and subscription plans for personal use. All purchases grant a non-exclusive, non-transferable licence for personal, non-commercial use only.</p>
+            <p>Mental Fitness Lab offers digital audio products, audio books (PDF eBook, Bundle, Audio-only), and subscription plans for personal use. All purchases grant a non-exclusive, non-transferable licence for personal, non-commercial use only.</p>
 
             <h2>3. Digital Downloads &amp; Audio Access</h2>
             <ul>
@@ -37,13 +37,13 @@
             <p>Due to the digital nature of our products, all sales are final. If you experience a technical issue preventing access to your purchased product, please contact us within 7 days of purchase at <a href="mailto:support@mentalfitness.store">support@mentalfitness.store</a>.</p>
 
             <h2>7. Intellectual Property</h2>
-            <p>All audio content, text, and materials on this Site are the property of Mental Fitness Store / MYWEB SOLUTIONS or its licensors. You may not reproduce, redistribute, or create derivative works without prior written consent.</p>
+            <p>All audio content, text, and materials on this Site are the property of Mental Fitness Lab / MYWEB SOLUTIONS or its licensors. You may not reproduce, redistribute, or create derivative works without prior written consent.</p>
 
             <h2>8. User Accounts</h2>
             <p>You are responsible for maintaining the confidentiality of your account credentials. You agree not to share your account or purchased content with others.</p>
 
             <h2>9. Limitation of Liability</h2>
-            <p>Mental Fitness Store and MYWEB SOLUTIONS shall not be liable for any indirect, incidental, or consequential damages arising from the use of or inability to use our products or services.</p>
+            <p>Mental Fitness Lab and MYWEB SOLUTIONS shall not be liable for any indirect, incidental, or consequential damages arising from the use of or inability to use our products or services.</p>
 
             <h2>10. Governing Law</h2>
             <p>These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in India.</p>

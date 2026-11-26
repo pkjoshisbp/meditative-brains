@@ -9,7 +9,10 @@
         'hi' => ['label' => 'हिन्दी', 'subtitle' => 'हिन्दी में खुशी का अभ्यास', 'cover' => 'products/covers/practicing-happiness-hi.webp'],
         'en-us' => ['label' => 'English (US)', 'subtitle' => 'An American English edition', 'cover' => 'products/covers/practicing-happiness-en-us.webp'],
     ];
-    $current = request()->query('edition', session('user_currency') === 'INR' ? 'en-in' : 'en-us');
+    // The Brian paid campaign specifically promotes the US English audiobook.
+    // Direct/organic visits keep their language/edition choice.
+    $campaignFocused = request()->query('utm_campaign') === 'mf_brian_collection_20261120';
+    $current = $campaignFocused ? 'en-us' : request()->query('edition', session('user_currency') === 'INR' ? 'en-in' : 'en-us');
     if (!array_key_exists($current, $editions)) $current = session('user_currency') === 'INR' ? 'en-in' : 'en-us';
     $isIndia = session('user_currency') === 'INR';
     $currencySymbol = $isIndia ? '₹' : '$';
@@ -26,6 +29,8 @@
     $startingPrice = $heroPrices->min();
     // Hero promotion refers specifically to the current audiobook, not the bundle.
     $heroAudioProduct = $products->get("practicing-happiness-{$current}-audio");
+    $heroBuyUrl = ($heroAudioProduct && $heroAudioProduct->is_active)
+        ? route('products.show', $heroAudioProduct->slug) : '#choose-edition';
     $heroAudioPrices = ($heroAudioProduct && $heroAudioProduct->is_active)
         ? $heroAudioProduct->getStudentPriceData(auth()->user()) : null;
     $heroAudioRegular = $heroAudioPrices ? (float) $heroAudioPrices[$isIndia ? 'base_inr' : 'base_usd'] : null;
@@ -224,6 +229,26 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
 .ph-page #reader-reviews .ph-about .ph-gold-stars{font-size:1.4rem}
 @media(max-width:767px){.ph-page .ph-review-highlight-inner{gap:8px}.ph-page .ph-review-rotator{flex-basis:100%}.ph-page .ph-review-highlight-label{width:100%}}
 
+.ph-page .ph-ryan-video-stage{position:relative;aspect-ratio:16/9;border-radius:12px;background:#173e36;overflow:hidden}
+ /* Single-focus hero: the actual media preview is the main visual. */
+ .ph-page .ph-hero .ph-hero-visual{display:none!important}
+ .ph-page .ph-hero .ph-hero-copy{max-width:100%;flex:0 0 100%;margin:0}
+ .ph-page .ph-hero .ph-hero-copy h1{max-width:100%;font-size:clamp(2rem,4vw,3.35rem);line-height:1.12}
+ .ph-page .ph-hero .ph-hero-copy>p{max-width:100%}
+ .ph-page .ph-hero-featured-preview{max-width:100%;margin-left:0;margin-right:0}
+ .ph-page .ph-scenic-player-wrap{position:relative;overflow:hidden;border-radius:12px}
+ .ph-page .ph-scenic-player-wrap .ph-watch-video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;max-width:90%;z-index:2;white-space:normal;border-radius:40px!important;box-shadow:0 7px 28px #071e18ad;background:#fff!important;color:#174d3c!important;font-weight:800}
+ .ph-page .ph-ryan-play{border-radius:40px!important;padding:16px 23px!important;font-weight:800;box-shadow:0 7px 25px #061b1599}
+ .ph-page .ph-hero-featured-preview .fw-bold{font-size:1.12rem}
+ @media(max-width:575px){.ph-page .ph-scenic-player-wrap .ph-watch-video{font-size:.9rem!important;padding:11px 13px!important}.ph-page .ph-hero-featured-preview{padding:11px}.ph-page .ph-hero .ph-hero-copy h1{font-size:clamp(1.9rem,7.4vw,2.6rem)}}
+
+.ph-page .ph-ryan-scenery{display:block;width:100%;height:100%;object-fit:cover}
+.ph-page .ph-ryan-overlay{position:absolute;inset:0;background:linear-gradient(0deg,#09281dc9,#09281d19);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:18px;text-align:center;color:#fff;pointer-events:none}
+.ph-page .ph-ryan-overlay span{font-size:.7rem;letter-spacing:.09em;font-weight:700}
+.ph-page .ph-ryan-overlay strong{font-size:clamp(1.1rem,2.1vw,1.5rem)}
+.ph-page .ph-ryan-play{pointer-events:auto;background:#fff!important;color:#174d3c!important;flex:0 0 auto!important;align-self:center;max-width:100%;width:auto!important}
+.ph-page .ph-ryan-video-stage.is-playing .ph-ryan-overlay{justify-content:flex-end;background:linear-gradient(0deg,#09281dc9,transparent 65%)}
+.ph-page .ph-ryan-video-stage.is-playing .ph-ryan-overlay span,.ph-page .ph-ryan-video-stage.is-playing .ph-ryan-overlay strong{display:none}
 /* Video-first preview: readable controls on mobile, audio-only fallback remains accessible. */
 .ph-page .ph-scenic-preview-video{aspect-ratio:16/9;display:block;background:#15382e;object-fit:contain;border:1px solid #bbd5c9}
 .ph-page .ph-hero-featured-preview .ph-watch-video{width:100%;background:#165d48!important;color:#fff!important;font-size:1.05rem;padding:13px}
@@ -264,57 +289,83 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
 .ph-page .ph-hero .ph-hero-copy>p.mt-2{font-size:.88rem;line-height:1.4}
 .ph-page .ph-hero .ph-hero-visual{display:none}
 }
+/* A first-screen experience designed for the predominantly mobile audience. */
+.ph-page .ph-mobile-headline,.ph-page .ph-mobile-intro{display:none}
+@media(max-width:767.98px){
+  .ph-page .ph-desktop-headline,.ph-page .ph-desktop-intro{display:none}
+  .ph-page .ph-mobile-headline,.ph-page .ph-mobile-intro{display:inline}
+  .ph-page .ph-hero{padding-top:88px!important}
+  .ph-page .ph-hero .ph-hero-copy h1{font-size:clamp(1.6rem,6.1vw,2.15rem);line-height:1.16;margin-bottom:7px}
+  .ph-page .ph-hero .ph-hero-copy>p.mt-2{font-size:.94rem;line-height:1.42;margin-bottom:7px!important}
+  .ph-page .ph-hero-featured-preview{margin-top:8px!important;padding:10px!important}
+  .ph-page .ph-hero-featured-preview>.fw-bold{font-size:1rem;line-height:1.35}
+  .ph-page .ph-hero-featured-preview>.ph-note{font-size:.81rem;line-height:1.4;margin-bottom:8px!important}
+  .ph-page .ph-audio-facts{margin-top:12px}
+  .ph-page .ph-audio-facts span{font-size:.74rem;padding:5px 7px}
+  .ph-page .ph-ryan-overlay{padding:9px;gap:5px}
+  .ph-page .ph-ryan-overlay strong{font-size:1.06rem}
+  .ph-page .ph-ryan-overlay .ph-ryan-play{flex:0 0 auto!important;width:auto!important;max-width:100%;font-size:.88rem;padding:11px 14px!important;border-radius:32px!important;white-space:normal;line-height:1.3}
+}
 </style>
 <main class="ph-page">
 <section class="ph-hero">
   <div class="container"><div class="row align-items-start gy-4">
-    <div class="col-lg-6 order-1 ph-hero-copy">
+    <div class="col-lg-12 order-1 ph-hero-copy">
       @php
         $heroAudio = $heroAudioProduct;
         $heroDetails = $bookMetadata[$current] ?? [];
         $heroChapters = $heroDetails['audio_chapters'] ?? [];
         $heroTotalSeconds = (int) ($heroDetails['audio_total_seconds'] ?? 0);
       @endphp
-      <h1>Discover <em>Practicing Happiness</em> — the audiobook.</h1>
-      <p class="mt-2 mb-2">A practical daily companion for calmer thoughts, emotional balance and healthier habits.</p>
+      <h1><span class="ph-desktop-headline">Stop Waiting for Life to Get Easier Before You <em>Feel Happy.</em></span><span class="ph-mobile-headline">Do Small Frustrations Steal Your <em>Happiness?</em></span></h1>
+      <p class="mt-2 mb-2"><span class="ph-desktop-intro">Happiness doesn't have to wait for everything to go right. Discover practical ways to shift everyday thinking patterns and build a calmer, more positive mind.</span><span class="ph-mobile-intro">Discover how to question unhelpful thinking patterns and practice calmer responses. Hear the real audiobook before deciding.</span></p>
+      @if($heroAudio && $heroAudio->is_active)
+      <div class="ph-preview ph-hero-featured-preview mt-3" id="audio-sample">
+        <div class="fw-bold mb-1"><i class="fas fa-play-circle me-1"></i>
+          @if($current === 'en-in')
+            Why does waiting for the right conditions keep happiness out of reach?
+          @else
+            Why does waiting for the right conditions keep happiness out of reach?
+          @endif
+        </div>
+        <p class="ph-note mb-2">
+          @if($current === 'en-in')
+            Listen to a free 2½-minute excerpt from the real audiobook and discover a different way to think about happiness. No sign-up required.
+          @else
+            Hear a free 2½-minute excerpt from the actual audiobook, narrated by Ryan. No sign-up required.
+          @endif
+        </p>
+        @if($current === 'en-in')
+          <div class="ph-scenic-player-wrap"><video class="ph-scenic-preview-video w-100" controls playsinline preload="none" poster="{{ asset('videos/practicing-happiness-scenic-sample-v2-poster.jpg') }}" aria-label="Practicing Happiness audiobook scenic video sample" data-preview-format="video">
+            <source src="{{ asset('videos/practicing-happiness-scenic-sample-v2.mp4') }}" type="video/mp4">
+            Your browser does not support video. Try the audio-only sample below.
+          </video>
+          <button type="button" class="ph-btn ph-watch-video"><i class="fas fa-play-circle me-1"></i> Play Free 2½-Minute Sample</button></div>
+          
+        @else
+          <div class="ph-ryan-video-stage" aria-label="Real Ryan audiobook preview with scenic video">
+            <video class="ph-ryan-scenery" muted playsinline loop preload="none" poster="{{ asset('videos/practicing-happiness-scenic-sample-v2-poster.jpg') }}" aria-hidden="true" tabindex="-1">
+              <source src="{{ asset('videos/practicing-happiness-scenic-sample-v2.mp4') }}" type="video/mp4">
+            </video>
+            <div class="ph-ryan-overlay"><span>GENUINE AUDIOBOOK PREVIEW · RYAN</span><strong>Experience Practicing Happiness</strong>
+              <button type="button" class="ph-btn ph-ryan-play"><i class="fas fa-play-circle me-1"></i> Play Free 2½-Minute Sample</button>
+            </div>
+          </div>
+          
+        @endif
+        <div class="ph-audio-only-area" hidden>
+          <button type="button" class="ph-btn ph-play ph-main-sample" data-product="{{ $heroAudio->id }}"><i class="fas fa-headphones me-1"></i> Play audiobook sample (audio only)</button>
+          <audio class="w-100 mt-2 ph-audio" controls preload="none" style="display:none"></audio>
+          <div class="ph-note mt-2 ph-preview-status" aria-live="polite">Press play to hear the voice and pacing before deciding.</div>
+        </div>
+      </div>
+      @endif
       @if($heroTotalSeconds > 0)
         <div class="ph-audio-facts" aria-label="Full audiobook details">
           <span><i class="fas fa-clock me-1"></i>{{ intdiv($heroTotalSeconds,3600) }} hr {{ intdiv($heroTotalSeconds%3600,60) }} min of listening</span>
           <span><i class="fas fa-list-ol me-1"></i>{{ count($heroChapters) }} audio sections</span>
           <span><i class="fas fa-mobile-alt me-1"></i>Listen in web player or app</span>
         </div>
-      @endif
-      @if($heroAudio && $heroAudio->is_active)
-      <div class="ph-preview ph-hero-featured-preview mt-3" id="audio-sample">
-        <div class="fw-bold mb-1"><i class="fas fa-play-circle me-1"></i>
-          @if($current === 'en-in')
-            Experience the audiobook — free video preview
-          @else
-            Listen to the audiobook — free English (US) preview
-          @endif
-        </div>
-        <p class="ph-note mb-2">
-          @if($current === 'en-in')
-            Watch and listen to 2½ minutes from the actual audiobook, accompanied by peaceful scenes. No sign-up required.
-          @else
-            Listen to 2½ minutes from Ryan's English (US) narration. No sign-up required.
-          @endif
-        </p>
-        @if($current === 'en-in')
-          <video class="ph-scenic-preview-video w-100" controls playsinline preload="none" poster="{{ asset('videos/practicing-happiness-scenic-sample-v2-poster.jpg') }}" aria-label="Practicing Happiness audiobook scenic video sample" data-preview-format="video">
-            <source src="{{ asset('videos/practicing-happiness-scenic-sample-v2.mp4') }}" type="video/mp4">
-            Your browser does not support video. Try the audio-only sample below.
-          </video>
-          <button type="button" class="ph-btn ph-watch-video mt-2"><i class="fas fa-play me-1"></i> Watch the free sample</button>
-          <div class="ph-note mt-2">Already know you prefer listening? <button type="button" class="ph-audio-only-toggle">Play the audio-only sample instead</button></div>
-        @else
-        @endif
-        <div class="ph-audio-only-area" @if($current === 'en-in') hidden @endif>
-          <button type="button" class="ph-btn ph-play ph-main-sample" data-product="{{ $heroAudio->id }}"><i class="fas fa-headphones me-1"></i> Play audiobook sample (audio only)</button>
-          <audio class="w-100 mt-2 ph-audio" controls preload="none" style="display:none"></audio>
-          <div class="ph-note mt-2 ph-preview-status" aria-live="polite">Press play to hear the voice and pacing before deciding.</div>
-        </div>
-      </div>
       @endif
       @if($heroAudioDeal !== null)
       <div class="ph-hero-offer mt-3" aria-label="Audiobook price">
@@ -328,12 +379,12 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
       <p class="ph-hero-audio-note mt-1 mb-0">Limited-period offer · No subscription required.</p>
       @endif
       <div class="ph-hero-buy-action mt-2">
-        <a href="#choose-edition" class="ph-btn ph-buy-cta">Explore editions &amp; buy <i class="fas fa-arrow-down ms-1"></i></a>
+        <a href="{{ $campaignFocused ? $heroBuyUrl : '#choose-edition' }}" class="ph-btn ph-buy-cta">{{ $campaignFocused ? 'Buy this audiobook' : 'Explore editions & buy' }} <i class="fas fa-arrow-right ms-1"></i></a>
       </div>
       <div class="ph-hero-audio-actions mt-2">
         <button type="button" class="ph-intro-link" id="ph-hero-intro-audio"><i class="fas fa-comment-dots me-1"></i> Also hear a personal introduction (optional)</button>
       </div>
-      <div class="ph-hero-note mt-3">English &amp; Hindi · Ebook, audiobook or bundle</div>
+      <div class="ph-hero-note mt-3">{{ $campaignFocused ? "English (US) narration · Complete audiobook" : "English & Hindi · Ebook, audiobook or bundle" }}</div>
     </div>
     <div class="col-lg-6 order-2 ph-hero-visual">
       <div class="ph-carousel" aria-label="Practicing Happiness inspirations" role="region">
@@ -410,19 +461,19 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
 <div class="ph-reassurance"><div class="container d-flex flex-wrap justify-content-center gap-3 gap-md-5">
   <span><i class="fas fa-check-circle"></i> No subscription required</span>
   <span><i class="fas fa-headphones"></i> Free audio preview</span>
-  <span><i class="fas fa-book"></i> Read or listen</span>
-  <span><i class="fas fa-language"></i> English &amp; Hindi</span>
+  @unless($campaignFocused)<span><i class="fas fa-book"></i> Read or listen</span>@endunless
+  <span><i class="fas fa-language"></i>{{ $campaignFocused ? "English (US) narration" : "English & Hindi" }}</span>
 </div></div>
 <div class="ph-payment-note"><div class="container"><i class="fas fa-shield-alt me-2"></i>@if($isIndia)Secure CCAvenue checkout · UPI QR, Visa, Mastercard, RuPay and net banking.@else Secure international checkout via PayPal.@endif<div class="d-flex justify-content-center mt-1">@include("partials.payment-methods")</div></div></div>
 <section class="ph-section" id="choose-edition">
   <div class="container">
     <div class="text-center mb-4">
       <div class="eyebrow" style="color:#487b6d">Your purchase options</div>
-      <h2 class="display-6 fw-bold mt-2">Choose how to enjoy Practicing Happiness.</h2>
-      <p class="text-muted">Choose audiobook, ebook or complete bundle. No membership required.</p>
+      <h2 class="display-6 fw-bold mt-2">{{ $campaignFocused ? 'Get the complete English (US) audiobook.' : 'Choose how to enjoy Practicing Happiness.' }}</h2>
+      <p class="text-muted">{{ $campaignFocused ? 'The same US-English edition featured in your preview. One-time purchase; no membership required.' : 'Choose audiobook, ebook or complete bundle. No membership required.' }}</p>
     </div>
     <p class="text-center ph-note mb-4">Audiobooks play in your account or app; downloadable MP3 files are not included. Internet access may be required.</p>
-    @foreach($editions as $code => $edition)
+    @foreach(($campaignFocused ? [$current => $editions[$current]] : $editions) as $code => $edition)
       @php
         $audio = $products->get("practicing-happiness-{$code}-audio");
         $ebook = $products->get("practicing-happiness-{$code}-ebook");
@@ -448,7 +499,7 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
           </div>
         </div>
         <div class="row g-4">
-          @foreach([['key'=>'audio','product'=>$audio,'icon'=>'headphones','title'=>'Audiobook','details'=>['Complete narrated edition','Listen anytime in your Mental Fitness web player or mobile app']],['key'=>'ebook','product'=>$ebook,'icon'=>'book-open','title'=>'Ebook','details'=>['Downloadable PDF edition','Responsive HTML reader included']],['key'=>'bundle','product'=>$bundle,'icon'=>'layer-group','title'=>'Complete Bundle','details'=>['Audiobook + PDF + HTML reader','One purchase, all three formats']]] as $offer)
+          @foreach(array_filter([['key'=>'audio','product'=>$audio,'icon'=>'headphones','title'=>'Audiobook','details'=>['Complete narrated edition','Listen anytime in your Mental Fitness web player or mobile app']],['key'=>'ebook','product'=>$ebook,'icon'=>'book-open','title'=>'Ebook','details'=>['Downloadable PDF edition','Responsive HTML reader included']],['key'=>'bundle','product'=>$bundle,'icon'=>'layer-group','title'=>'Complete Bundle','details'=>['Audiobook + PDF + HTML reader','One purchase, all three formats']]], fn ($offer) => !$campaignFocused || $offer['key'] === 'audio') as $offer)
             @php
               $product = $offer['product'];
               $ready = $product && $product->is_active;
@@ -519,6 +570,9 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
     @endforeach
   </div>
 </section>
+@if($current !== 'hi')
+<div class="container">@include('partials.reflective-journey', ['reflectionKey' => 'happiness'])</div>
+@endif
 <section class="container py-4" aria-label="What Practicing Happiness explores">
   <div class="ph-about" style="margin-top:0">
     <div class="eyebrow mb-2" style="color:#487b6d">What this book explores</div>
@@ -537,7 +591,7 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
   <h2 class="h3 fw-bold">Read a free passage</h2>
   <blockquote class="fs-5" style="border-left:4px solid #31917b;padding-left:18px;color:#234b47">Most of us grow up with a simple assumption: happiness comes after life improves. After money becomes easier. After health settles. After a relationship becomes secure. After the next goal is achieved. After the current problem finally disappears.</blockquote>
   <p class="ph-note">From the English edition of Practicing Happiness. The book explores how to challenge this familiar assumption with practical mental habits.</p>
-  <a href="#choose-edition" class="ph-btn secondary" id="ph-sample-read">Explore purchase options</a>
+  <a href="{{ $campaignFocused ? $heroBuyUrl : '#choose-edition' }}" class="ph-btn secondary" id="ph-sample-read">{{ $campaignFocused ? 'View & buy the audiobook' : 'Explore purchase options' }}</a>
  </div>
 </section>
 <section class="ph-section ph-subscription-section" style="background:white" aria-label="Optional membership">
@@ -611,16 +665,17 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
 <section class="ph-section"><div class="container text-center" style="max-width:750px">
   <h2 class="fw-bold">Start with a chapter. Continue with a practice.</h2>
   <p class="text-muted lead mt-3">Read, listen, reflect and return to the ideas that resonate with you. Practicing Happiness is designed to be revisited, not rushed.</p>
-  <a href="#choose-edition" class="ph-btn mt-2">View purchase options</a>
+  <a href="{{ $campaignFocused ? $heroBuyUrl : '#choose-edition' }}" class="ph-btn mt-2">{{ $campaignFocused ? 'Buy the US audiobook' : 'View purchase options' }}</a>
 </div></section>
 @if($heroAudioDeal !== null)
 <div class="ph-sticky-buy" aria-label="Practicing Happiness audiobook offer">
   <strong>Audiobook <span class="ph-sticky-deal">{{ $currencySymbol }}{{ number_format($heroAudioDeal,$currencyPrecision) }}</span>
   @if($heroAudioRegular !== null && $heroAudioRegular > $heroAudioDeal)<del>{{ $currencySymbol }}{{ number_format($heroAudioRegular,$currencyPrecision) }}</del>@endif
   </strong>
-  <a href="#choose-edition" class="ph-btn">View &amp; Buy</a>
+  <a href="{{ $campaignFocused ? $heroBuyUrl : '#choose-edition' }}" class="ph-btn">{{ $campaignFocused ? 'Buy Audiobook' : 'View & Buy' }}</a>
 </div>
 @endif
+@unless($campaignFocused)
 <section class="container py-4" aria-label="Other editions"><div class="ph-about">
 <h2 class="h4">Also available in other languages and editions</h2>
 
@@ -629,6 +684,7 @@ body:has(.ph-page) .ai-chat-widget{--ai-offset-y:84px!important}
 @if($code !== $current)<a class="ph-btn secondary" href="{{ route('practicing-happiness.landing',['edition'=>$code]) }}#choose-edition">{{ $edition['label'] }}</a>@endif
 @endforeach
 </div></div></section>
+@endunless
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const entries=[...document.querySelectorAll('.ph-review-rotator-item')];
@@ -688,6 +744,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.ph-audio').forEach(player => { player.pause(); player.style.display='none'; });
     const u = new URL(location.href); u.searchParams.set('edition', tab.dataset.edition); history.replaceState(null,'',u);
   }));
+  // Focused campaign shortcuts target the exact audiobook, not an edition selector.
+  document.querySelectorAll('.ph-hero-buy-action a, .ph-sticky-buy a').forEach(link => {
+    if (link.getAttribute('href')?.startsWith('/products/')) {
+      link.addEventListener('click', () => window.mfTrack?.('BuyIntent', {properties:{content_name:'Practicing Happiness English US audiobook',content_type:'product'}}));
+    }
+  });
   // Hero/sticky pricing shortcuts are early offer exploration, not confirmed buy intent.
   document.querySelectorAll('.ph-hero-buy-action a[href="#choose-edition"], .ph-sticky-buy a[href="#choose-edition"]').forEach(link => {
     link.addEventListener('click', () => window.mfTrack?.('OfferExplore', {properties:{content_name:'Practicing Happiness offer section', content_type:'product'}}));
@@ -705,6 +767,20 @@ document.addEventListener('DOMContentLoaded', () => {
       hero.innerHTML = playing.paused ? '<i class="fas fa-comment-dots me-1"></i> Also hear a personal introduction (optional)' : '<i class="fas fa-pause me-1"></i> Pause introduction';
     }
   });
+  // A first-party visibility signal distinguishes visitors who saw the preview
+  // from those who left before the player was on screen.
+  const heroPreview = document.getElementById('audio-sample');
+  if (heroPreview && 'IntersectionObserver' in window) {
+    const previewObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .35)) return;
+      window.mfTrack?.('PreviewVisible', {properties:{format:@json($current === 'en-us' ? 'ryan_scenic' : 'scenic'),edition:@json($current),placement:'hero_video'}});
+      previewObserver.disconnect();
+    }, {threshold:[.35]});
+    previewObserver.observe(heroPreview);
+  }
+  const previewDiagnostic = (event, format, code) => window.mfTrack?.(event, {
+    properties:{format,edition:@json($current),placement:'hero_video',error_code:String(code||'unknown').slice(0,60)}
+  });
   // First-listen video; track real playback and completion, never just a button tap.
   const scenicVideo = document.querySelector('.ph-scenic-preview-video');
   if (scenicVideo) {
@@ -713,31 +789,37 @@ document.addEventListener('DOMContentLoaded', () => {
     let started = false;
     const reached = new Set();
     watch?.addEventListener('click', () => {
+      window.mfTrack?.('PreviewAttempt', {properties:{format:'scenic',edition:'en-in',language:'en',content_name:'Practicing Happiness',placement:'hero_video'}});
       document.querySelectorAll('audio,video').forEach(other => {
         if (other !== scenicVideo && !other.paused) other.pause();
       });
-      scenicVideo.play().catch(() => {});
+      scenicVideo.play().catch(e => previewDiagnostic('PreviewPlaybackError','scenic',e?.name||'play_rejected'));
     });
     audioOnly?.addEventListener('click', () => {
       scenicVideo.pause();
       document.querySelector('.ph-audio-only-area')?.removeAttribute('hidden');
       audioOnly.closest('div')?.remove();
     });
+    scenicVideo.addEventListener('error',()=>previewDiagnostic('PreviewPlaybackError','scenic','media_'+(scenicVideo.error?.code||'unknown')));
     scenicVideo.addEventListener('playing', () => {
       watch?.setAttribute('hidden','');
       if (!started) {
         started = true;
-        window.mfTrack?.('VideoPreviewPlay', {properties:{format:'scenic',content_type:'product'}});
+        window.mfTrack?.('VideoPreviewPlay', {properties:{format:'scenic',edition:'en-in',language:'en',content_name:'Practicing Happiness',content_type:'product'}});
       }
     });
     scenicVideo.addEventListener('timeupdate', () => {
+      if (scenicVideo.currentTime >= 30 && !reached.has('Preview30Seconds')) {
+        reached.add('Preview30Seconds');
+        previewDiagnostic('Preview30Seconds','scenic','heard_30s');
+      }
       if (!scenicVideo.duration || !isFinite(scenicVideo.duration)) return;
       const fraction = scenicVideo.currentTime/scenicVideo.duration;
       [['VideoPreviewQuarter',.25],['VideoPreviewHalf',.50],['VideoPreviewThreeQuarter',.75],['VideoPreviewComplete',.95]]
         .forEach(([name,level]) => {
           if (fraction>=level && !reached.has(name) && started) {
             reached.add(name);
-            window.mfTrack?.(name, {properties:{format:'scenic'}});
+            window.mfTrack?.(name, {properties:{format:'scenic',edition:'en-in',language:'en',content_name:'Practicing Happiness'}});
           }
         });
     });
@@ -745,6 +827,78 @@ document.addEventListener('DOMContentLoaded', () => {
       watch?.removeAttribute('hidden');
       watch.innerHTML = '<i class="fas fa-redo me-1"></i> Replay the free sample';
     });
+  }
+  // The video presentation uses muted scenery, with the actual Ryan audio as the timeline.
+  const ryanStage = document.querySelector('.ph-ryan-video-stage');
+  if (ryanStage) {
+    const scene = ryanStage.querySelector('video');
+    const start = ryanStage.querySelector('.ph-ryan-play');
+    const area = document.querySelector('.ph-hero-featured-preview .ph-audio-only-area');
+    const audio = area?.querySelector('audio');
+    const load = area?.querySelector('.ph-main-sample');
+    const switchToAudio = document.querySelector('.ph-hero-featured-preview .ph-audio-only-toggle');
+    const reached = new Set();
+    let started = false, recorded30 = false;
+    let loadTimeout = null;
+    const fail = code => {
+      clearTimeout(loadTimeout);
+      previewDiagnostic('PreviewPlaybackError','ryan_scenic',code);
+      const status=area?.querySelector('.ph-preview-status');
+      if (status) status.textContent='The sample could not start. Please try again or use the audio-only control.';
+      if (start) start.innerHTML='<i class="fas fa-redo me-1"></i> Try preview again';
+    };
+    audio?.addEventListener('error',()=>fail('media_'+(audio.error?.code||'unknown')));
+    audio?.addEventListener('stalled',()=>{if(audio.paused || audio.currentTime>0)return;fail('stalled_before_start')});
+    start?.addEventListener('click', () => {
+      window.mfTrack?.('PreviewAttempt', {properties:{format:'ryan_scenic',edition:'en-us',language:'en',content_name:'Practicing Happiness',placement:'hero_video'}});
+      if (audio?.src) {
+        if (audio.paused && audio.currentTime >= 149) audio.currentTime = 0;
+        if (audio.paused) audio.play().catch(e => fail(e?.name || 'play_rejected'));
+        else audio.pause();
+      } else {
+        area?.removeAttribute('hidden');
+        load?.click();
+      }
+    });
+    switchToAudio?.addEventListener('click', () => {
+      ryanStage.hidden = true;
+      scene.pause();
+      area?.removeAttribute('hidden');
+      switchToAudio.closest('div')?.remove();
+    });
+    audio?.addEventListener('playing', () => {
+      ryanStage.classList.add('is-playing');
+      scene.muted = true;
+      scene.play().catch(() => {});
+      clearTimeout(loadTimeout);
+      start.innerHTML = '<i class="fas fa-pause me-1"></i> Pause preview';
+      if (!started && !ryanStage.hidden) {
+        started = true;
+        window.mfTrack?.('VideoPreviewPlay', {properties:{format:'ryan_scenic',language:'en',edition:'en-us',content_name:'Practicing Happiness'}});
+      }
+    });
+    audio?.addEventListener('pause', () => {
+      scene.pause();
+      start.innerHTML = audio.currentTime >= 149 ? '<i class="fas fa-redo me-1"></i> Replay preview' : '<i class="fas fa-play me-1"></i> Continue preview';
+      if (started && !ryanStage.hidden && audio.currentTime > 0 && audio.currentTime < 147) {
+        window.mfTrack?.('VideoPreviewPause', {properties:{format:'ryan_scenic',language:'en',edition:'en-us',content_name:'Practicing Happiness',seconds_listened:Math.round(audio.currentTime)}});
+      }
+    });
+    audio?.addEventListener('timeupdate', () => {
+      if (!started || ryanStage.hidden) return;
+      if (!recorded30 && audio.currentTime >= 30) {
+        recorded30=true;
+        previewDiagnostic('Preview30Seconds','ryan_scenic','heard_30s');
+      }
+      const fraction = Math.min(audio.currentTime/150,1);
+      [['VideoPreviewQuarter',.25],['VideoPreviewHalf',.5],['VideoPreviewThreeQuarter',.75],['VideoPreviewComplete',.98]].forEach(([event,level]) => {
+        if (fraction >= level && !reached.has(event)) {
+          reached.add(event);
+          window.mfTrack?.(event, {properties:{format:'ryan_scenic',language:'en',edition:'en-us',content_name:'Practicing Happiness',seconds_listened:Math.round(audio.currentTime)}});
+        }
+      });
+    });
+    audio?.addEventListener('ended', () => { scene.pause(); start.innerHTML = '<i class="fas fa-redo me-1"></i> Replay preview'; });
   }
   // The hero action must start playback rather than only jump to an anchor.
   document.querySelectorAll('.ph-play').forEach(button => button.addEventListener('click', async () => {
@@ -756,8 +910,13 @@ document.addEventListener('DOMContentLoaded', () => {
         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},
         body: JSON.stringify({product_id:Number(button.dataset.product)})
       });
-      if (!res.ok) throw new Error('Preview temporarily unavailable');
-      const data = await res.json(); player.src = data.preview_url; player.style.display = 'block';
+      if (!res.ok) throw new Error('http_'+res.status);
+      const data = await res.json();
+      if (!data.preview_url) throw new Error('missing_url');
+      player.src = data.preview_url; player.style.display = 'block';
+      if (player.closest('.ph-hero-featured-preview')) {
+        window.mfTrack?.('PreviewFetchSuccess', {properties:{format:@json($current === 'en-us' ? 'ryan_scenic' : 'audio_only'),edition:@json($current),placement:'hero_video'}});
+      }
       player.ontimeupdate = () => { if (player.currentTime >= 150) player.pause(); };
       let playTracked = false;
       const recordActualPlay = () => {
@@ -770,7 +929,14 @@ document.addEventListener('DOMContentLoaded', () => {
       await player.play();
       if (!player.paused) recordActualPlay();
       status.textContent = 'Listening to the free 2½-minute sample';
-    } catch(e) { status.textContent = 'Sorry, the audio sample could not be played right now.'; }
+    } catch(e) {
+      previewDiagnostic('PreviewPlaybackError', @json($current === 'en-us' ? 'ryan_scenic' : 'audio_only'), e?.message?.startsWith('http_') ? e.message : (e?.name || e?.message || 'unknown'));
+      status.textContent = 'Unable to play the sample. Please try again.';
+      if (box.closest('.ph-hero-featured-preview')) {
+        const start=box.querySelector('.ph-ryan-play');
+        if(start) start.innerHTML='<i class="fas fa-redo me-1"></i> Try preview again';
+      }
+    }
     finally { button.disabled = false; }
   }));
 });

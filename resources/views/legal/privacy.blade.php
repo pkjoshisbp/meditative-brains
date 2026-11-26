@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', 'Privacy Policy — Mental Fitness Store')
+@section('title', 'Privacy Policy — Mental Fitness Lab')
 
 @section('content')
 <div class="py-5 bg-light border-bottom mb-4">
@@ -13,7 +13,7 @@
     <div class="row justify-content-center">
         <div class="col-lg-8">
 
-            <p>Mental Fitness Store, operated by <strong>MYWEB SOLUTIONS</strong>, is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you visit <a href="https://mentalfitness.store">mentalfitness.store</a>.</p>
+            <p>Mental Fitness Lab, operated by <strong>MYWEB SOLUTIONS</strong>, is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you visit <a href="https://mentalfitness.store">mentalfitness.store</a>.</p>
 
             <h2>1. Information We Collect</h2>
             <h3>1.1 Information You Provide</h3>

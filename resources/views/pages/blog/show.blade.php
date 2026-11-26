@@ -1,6 +1,6 @@
 @extends('layouts.app-frontend')
 
-@section('title', $post['title'] . ' — Mental Fitness Store Blog')
+@section('title', $post['title'] . ' — Mental Fitness Lab Blog')
 @section('description', $post['excerpt'])
 @section('keywords', $post['keywords'])
 

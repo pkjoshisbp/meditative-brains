@@ -74,6 +74,13 @@
         <h1 class="mf-product-heading">{{ $p->name }}</h1>
         <p class="text-muted mb-0">Explore the details, listen to a preview where available, and choose the format that suits you.</p>
     </div>
+    @php
+      $reflectTitle = strtolower($p->name);
+      $reflectionKey = str_contains($reflectTitle, 'patience') ? 'patience' : (str_contains($reflectTitle, 'anger') ? 'anger' : (str_contains($reflectTitle, 'procrastinat') || str_contains($reflectTitle, 'discipline') || str_contains($reflectTitle, 'focus') || str_contains($reflectTitle, 'success') || str_contains($reflectTitle, 'motivation') ? 'success' : (str_contains($reflectTitle, 'confidence') || str_contains($reflectTitle, 'doubt') || str_contains($reflectTitle, 'self-worth') || str_contains($reflectTitle, 'failure') || str_contains($reflectTitle, 'courage') ? 'confidence' : (str_contains($reflectTitle, 'calm') || str_contains($reflectTitle, 'peace') ? 'calm' : (str_contains($reflectTitle, 'happiness') ? 'happiness' : null)))));
+    @endphp
+    @if($reflectionKey && $editionCode !== 'hi')
+        @include('partials.reflective-journey', ['reflectionKey' => $reflectionKey, 'reflectionCompact' => true])
+    @endif
     <div class="row g-4 align-items-start mf-product-main">
         <div class="col-lg-6 d-flex">
             <div class="card shadow-sm w-100 mf-product-visual-card">

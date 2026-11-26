@@ -1,0 +1,13 @@
+<style>
+.mf-collections{color:#18322e}.mf-collections .collection-hero{background:#edf4ee;border:1px solid #d7e5dc;border-radius:20px;padding:clamp(24px,5vw,56px)}
+.mf-collections .eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#45695f}
+.mf-collections .collection-card{height:100%;padding:26px;border:1px solid #d7e5dc;border-radius:16px;background:var(--collection-tint,#f3f7f3)}
+.mf-collections .collection-card h2{font-size:1.45rem;line-height:1.3}.mf-collections .collection-card ul{padding-left:1.1rem;line-height:1.8}
+.mf-collections .bundle-panel{border:1px solid #c6d9ce;border-radius:16px;padding:28px;background:#edf4ee}
+.mf-collections .book-card{border:1px solid #dce4df;border-radius:14px;padding:24px;height:100%;background:white}
+.mf-collections .book-card h2{font-size:1.2rem;line-height:1.4}
+.mf-collections .edition-select{max-width:340px}.mf-collections .chapter-list li{padding:12px 4px;border-bottom:1px solid #e7ece8}
+.mf-collections .collection-cover{width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:20px}
+.mf-collections .status{display:inline-block;border:1px solid #d3dfd6;border-radius:30px;padding:5px 12px;font-size:.85rem;background:#f5f8f5;color:#476056}
+@media(max-width:575px){.mf-collections .collection-card,.mf-collections .bundle-panel,.mf-collections .book-card{padding:20px}}
+</style>

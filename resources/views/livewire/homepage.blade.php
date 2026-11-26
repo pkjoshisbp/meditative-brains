@@ -53,7 +53,7 @@
     </a>
     <div style="flex:1 1 300px">
       <div style="font-size:.76rem;font-weight:800;letter-spacing:.09em;color:#307d62;text-transform:uppercase;margin-bottom:7px">Free video introduction</div>
-      <h2 style="font-weight:800;font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.2;color:#174b3a;margin-bottom:8px">Mental Fitness: A better way to think. A better way to live.</h2>
+      <h2 style="font-weight:800;font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.2;color:#174b3a;margin-bottom:8px">Mental Fitness Lab: A better way to think. A better way to live.</h2>
       <p style="color:#426356;font-size:.94rem;line-height:1.5;margin:0 0 12px">Explore confidence, calmness, purpose, patience and positive habits through our growing audiobook collection.</p>
       <a href="{{ route('mental-fitness.discover') }}" style="display:inline-block;background:#176247;color:#fff;font-weight:750;text-decoration:none;padding:11px 18px">Watch the 2-minute introduction</a>
     </div>
@@ -453,8 +453,8 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6">
-                <h2 class="display-5 fw-bold mb-4">About Mental Fitness Store</h2>
-                <p class="lead">Mental Fitness Store is built around one simple idea from <strong>Practicing Happiness</strong>: happiness becomes stronger when you practice it every day.</p>
+                <h2 class="display-5 fw-bold mb-4">About Mental Fitness Lab</h2>
+                <p class="lead">Mental Fitness Lab is built around one simple idea from <strong>Practicing Happiness</strong>: happiness becomes stronger when you practice it every day.</p>
                 <p>Our ebook, audiobook, affirmations, meditation audio, and sleep support tracks are created to help you train attention, build emotional resilience, and return to positive self-talk in practical daily moments.</p>
                 <div class="row mt-4">
                     <div class="col-sm-6">

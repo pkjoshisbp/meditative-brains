@@ -88,14 +88,22 @@ Route::get('/discover-mental-fitness', function () {
     return view('pages.discover-mental-fitness', compact('collections', 'edition'));
 })->name('mental-fitness.discover');
 
-// Dedicated 30-day free access campaign. Registration is handled by the existing secure form.
+// Free-access campaign paused. Keep route name for any existing links; do not publish landing page.
 Route::get('/start-free', function () {
-    return view('pages.start-free');
+    abort(404);
 })->name('mental-fitness.start-free');
 
 // Frontend Routes
 Route::get('/', Homepage::class)->name('home');
 Route::get('/practicing-happiness', function () {
+    // Visitors who have already heard the long Facebook audiobook advertisement
+    // reach the focused offer first. "Know More" bypasses this redirect.
+    if (request()->query('utm_campaign') === 'mf_brian_collection_20261120'
+        && !request()->boolean('details')) {
+        return redirect()->route('quick-buy', array_merge(request()->query(), [
+            'featured' => 'practicing-happiness-en-us-audio',
+        ]), 302);
+    }
     $products = \App\Models\Product::whereIn('slug', [
         'practicing-happiness-en-in-audio', 'practicing-happiness-en-in-ebook', 'practicing-happiness-en-in-bundle',
         'practicing-happiness-en-us-audio', 'practicing-happiness-en-us-ebook', 'practicing-happiness-en-us-bundle',
@@ -107,7 +115,51 @@ Route::get('/practicing-happiness', function () {
         'membership' => \App\Models\SubscriptionPlan::findOrFail(3),
     ]);
 })->name('practicing-happiness.landing');
+Route::get('/campaign/{theme}', function (string $theme) {
+    $campaigns = [
+        'confidence-personal-growth' => [
+            'title' => 'Confidence & Personal Growth',
+            'headline' => 'What might you try if self-doubt no longer made the decisions?',
+            'lead' => 'Confidence is not something you must possess before you begin. It is something you can practice, one meaningful step at a time.',
+            'description' => 'Explore confidence, self-doubt, fear of failure, self-worth and the courage to begin with five practical audiobooks.',
+            'previewTitle' => 'Practicing Confidence',
+            'books' => ['Practicing Confidence', 'Overcoming Self-Doubt', 'Breaking the Fear of Failure', 'Building Self-Worth', 'The Courage to Begin'],
+            'prefix' => 'confidence-personal-growth-collection',
+            'previewPrefix' => 'practicing-confidence',
+        ],
+        'success-motivation' => [
+            'title' => 'Success & Motivation',
+            'headline' => 'Motivation helps you begin. What helps you keep going?',
+            'lead' => 'Build habits that carry you forward when the first burst of excitement disappears. Discover practical approaches to focus, discipline and progress.',
+            'description' => 'Five audiobooks exploring productive self-talk, discipline, procrastination, growth mindset and focus.',
+            'previewTitle' => 'Self-Talk for Success',
+            'books' => ['Self-Talk for Success', 'Practicing Discipline', 'Breaking Procrastination', 'Developing a Growth Mindset', 'Practicing Focus'],
+            'prefix' => 'success-motivation-collection',
+            'previewPrefix' => 'self-talk-for-success',
+        ],
+    ];
+    abort_unless(isset($campaigns[$theme]), 404);
+    $campaign = $campaigns[$theme];
+    // Facebook campaign landing pages default to the Ryan-narrated US edition,
+    // regardless of visitor location; currency/pricing remains geo-localized.
+    $edition = request()->query('edition', 'en-us');
+    abort_unless(in_array($edition, ['en-in', 'en-us'], true), 404);
+    $bundle = \App\Models\Product::where('slug', $campaign['prefix'].'-'.$edition.'-bundle')->where('is_active', true)->firstOrFail();
+    $previewProduct = \App\Models\Product::where('slug', $campaign['previewPrefix'].'-'.$edition.'-audio')->where('is_active', true)->firstOrFail();
+    return view('pages.campaign-collection', compact('campaign', 'edition', 'bundle', 'previewProduct', 'theme'));
+})->name('campaign.collection');
+
 Route::get('/quick-buy', function () {
+    // Campaign-facing offer is intentionally smaller than the full shopping list.
+    // Only explicitly supported, active audiobook products can use this mode.
+    $focus = request()->query('focus');
+    if (is_string($focus) && in_array($focus, [
+        'practicing-happiness-en-us-audio',
+        'practicing-happiness-en-in-audio',
+    ], true)) {
+        $product = \App\Models\Product::where('slug', $focus)->where('is_active', true)->firstOrFail();
+        return view('pages.quick-buy-focused', compact('product'));
+    }
     $collections = \App\Models\ProductCategory::where('is_active', true)
         ->where('is_audiobook_collection', true)
         ->with(['products' => fn($q) => $q->where('is_active', true)->with('bundleItems')->orderBy('sort_order')])
@@ -117,7 +169,11 @@ Route::get('/quick-buy', function () {
             $q->where('audio_type', 'tts')->orWhereHas('category',
                 fn($c) => $c->where('name','like','%TTS%')->orWhere('name','like','%Affirmation%'));
         })->orderBy('sort_order')->limit(80)->get();
-    return view('pages.quick-buy', compact('collections','tts'));
+    $featuredProduct = \App\Models\Product::where('slug', request()->query('featured') === 'practicing-happiness-en-us-audio'
+        ? 'practicing-happiness-en-us-audio'
+        : (session('user_currency') === 'INR' ? 'practicing-happiness-en-in-audio' : 'practicing-happiness-en-us-audio'))
+        ->where('is_active',true)->first();
+    return view('pages.quick-buy', compact('collections','tts','featuredProduct'));
 })->name('quick-buy');
 Route::get('/products', ProductCatalog::class)->name('products');
 Route::get('/products/{slug}', ProductDetail::class)->name('products.show');
@@ -175,6 +231,7 @@ Route::post('/audio/preview-url', [ProductPreviewController::class, 'getPreviewU
 
 // Admin Routes (protected by auth middleware)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::view('/video-studio', 'admin.video-studio')->name('video-studio');
     Route::get('/dashboard', function () {
         $azureUsage = app(\App\Services\AzureTtsUsageService::class)->currentMonthSummary();
 

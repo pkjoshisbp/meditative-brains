@@ -1,0 +1,28 @@
+@extends('layouts.app-frontend')
+@section('title','Audiobook Collections | Mental Fitness Store')
+@section('content')
+@include('audiobooks.styles')
+<div class="container py-5 mf-collections">
+ <div class="collection-hero mb-4">
+  <div class="eyebrow mb-3">Mental Fitness · Audiobook Collections</div>
+  <h1 class="display-5 fw-bold">Choose what you want to work on.</h1>
+  <p class="lead mt-3 mb-2">Four collections of independent audiobooks, with practical examples and guided exercises for everyday life.</p>
+  <p class="mb-0">Explore a single title or a five-book collection. English India and English US narration options.</p>
+ </div>
+ <div class="row g-4">
+ @foreach($collections as $collection)
+  <div class="col-md-6">
+   <article class="collection-card" style="--collection-tint:{{ ['#f0f6ee','#edf4f7','#faf4e9','#f7f0f1'][$loop->index % 4] }}">
+    @if($collection->cover_image)<img class="collection-cover" src="{{ Storage::disk('public')->url($collection->cover_image) }}" alt="{{ $collection->name }}">@endif
+    <div class="eyebrow mb-2">Collection {{ $loop->iteration }} · {{ $collection->products->count() }} audiobooks</div>
+    <h2 class="fw-bold"><a class="text-reset text-decoration-none" href="{{ route('audiobooks.collection',$collection->slug) }}">{{ $collection->name }}</a></h2>
+    <p>{{ $collection->tagline }}</p>
+    <ul class="mb-4">@foreach($collection->products as $book)<li>{{ $book->display_title }}</li>@endforeach</ul>
+    <a href="{{ route('audiobooks.collection',$collection->slug) }}" class="btn btn-outline-dark">Explore collection <span aria-hidden="true">→</span></a>
+   </article>
+  </div>
+ @endforeach
+ </div>
+ <p class="text-muted mt-4">Choose a collection to see its titles, narration options, and current availability.</p>
+</div>
+@endsection

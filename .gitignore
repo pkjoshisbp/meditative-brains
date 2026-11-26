@@ -81,3 +81,9 @@ yarn-error.log
 /tts-backend/parler_*/
 /tts-backend/workspace/tts-dataset/
 /tts-backend/temp_audio/
+# Video media (stored on server, not in Git)
+*.mp4
+*.MP4
+
+# Runtime app logs (not source code)
+/flutter_logs/

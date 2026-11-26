@@ -1,0 +1,45 @@
+@extends('layouts.app-frontend')
+@section('title',$collection->name.' | Audiobook Collection')
+@section('content')
+@include('audiobooks.styles')
+<div class="container py-5 mf-collections">
+ <a href="{{ route('audiobooks.index') }}" class="text-muted">← All audiobook collections</a>
+ <header class="collection-hero my-4">
+  <div class="eyebrow mb-2">Five independent audiobooks</div>
+  <h1 class="display-6 fw-bold">{{ $collection->name }}</h1>
+  <p class="lead">{{ $collection->tagline }}</p>
+  <p class="mb-0">{{ $collection->description }}</p>
+ </header>
+ <form method="GET" class="mb-4 edition-select">
+  <label class="form-label fw-bold" for="edition">Choose narration</label>
+  <div class="d-flex gap-2"><select name="edition" id="edition" class="form-select">
+   <option value="en-IN" @selected($edition==='en-IN')>English (India) · Rohan</option>
+   <option value="en-US" @selected($edition==='en-US')>English (US) · Ryan</option>
+  </select><button class="btn btn-outline-dark">Apply</button></div>
+ </form>
+ @if($bundle)
+ <section class="bundle-panel mb-4">
+  <div class="row g-3 align-items-center"><div class="col-lg-7">
+   <div class="eyebrow mb-2">The complete collection</div>
+   <h2 class="h3 fw-bold">All 5 audiobooks, one purchase.</h2>
+   <p>Includes the five titles below in {{ $bundle->editionLabel() }}. Each book remains separately available in your library.</p>
+   <ol class="small mb-0">@foreach($bundle->bundleItems as $included)<li>{{ $included->display_title }}</li>@endforeach</ol>
+  </div><div class="col-lg-5">@include('audiobooks.purchase',['product'=>$bundle])</div></div>
+ </section>
+ @endif
+ <h2 class="h4 fw-bold mb-3">Explore the individual titles</h2>
+ <div class="row g-3">
+ @foreach($books as $book)
+ <div class="col-md-6 col-xl-4"><article class="book-card">
+  <div class="eyebrow mb-2">Audiobook {{ $loop->iteration }}</div>
+  <h2 class="fw-bold"><a class="text-reset" href="{{ route('audiobooks.book',['key'=>$book->catalogue_key,'edition'=>$edition]) }}">{{ $book->display_title }}</a></h2>
+  <p>{{ $book->short_description }}</p>
+  <p class="small text-muted">8 chapters · {{ $book->editionLabel() }}</p>
+  <div class="mb-3">@include('audiobooks.purchase',['product'=>$book])</div>
+  <a href="{{ route('audiobooks.book',['key'=>$book->catalogue_key,'edition'=>$edition]) }}">View chapters and details →</a>
+ </article></div>
+ @endforeach
+ </div>
+ <p class="small text-muted mt-4">Listen through your customer library or the Mental Fitness app. Direct audio downloads are not included.</p>
+</div>
+@endsection
