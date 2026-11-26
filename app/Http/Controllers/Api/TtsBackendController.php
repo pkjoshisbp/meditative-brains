@@ -1009,6 +1009,11 @@ class TtsBackendController extends Controller
      */
     private function getProductMessages(TtsAudioProduct $product): array
     {
+        if ($product->slug === 'more-willpower-reinforcement-en-us') {
+            $chapter = \App\Models\TtsAudiobookChapter::find(658);
+            return array_values(array_map(fn ($entry) => (string) ($entry['speech_text'] ?? ''), $chapter?->chunk_manifest ?? []));
+        }
+
         if (empty($product->backend_category_id)) {
             return [];
         }

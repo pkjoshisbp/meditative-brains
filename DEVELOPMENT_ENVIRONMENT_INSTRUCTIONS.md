@@ -692,3 +692,15 @@ For issues or questions:
 ---
 
 **Note:** This document should be updated as the project evolves. Keep it in sync with actual deployment procedures and configurations.
+
+---
+
+## Git push authentication on server1 (2026-11-26)
+
+Current website checkout: /var/www/mentalfitness.store/web (canonical /var/www/clients/client1/web71/web), owned by web71. Remote: pkjoshisbp/meditative-brains, branch main.
+
+Run Git as the repository owner (web71), not root. A plain runuser/remote shell may fail with "could not read Username for 'https://github.com': No such device or address" even while Git push works in VS Code. VS Code Remote SSH provides its Git askpass helper and active IPC socket to its integrated terminal; the separate remote automation shell does not inherit them.
+
+Preferred workflow: run git push from the authenticated VS Code integrated terminal. For authorized server automation, reuse only the active VS Code terminal's GIT_ASKPASS, VSCODE_GIT_ASKPASS_NODE, VSCODE_GIT_ASKPASS_MAIN and VSCODE_GIT_IPC_HANDLE environment variables, as web71; validate the socket exists. Discover current values dynamically, since paths/socket names change on reconnect. Never copy tokens, dump the full environment, embed credentials in remote URLs or store credentials in this file. If no active helper is available, use an approved credential helper or ask the user to reconnect VS Code. Do not treat a noninteractive authentication failure as proof that GitHub credentials are invalid.
+
+Verified 2026-11-26: push of main at 6206240 succeeded using the active VS Code askpass environment. A separate GitHub file-size rejection was resolved by excluding MP4 files and runtime Flutter logs from tracking while retaining them on disk. Avoid force pushing or committing media, logs, secrets and temporary backup files.

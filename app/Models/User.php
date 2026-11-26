@@ -459,6 +459,12 @@ class User extends Authenticatable implements PasskeyUser
      */
     public function hasTtsProductAccess($productId)
     {
+        $product = TtsAudioProduct::find($productId);
+        if ($product && $product->slug === 'more-willpower-reinforcement-en-us') {
+            return $this->isAdmin() || $this->hasPurchased(79) || $this->hasMusicLibraryAccess()
+                || $this->hasTtsCategoryAccess('mental_reinforcement');
+        }
+
         return $this->completedTtsProductPurchases()
             ->where('tts_audio_product_id', $productId)
             ->exists();
